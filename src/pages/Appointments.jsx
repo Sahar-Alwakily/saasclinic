@@ -268,6 +268,13 @@ const AppointmentsCalendar = () => {
           <Link to="/appointments/schedule" className={ghost}>
             <FaClock className="text-[11px] text-[#94A3B8]" /> جدول الدوام
           </Link>
+          <button
+            type="button"
+            onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))}
+            className={ghost}
+          >
+            نسخ الرابط
+          </button>
           {hasCap('ops') && (
             <Link to="/appointments/reminders" className="inline-flex items-center gap-2 rounded-lg border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-2 text-[13px] font-bold text-[#0E7490] transition-colors hover:border-[#0FA3A3]">
               تذكيرات الغد
@@ -584,11 +591,6 @@ const AppointmentsCalendar = () => {
           </div>
         </div>
       )}
-
-      <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[11.5px]`}>
-        <span className="text-[#64748B]">رابط الحجز للعميلات</span>
-        <button type="button" onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))} className="font-bold tabular-nums text-[#0E7490] hover:text-[#059669]" dir="ltr">{bookUrl}</button>
-      </div>
 
       {historyFor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4" onClick={() => setHistoryFor(null)}>

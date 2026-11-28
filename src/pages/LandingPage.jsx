@@ -90,7 +90,7 @@ const MODULE_POINTS = [
 ];
 
 const FAQS = [
-  { q: 'هل يحتاج وَرَف إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَف نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
+  { q: 'هل يحتاج وَرَفَ إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَفَ نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
   { q: 'كيف تعمل ميزة تعويض الشواغر التلقائية؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للمريضات بقائمة الانتظار لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
   { q: 'هل تظل بياناتي ومواعيدي آمنة بعد انتهاء الـ 14 يوماً؟', a: 'نعم، بياناتك وملفات مريضاتك مشفرة ومحفوظة تماماً. يمكنك تفعيل الاشتراك بالباقة التي تناسبك في أي وقت لمتابعة العمل دون انقطاع.' },
 ];
@@ -109,7 +109,7 @@ const LandingPage = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             تحديث V2.4 السحابي
           </span>
-          <span className="text-slate-300">منظومة وَرَف  المتخصصة: احصل على تجربة كاملة لمدة {trialDays} يوماً بدون بطاقة ائتمان.</span>
+          <span className="text-slate-300">منظومة وَرَفَ  المتخصصة: احصل على تجربة كاملة لمدة {trialDays} يوماً بدون بطاقة ائتمان.</span>
           <a className="text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-0.5 ms-1" href="#pricing">
             استعراض الباقات <Icon name="arrow_back" className="text-xs" />
           </a>
@@ -122,8 +122,8 @@ const LandingPage = () => {
             <span className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-sm">و</span>
             <span className="flex flex-col leading-tight">
               <span className="flex items-center gap-1.5">
-                <span className="text-lg font-bold tracking-tight text-slate-900">وَرَف</span>
-                <span className="mono text-[11px] font-medium text-slate-400 tracking-wider">/ WARAF</span>
+                <span className="text-lg font-bold tracking-tight text-slate-900">وَرَفَ</span>
+                <span className="mono text-[11px] font-medium text-slate-400 tracking-wider">/ WARAFA</span>
               </span>
               <span className="mono text-[10px] tracking-wider text-slate-400 uppercase">Clinical Tech OS</span>
             </span>
@@ -170,7 +170,7 @@ const LandingPage = () => {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#006948] via-emerald-600 to-teal-700"> من الحجز الأول حتى الإجراء الطبي الموثق.</span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-slate-500 leading-relaxed max-w-2xl mx-auto">
-            وَرَف – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك جميع أدوات الإدارة والتسويق والتواصل مع العملاء في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
+            وَرَفَ – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك جميع أدوات الإدارة والتسويق والتواصل مع العملاء في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#006948] text-white px-7 py-3 rounded-xl font-semibold text-sm hover:bg-[#00553a]">
@@ -335,7 +335,7 @@ const LandingPage = () => {
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3.5">
                 <span className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 text-xs mono font-bold">W</span>
-                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فراغ ملغاة تعني خسارة تشغيلية مؤكدة. وَرَف مصمم لاسترجاع هذه الساعات وتحويلها لإيرادات حقيقية.»</p>
+                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فراغ ملغاة تعني خسارة تشغيلية مؤكدة. وَرَفَ مصمم لاسترجاع هذه الساعات وتحويلها لإيرادات حقيقية.»</p>
               </div>
             </div>
           </div>
@@ -359,7 +359,7 @@ const LandingPage = () => {
               </div>
               <div className="lg:col-span-5 bg-white/5 p-5 rounded-xl border border-white/10 text-xs text-slate-300 space-y-2.5">
                 <div className="flex items-center gap-2 font-bold text-white text-xs mb-1">
-                  <Icon name="verified" className="!text-sm text-emerald-400" /> ما يميز وَرَف عن البرامج الأخرى:
+                  <Icon name="verified" className="!text-sm text-emerald-400" /> ما يميز وَرَفَ عن البرامج الأخرى:
                 </div>
                 <p>ليس برنامج مستشفيات عام بطيء بمئات النوافذ غير المفيدة.</p>
                 <p>ليس مجرد شيت إكسل أو بوت واتساب غير مرتبط بملف المريضة.</p>
@@ -456,7 +456,7 @@ const LandingPage = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="bg-slate-900 rounded-2xl p-8 sm:p-12 text-center text-white border border-slate-800">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">ابدأ تشغيل عيادتك بمعايير  فائقة الدقة</h2>
-            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتملأ شواغرها بهدوء وسلاسة عبر منصة وَرَف السحابية.</p>
+            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتملأ شواغرها بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/register" className="w-full sm:w-auto bg-[#006948] hover:bg-[#00553a] text-white px-7 py-2.5 rounded-xl font-semibold text-xs">ابدأ {trialDays} يوماً مجاناً</Link>
               <Link to="/login" className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white px-6 py-2.5 rounded-xl font-semibold text-xs">
@@ -473,7 +473,7 @@ const LandingPage = () => {
             <div className="col-span-2 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-md bg-slate-900 text-white flex items-center justify-center font-bold text-xs">و</span>
-                <span className="text-sm font-bold text-slate-900">وَرَف | WARAF</span>
+                <span className="text-sm font-bold text-slate-900">وَرَفَ | WARAFA</span>
               </div>
               <p className="text-xs text-slate-500 leading-relaxed max-w-sm">نظام تشغيل وإدارة المواعيد السيرية المتخصص لعيادات التجميل، أطباء الجلدية، ومراكز الليزر الحديثة.</p>
               <div className="flex items-center gap-2 text-slate-600 text-[11px]">
@@ -501,7 +501,7 @@ const LandingPage = () => {
             </div>
           </div>
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
-            <p>© {new Date().getFullYear()} وَرَف | WARAF Aesthetic Clinic Operating System. جميع الحقوق محفوظة.</p>
+            <p>© {new Date().getFullYear()} وَرَفَ | WARAFA Aesthetic Clinic Operating System. جميع الحقوق محفوظة.</p>
             <p className="mono">Cloud SaaS • عيادة التجميل</p>
           </div>
         </div>

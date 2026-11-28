@@ -63,8 +63,8 @@ const RegisterClinic = () => {
             <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C4D] to-[#0F382E] text-white flex items-center justify-center font-bold text-xl border border-[#C5A880]/30">و</span>
             <span className="min-w-0">
               <span className="flex items-center gap-1.5">
-                <span className="text-xl font-bold tracking-tight">وَرَف</span>
-                <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAF</span>
+                <span className="text-xl font-bold tracking-tight">وَرَفَ</span>
+                <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAFA</span>
               </span>
               <span className="block text-[10px] tracking-wider text-[#8C93A0] uppercase">Aesthetic Clinic Operating System</span>
             </span>

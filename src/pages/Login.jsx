@@ -66,8 +66,8 @@ const Login = () => {
               <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1F5C4D] to-[#0F382E] text-[#F8F4EE] flex items-center justify-center font-bold text-2xl border border-[#C5A880]/30">و</span>
               <span>
                 <span className="flex items-center gap-2">
-                  <span className="text-xl font-bold text-white">وَرَف</span>
-                  <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAF</span>
+                  <span className="text-xl font-bold text-white">وَرَفَ</span>
+                  <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAFA</span>
                 </span>
                 <span className="block text-[10.5px] tracking-wider text-white/50 uppercase">Aesthetic Clinic Operating System</span>
               </span>
@@ -94,7 +94,7 @@ const Login = () => {
           </div>
           <div className="relative z-10 flex items-center justify-between text-xs text-white/45 pt-6 border-t border-white/10">
             <span>{t('login.foot')}</span>
-            <span className="italic tracking-wider text-[#C5A880]/70">WARAF © {new Date().getFullYear()}</span>
+            <span className="italic tracking-wider text-[#C5A880]/70">WARAFA © {new Date().getFullYear()}</span>
           </div>
         </section>
 
@@ -103,7 +103,7 @@ const Login = () => {
             <Link to="/" className="flex items-center gap-2.5 lg:hidden">
               <span className="w-9 h-9 rounded-xl bg-[#1F5C4D] text-[#F8F4EE] flex items-center justify-center font-bold text-xl">و</span>
               <span>
-                <span className="font-bold text-base text-[#161D26]">وَرَف</span>
+                <span className="font-bold text-base text-[#161D26]">وَرَفَ</span>
                 <span className="block text-[9px] text-[#717985]">Aesthetic Clinic OS</span>
               </span>
             </Link>
@@ -154,7 +154,7 @@ const Login = () => {
             </form>
           </div>
           <footer className="mt-8 pt-4 text-center text-[11px] text-[#717985]/70">
-            وَرَف | WARAF • {new Date().getFullYear()}
+            وَرَفَ | WARAFA • {new Date().getFullYear()}
           </footer>
         </main>
       </div>

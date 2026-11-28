@@ -114,7 +114,7 @@ const Dashboard = () => {
   const now = new Date();
   const hour = now.getHours();
   const greet = hour < 12 ? 'صباح الخير' : 'مساء الخير';
-  const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَف';
+  const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَفَ';
   const dateLabel = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
   const branchLabel = branches.map((b) => b?.name).filter(Boolean).join(' · ');
   const todayYmd = toYmd(new Date());

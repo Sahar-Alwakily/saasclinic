@@ -164,7 +164,7 @@ const Sidebar = () => {
       <div className="px-4 py-5 flex items-center gap-2.5">
         <div className="w-8 h-8 rounded-lg bg-[#10b981] text-white text-sm font-bold flex items-center justify-center">و</div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-none text-[#1E2229]">وَرَف | WARAF</p>
+          <p className="text-sm font-bold leading-none text-[#1E2229]">وَرَفَ | WARAFA</p>
           <p className="text-[11px] text-[#9ca3af] mt-1 truncate">{clinicInfo?.name || 'تشغيل العيادة'}</p>
         </div>
         <button type="button" className="lg:hidden p-2 text-[#6b7280]" aria-label="إغلاق" onClick={() => setOpen(false)}>
