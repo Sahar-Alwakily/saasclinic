@@ -3,8 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FaChartPie, FaCalendarAlt, FaUsers, FaSpa, FaRobot, FaPaperPlane, FaGlobe,
   FaBullhorn, FaChartBar, FaUserTie, FaCreditCard, FaCog, FaSignOutAlt, FaTimes, FaClipboardList,
-  FaBoxOpen,
+  FaBoxOpen, FaLock,
 } from 'react-icons/fa';
+import { BILLING_LOCKED } from '../../config/lockedPages';
 import { useClinic } from '../../context/ClinicContext';
 import { useAuth } from '../../context/AuthContext';
 import { useShellNav } from './shellNav';
@@ -54,7 +55,7 @@ const NAV = [
     admin: true,
     children: [
       { to: '/products', label: 'الكتالوج' },
-      { to: '/products?tab=orders', label: 'الطلبيات' },
+      { to: '/orders', label: 'الطلبيات' },
     ],
   },
   {
@@ -93,7 +94,7 @@ const NAV = [
       { to: '/branches', label: 'الفروع والجداول' },
     ],
   },
-  { to: '/billing', label: 'المدفوعات', icon: FaCreditCard, admin: true },
+  { to: '/billing', label: 'المدفوعات', icon: FaCreditCard, admin: true, locked: BILLING_LOCKED },
   { to: '/support', label: 'طلبات المنصة', icon: FaClipboardList, admin: true },
   {
     to: '/settings',
@@ -186,10 +187,22 @@ const Sidebar = () => {
                   : pathname === item.to || pathname.startsWith(`${item.to}/`) || childActive;
                 return (
                   <div key={item.to}>
+                    {item.locked ? (
+                      <div
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-[13.5px] font-medium text-[#9ca3af] cursor-not-allowed"
+                        aria-disabled="true"
+                        title="مقفلة"
+                      >
+                        <Icon className="shrink-0 text-[13px] opacity-70" />
+                        <span className="truncate flex-1">{item.label}</span>
+                        <FaLock className="shrink-0 text-[11px]" aria-hidden="true" />
+                      </div>
+                    ) : (
                     <NavLink end to={item.to} className={({ isActive }) => linkClass({ isActive: isActive || sectionOpen })}>
                       <Icon className="shrink-0 text-[13px] opacity-80" />
                       <span className="truncate">{item.label}</span>
                     </NavLink>
+                    )}
                     {item.children && sectionOpen && (
                       <div className="me-3 ms-8 my-1 space-y-0.5">
                         {item.children.map((c) => (

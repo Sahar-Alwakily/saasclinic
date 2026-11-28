@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { onValue, push, ref, remove, set, update } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
@@ -23,10 +23,11 @@ function money(value) {
   return `${n.toLocaleString('ar')} شيكل`;
 }
 
-const Products = () => {
+const Products = ({ initialTab } = {}) => {
   const { clinicPath, clinicInfo, isAdmin } = useClinic();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get('tab') === 'orders' ? 'orders' : 'catalog';
+  const tab = initialTab === 'orders' || searchParams.get('tab') === 'orders' ? 'orders' : 'catalog';
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +54,13 @@ const Products = () => {
     return () => { u1(); u2(); };
   }, [clinicPath]);
 
-  const goTab = (id) => setSearchParams(id === 'catalog' ? {} : { tab: 'orders' });
+  const goTab = (id) => {
+    if (initialTab === 'orders') {
+      navigate(id === 'catalog' ? '/products' : '/orders');
+      return;
+    }
+    setSearchParams(id === 'catalog' ? {} : { tab: 'orders' });
+  };
   const showProducts = clinicInfo?.showProducts !== false;
 
   const statusOf = (o) => (STATUS[o.status] ? o.status : 'pending');
@@ -167,7 +174,6 @@ const Products = () => {
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">متجر العيادة</p>
           <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">المنتجات</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">الكتالوج يعرض الاسم والسعر. الطلبيات تعرض الحالة والمجموع.</p>
         </div>
         {tab === 'catalog' && isAdmin && (
           <button type="button" onClick={() => openProduct()} className={primary}>+ منتج جديد</button>

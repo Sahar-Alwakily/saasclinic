@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ref, onValue, push, set, update } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { database, functions } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { toast, ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
@@ -13,6 +14,7 @@ import {
   channelInsights, monthlyReport, normalizePhone,
 } from '../utils/winback';
 import { deliverUtilityNotice } from '../utils/sendClinicWaReminder';
+import { canUseWaMeFallback } from '../utils/waFallback';
 
 const field = 'w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
 const card = 'rounded-lg border border-[#E4EAEE] bg-white';
@@ -95,7 +97,7 @@ const Winback = () => {
   const [draftChannel, setDraftChannel] = useState('whatsapp');
   const [draftOffer, setDraftOffer] = useState('');
   const [draftVariant, setDraftVariant] = useState(true);
-  const [offerForm, setOfferForm] = useState({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '', adminApproved: false });
+  const [offerForm, setOfferForm] = useState({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '' });
   const [settingsForm, setSettingsForm] = useState(DEFAULT_WINBACK_SETTINGS);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [advancedTab, setAdvancedTab] = useState('offers');
@@ -205,7 +207,6 @@ const Winback = () => {
   const saveOffer = async (e) => {
     e.preventDefault();
     if (!offerForm.title) return toast.error('اسم العرض مطلوب');
-    if (!offerForm.adminApproved) return toast.error('العرض يحتاج موافقة الإدارة قبل الحفظ');
     const r = push(ref(database, clinicPath('winbackOffers')));
     await set(r, {
       ...offerForm,
@@ -213,8 +214,18 @@ const Winback = () => {
       usedBy: {},
       createdAt: Date.now(),
     });
-    toast.success('تم إنشاء العرض');
-    setOfferForm({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '', adminApproved: false });
+    toast.success('تم إنشاء العرض — بانتظار الاعتماد');
+    setOfferForm({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '' });
+  };
+
+  const _approveOffer = async (offer) => {
+    try {
+      const fn = httpsCallable(functions, 'approveWinbackOffer');
+      const res = await fn({ clinicId, offerId: offer.id });
+      if (res.data?.ok) toast.success(res.data.alreadyApproved ? 'العرض معتمد مسبقاً' : 'تم اعتماد العرض');
+    } catch (err) {
+      toast.error(err.message || 'تعذّر اعتماد العرض');
+    }
   };
 
   const createCampaign = async (status = 'review') => {
@@ -302,11 +313,24 @@ const Winback = () => {
           4: `${window.location.origin}/book/${clinicId}`,
         },
       });
-      if (!notice.ok) {
-        window.open(`https://wa.me/${waDigits(msg.phone)}?text=${encodeURIComponent(msg.body || '')}`, '_blank');
+      if (notice.skipped === 'opt_out') {
+        await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out', attempt: (msg.attempt || 0) + 1 });
+        return toast.info('أُوقف الإرسال: العميلة طلبت عدم التواصل');
       }
-      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'sent', sentAt: Date.now(), attempt: (msg.attempt || 0) + 1, channelResult: notice.ok ? 'template' : 'wa.me' });
-      toast.success(notice.ok ? 'أُرسل قالب المتابعة المعتمد' : 'فُتح واتساب — سجّلي الحالة بعد الإرسال');
+      if (!notice.ok) {
+        const manual = canUseWaMeFallback(notice);
+        if (manual) {
+          window.open(`https://wa.me/${waDigits(msg.phone)}?text=${encodeURIComponent(msg.body || '')}`, '_blank', 'noopener,noreferrer');
+        }
+        await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), {
+          status: manual ? 'awaiting_manual' : 'blocked',
+          lastError: notice.error || notice.skipped || 'provider_unavailable',
+          attempt: (msg.attempt || 0) + 1,
+        });
+        return toast.info(manual ? 'فُتح واتساب — سجّلي الحالة بعد الإرسال' : 'لم يُرسل القالب — راجعي الاعتماد أو حالة مزوّد الإرسال');
+      }
+      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'sent', sentAt: Date.now(), attempt: (msg.attempt || 0) + 1, channelResult: 'template' });
+      toast.success('أُرسل قالب المتابعة المعتمد');
     } else {
       toast.error('هذه القناة غير مفعّلة أو غير متصلة');
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'failed', lastError: 'channel-disabled', attempt: (msg.attempt || 0) + 1, nextRetryAt: Date.now() + 3600000 });
@@ -371,9 +395,9 @@ const Winback = () => {
   const returnedThisMonth = appointments.filter((a) => (a.createdAt || 0) >= monthStart && a.campaignId).length;
 
   const whoKpis = [
-    { label: 'غايبين', value: String(lapsed.length), note: 'ما إجوش من فترة', accent: '#B45309' },
-    { label: 'جاهزين نبعتلهم', value: String(ranked.length), note: 'ممكن نبعتلهم اليوم', accent: '#059669' },
-    { label: 'رجعوا هالشهر', value: String(returnedThisMonth), note: 'حجزوا موعد من جديد', accent: '#0FA3A3' },
+    { label: 'غائبين', value: String(lapsed.length), note: 'لم يزرن المركز منذ فترة.', accent: '#B45309' },
+    { label: 'جاهزات', value: String(ranked.length), note: 'ويمكنكِ إرسال الرسائل إليهن اليوم', accent: '#059669' },
+    { label: 'عدنَ خلال هذا الشهر', value: String(returnedThisMonth), note: 'حجزوا موعد من جديد', accent: '#0FA3A3' },
   ];
 
   return (
@@ -382,8 +406,8 @@ const Winback = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">التواصل والعودة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">رجّعي عميلاتك اللي غابوا</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">شوفي مين غاب، ابعتي لهم واتساب، وتتبّعي الحملات ببساطة.</p>
+          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">استعيدي عميلاتك المنقطعات عن الزيارة!</h1>
+          <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-[#64748B]">تابعي سجل الزيارات، وتعرّفي على العميلات اللاتي غبن عن مواعيدهن، وأرسلي لهن رسائل عبر واتساب، وتابعي نتائج حملاتك التسويقية بسهولة.</p>
         </div>
         <button type="button" onClick={() => setAdvancedOpen(true)} className={ghost}>
           <FaCog className="text-[12px] text-[#0FA3A3]" />
@@ -415,7 +439,7 @@ const Winback = () => {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={bulkWhatsAppReady} className={primaryBtn}>
-              <FaWhatsapp /> ابعتيلهن واتساب
+              <FaWhatsapp /> ابعثِ واتساب
             </button>
             <button
               type="button"
@@ -432,7 +456,7 @@ const Winback = () => {
             </p>
             {lapsed.length === 0 && (
               <div className="rounded-xl border border-[#E4EAEE] bg-white p-10 text-center text-[13px] text-[#64748B]">
-                ما في عميلات غايبين حسب مدة العيادة.
+                ما في عميلات غائبين حسب مدة العيادة.
               </div>
             )}
             {lapsed.map((j) => {
@@ -765,8 +789,7 @@ function AdvancedModal({
                 <option value="">كل الخدمات المؤهلة</option>
                 {services.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={offerForm.adminApproved} onChange={(e) => setOfferForm({ ...offerForm, adminApproved: e.target.checked })} /> موافقة الإدارة</label>
-              <p className="text-xs text-[#B45309]">لا تكتبي نتائج علاجية. العرض تنظيمي لجلسة محددة وينتهي بتاريخ الصلاحية.</p>
+              <p className="text-xs text-[#B45309]">يُحفظ العرض بانتظار اعتماد الإدارة. لا تكتبي نتائج علاجية؛ العرض تنظيمي لجلسة محددة وينتهي بتاريخ الصلاحية.</p>
               <button type="submit" className={`w-full ${primaryBtn} justify-center py-2.5`}>حفظ العرض</button>
             </form>
             <div className="space-y-3">
@@ -777,6 +800,11 @@ function AdvancedModal({
                   <div key={o.id} className={`${card} p-4`}>
                     <p className="font-bold">{o.title}</p>
                     <p className="text-xs text-[#64748B]">ينتهي {o.expiresAt || '—'} · استخدامات {used} · حملات {camp.length}</p>
+                    {o.adminApproved ? (
+                      <p className={`mt-2 text-[11px] font-bold text-[#047857]`}>معتمد {o.approvedAt ? `في ${new Date(o.approvedAt).toLocaleDateString('ar')}` : ''}</p>
+                    ) : (
+                      <button type="button" onClick={() => _approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>اعتماد العرض</button>
+                    )}
                   </div>
                 );
               })}

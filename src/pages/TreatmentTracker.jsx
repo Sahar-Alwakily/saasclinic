@@ -161,10 +161,12 @@ const TreatmentTracker = () => {
       treatment.followUpDate || '',
     ]);
     const csv = [head, ...body].map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
+    a.href = url;
     a.download = 'treatments.csv';
     a.click();
+    URL.revokeObjectURL(url);
   };
   const countIn = (id) => clientsWithTreatments.reduce((n, c) => n + c.treatmentsList.filter((t) => (
     (activePhase === 'all' || (activePhase === 'done' ? t.status === 'completed' : t.currentPhase === activePhase))
@@ -207,9 +209,7 @@ const TreatmentTracker = () => {
       <ToastContainer position="top-left" rtl />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">البروتوكول السريري</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">متابعة العلاجات</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">تسلسل الجلسات المسجّلة، ومتابعة ما بعد الإجراء، وإرسال إرشادات واتساب.</p>
+          <h1 className="text-[24px] font-extrabold tracking-tight">متابعة العلاجات</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] hover:border-[#0FA3A3] hover:text-[#0E7490]">تصدير السجلات</button>

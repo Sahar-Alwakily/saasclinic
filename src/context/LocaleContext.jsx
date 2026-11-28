@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_LANG, LANG_STORAGE, LANGS, getLang } from '../i18n/langs';
-import { interpolate, lookup, MESSAGES } from '../i18n/messages';
+import { interpolate, lookup } from '../i18n/messages';
 
 const LocaleContext = createContext(null);
 
@@ -33,7 +33,7 @@ export const LocaleProvider = ({ children }) => {
   }, [lang]);
 
   const value = useMemo(
-    () => ({ lang, setLang, dir: meta.dir, locale: meta.locale, t, langs: LANGS, messages: MESSAGES[lang] || MESSAGES.ar }),
+    () => ({ lang, setLang, dir: meta.dir, locale: meta.locale, t, langs: LANGS }),
     [lang, setLang, meta.dir, meta.locale, t],
   );
 

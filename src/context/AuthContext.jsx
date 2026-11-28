@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { onValue, ref, update, push, set } from 'firebase/database';
-import { auth, database } from '../APIFirebase/firebase';
+import { onValue, ref } from 'firebase/database';
+import { httpsCallable } from 'firebase/functions';
+import { auth, database, functions } from '../APIFirebase/firebase';
 
 const AuthContext = createContext(null);
 export const SUPPORT_TOKEN_KEY = 'nora_support_token';
@@ -98,41 +99,23 @@ const AuthProvider = ({ children }) => {
     return userMeta;
   }, [supportSession, user, userMeta]);
 
-  const logout = async () => {
+  const closeSupportSession = async () => {
     const token = readSupportToken();
-    if (token && user) {
-      try {
-        await update(ref(database, `platform/supportSessions/${token}`), { status: 'ended', endedAt: Date.now() });
-        await set(push(ref(database, 'platform/auditLog')), {
-          type: 'impersonate_end',
-          title: 'إنهاء جلسة دعم',
-          clinicId: supportSession?.clinicId || null,
-          clinicName: supportSession?.clinicName || null,
-          by: user.email,
-          at: Date.now(),
-        });
-      } catch { /* ignore */ }
-      try { sessionStorage.removeItem(SUPPORT_TOKEN_KEY); } catch { /* ignore */ }
-    }
+    if (!token || !user) return;
+    try {
+      const end = httpsCallable(functions, 'endSupportSession');
+      await end({ token });
+    } catch { /* session may already be ended */ }
+    try { sessionStorage.removeItem(SUPPORT_TOKEN_KEY); } catch { /* ignore */ }
+  };
+
+  const logout = async () => {
+    await closeSupportSession();
     return signOut(auth);
   };
 
   const endSupport = async () => {
-    const token = readSupportToken();
-    if (token) {
-      try {
-        await update(ref(database, `platform/supportSessions/${token}`), { status: 'ended', endedAt: Date.now() });
-        await set(push(ref(database, 'platform/auditLog')), {
-          type: 'impersonate_end',
-          title: 'إنهاء جلسة دعم',
-          clinicId: supportSession?.clinicId || null,
-          clinicName: supportSession?.clinicName || null,
-          by: user?.email || supportSession?.adminEmail,
-          at: Date.now(),
-        });
-      } catch { /* ignore */ }
-      try { sessionStorage.removeItem(SUPPORT_TOKEN_KEY); } catch { /* ignore */ }
-    }
+    await closeSupportSession();
     window.location.href = '/login';
   };
 

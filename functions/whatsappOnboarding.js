@@ -17,7 +17,7 @@ import {
 import { validTwilioSignature } from './twilioSignature.js';
 import { extractOtp, toE164 } from './waPhone.js';
 import { consumeWalletIfEnabled, gateOutbound, recordWaUsage } from './waUsage.js';
-import { WA_REMINDER_EVENTS, canSendApprovedTemplate, mergeTemplateRecord } from './shared/waReminderTemplates.js';
+import { WA_REMINDER_EVENTS, canSendApprovedTemplate, mergeTemplateRecord, patientAllowsWhatsApp } from './shared/waReminderTemplates.js';
 
 const db = () => getDatabase();
 const STATE_MS = 20 * 60 * 1000;
@@ -113,6 +113,25 @@ async function loadSecret(clinicId) {
 async function clinicName(clinicId) {
   const info = (await db().ref(`clinics/${clinicId}/info`).get()).val() || {};
   return info.name || clinicId;
+}
+
+/** Applies the same opt-out policy used by reminders to utility notices. */
+async function phoneAllowsUtility(clinicId, to) {
+  const digits = String(to || '').replace(/\D/g, '').slice(-15);
+  if (!digits) return false;
+  const optOut = await db().ref(`clinics/${clinicId}/winbackOptOuts/${digits}`).get();
+  if (optOut.exists()) return false;
+
+  const snapshots = await Promise.all([
+    db().ref(`clinics/${clinicId}/customers`).orderByChild('phone').equalTo(to).limitToFirst(1).get(),
+    db().ref(`clinics/${clinicId}/customers`).orderByChild('phone').equalTo(digits).limitToFirst(1).get(),
+  ]);
+  for (const snap of snapshots) {
+    if (!snap.exists()) continue;
+    const customer = Object.values(snap.val() || {})[0];
+    if (!patientAllowsWhatsApp(customer, {})) return false;
+  }
+  return true;
 }
 
 function senderIsOnline(status) {
@@ -526,6 +545,7 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
   }
   const to = wrapWhatsAppAddress(toE164(request.data?.toPhone));
   if (!to) throw new HttpsError('invalid-argument', 'رقم المستلم يجب أن يكون بصيغة دولية');
+  if (!(await phoneAllowsUtility(clinicId, to))) return { ok: false, skipped: 'opt_out' };
   const idempotencyKey = String(request.data?.idempotencyKey || '').replace(/[.#$/[\]]/g, '').slice(0, 80);
   if (!idempotencyKey) throw new HttpsError('invalid-argument', 'مفتاح منع التكرار مطلوب');
   const gate = await gateOutbound(clinicId);
@@ -578,7 +598,7 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
   } catch (err) {
     await seenRef.set({ status: 'failed', at: Date.now(), error: err.message, retryable: err.status >= 500 || err.status === 429 });
     await recordWaUsage(clinicId, 'failed');
-    return { ok: false, error: err.message, fallback: 'wa.me' };
+    return { ok: false, skipped: 'provider_unavailable', error: err.message, fallback: 'wa.me' };
   }
 });
 

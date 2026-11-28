@@ -8,7 +8,7 @@ import { getPreviewClinic } from '../components/themes/previewData';
 const CATEGORY_NAMES = {
   laser: 'ليزر',
   vitamins: 'فيتامينات',
-  cosmetica: 'كوزمتكا',
+  cosmetica: 'קוסמטיקה',
   beauty: 'تجميل',
 };
 
@@ -117,6 +117,9 @@ const ServiceDetails = () => {
                   <FaClock style={{ color: primaryColor }} /> المدة: {service.duration}
                 </div>
               )}
+              <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-lg text-sm text-gray-600">
+                <FaTag style={{ color: primaryColor }} /> السعر: {service.price !== undefined && service.price !== null && String(service.price).trim() !== '' ? `₪${Number(service.price).toLocaleString('en-US')}` : 'يُحدد عند العيادة'}
+              </div>
               {specialistName && (
                 <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-lg text-sm text-gray-600">
                   <FaUserMd style={{ color: primaryColor }} /> تقدّمها: {specialistName}

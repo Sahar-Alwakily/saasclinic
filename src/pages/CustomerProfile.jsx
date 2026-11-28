@@ -10,6 +10,7 @@ import 'moment/locale/ar';
 import SessionStampModal from '../components/customers/SessionStampModal';
 import WhatsAppInstructionsModal, { WHATSAPP_TEMPLATE_ID } from '../components/customers/WhatsAppInstructionsModal';
 import CustomerFormModal from '../components/customers/CustomerFormModal';
+import { APT_STATUSES } from '../utils/statuses';
 
 moment.locale('ar');
 
@@ -32,6 +33,7 @@ const CustomerProfile = () => {
   const [templates, setTemplates] = useState({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('sessions');
+  const [warafBookings, setWarafBookings] = useState([]);
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [waModal, setWaModal] = useState({ show: false, client: null, treatment: null });
   const [showMedicalForm, setShowMedicalForm] = useState(false);
@@ -61,6 +63,21 @@ const CustomerProfile = () => {
     ];
     return () => unsubs.forEach((u) => u());
   }, [id, clinicPath]);
+
+  useEffect(() => {
+    if (!id || !clinicPath) return undefined;
+    const apptPath = clinicPath('appointments');
+    if (!apptPath) return undefined;
+    const unsub = onValue(ref(database, apptPath), (snap) => {
+      const val = snap.val() || {};
+      const list = Object.entries(val)
+        .map(([aid, v]) => ({ id: aid, ...v }))
+        .filter((a) => a.customerId === id || (customer?.phone && a.patientPhone && String(a.patientPhone).replace(/\\D/g, '') === String(customer.phone).replace(/\\D/g, '')))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      setWarafBookings(list);
+    });
+    return () => unsub();
+  }, [id, clinicPath, customer?.phone]);
 
   useEffect(() => {
     if (!careEnabled) setActiveTab('medical');
@@ -190,8 +207,13 @@ const CustomerProfile = () => {
         updatedAt: new Date().toISOString(),
       };
     });
-    await update(ref(database, clinicPath(`customers/${id}`)), { sessions, treatments, updatedAt: Date.now() });
-    toast.success('عُدّلت الجلسة');
+    try {
+      await update(ref(database, clinicPath(`customers/${id}`)), { sessions, treatments, updatedAt: Date.now() });
+      toast.success('عُدّلت الجلسة');
+    } catch (error) {
+      console.error(error);
+      toast.error('تعذّر حفظ تعديل الجلسة');
+    }
   };
 
   const handleChangePhase = async (tid, newPhase) => {
@@ -201,9 +223,17 @@ const CustomerProfile = () => {
     const days = Number(templates[t.templateId]?.phases?.after?.followUpDays);
     if (newPhase === 'after' && days) {
       patch.followUpDate = moment().add(days, 'days').format('YYYY-MM-DD');
+    } else {
+      // Leaving "after" (or having no configured follow-up) must not keep a stale date.
+      patch.followUpDate = null;
     }
-    await update(ref(database, clinicPath(`customers/${id}/treatments/${tid}`)), patch);
-    toast.success('عُدّلت المرحلة');
+    try {
+      await update(ref(database, clinicPath(`customers/${id}/treatments/${tid}`)), patch);
+      toast.success('عُدّلت المرحلة');
+    } catch (error) {
+      console.error(error);
+      toast.error('تعذّر حفظ المرحلة');
+    }
   };
 
   const handleDeleteTreatment = async (tid) => {
@@ -281,8 +311,8 @@ const CustomerProfile = () => {
   if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">العميلة غير موجودة</div>;
 
   const tabs = careEnabled
-    ? [['sessions', 'سجل الجلسات'], ['treatments', 'العلاجات'], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
-    : [['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']];
+    ? [['sessions', 'سجل الجلسات'], ['treatments', 'العلاجات'], ['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
+    : [['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']];
   const kpis = [
     { label: 'الجلسات', value: String(sortedSessions.length), note: 'مسجّلة في الملف', accent: '#059669' },
     { label: 'العلاجات', value: String(treatmentsList.length), note: 'خطط مرتبطة بالجلسات', accent: '#0FA3A3' },
@@ -316,8 +346,13 @@ const CustomerProfile = () => {
             type="button"
             onClick={async () => {
               const next = !customer.doNotContact;
-              await update(ref(database, clinicPath(`customers/${id}`)), { doNotContact: next, winbackOptOut: next, optOutAt: next ? Date.now() : null });
-              toast.success(next ? 'لن تُرسل حملات استرجاع لهذه العميلة' : 'أُعيد السماح بالتواصل التنظيمي');
+              try {
+                await update(ref(database, clinicPath(`customers/${id}`)), { doNotContact: next, winbackOptOut: next, optOutAt: next ? Date.now() : null });
+                toast.success(next ? 'لن تُرسل حملات استرجاع لهذه العميلة' : 'أُعيد السماح بالتواصل التنظيمي');
+              } catch (error) {
+                console.error(error);
+                toast.error('تعذّر حفظ إعداد التواصل');
+              }
             }}
             className={`${customer.doNotContact || customer.winbackOptOut ? 'rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-2 text-[13px] font-bold text-[#DC2626]' : ghost} ${hasCap('winback') ? '' : 'hidden'}`}
           >
@@ -376,6 +411,31 @@ const CustomerProfile = () => {
                     <button type="button" onClick={() => handleEditSessionNote(session)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] bg-white text-[#0E7490]" aria-label="تعديل الملاحظة"><FaPen className="text-[11px]" /></button>
                     <button type="button" onClick={() => handleDeleteSession(session)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="حذف الجلسة"><FaTrash className="text-[11px]" /></button>
                   </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'waraf' && (
+          <div className="space-y-3">
+            {warafBookings.length === 0 ? (
+              <div className="rounded-xl border border-[#E4EAEE] bg-white px-4 py-12 text-center">
+                <p className="text-[14px] font-bold">لا حجوزات من تطبيق ورف</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">تظهر هنا الحجوزات اللي تسجّلها المريضة من التطبيق وترتبط بملفها عبر رقم الجوال أو معرّف العميلة.</p>
+              </div>
+            ) : warafBookings.map((apt) => (
+              <article key={apt.id} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-3">
+                <span className="absolute inset-y-0 start-0 w-[3px] bg-[#0E7490]" />
+                <div className="flex flex-wrap items-start justify-between gap-2 ps-1.5">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-bold">{apt.service || apt.treatment || 'حجز ورف'}</p>
+                    <p className="mt-0.5 text-[11.5px] text-[#64748B]" dir="ltr">{apt.date} · {apt.time}</p>
+                    {apt.notes && <p className="mt-2 rounded-lg border border-[#EDF1F4] bg-[#F8FBFC] px-2.5 py-2 text-[12px] text-[#334155]">{apt.notes}</p>}
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#C6EEEE] bg-[#ECFEFF] px-2.5 py-1 text-[10.5px] font-bold text-[#0E7490]">
+                    {APT_STATUSES.find((s) => s.id === apt.status)?.short || apt.status || '—'}
+                  </span>
                 </div>
               </article>
             ))}

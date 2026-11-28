@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ref, onValue, update, push } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
-import {
-  mergeAptSettings, slotKey, occupiedKeys, claimSlot, releaseSlot, appendHistory, APT_STATUSES,
-} from '../utils/appointmentOps';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../APIFirebase/firebase';
+import { mergeAptSettings, slotKey } from '../utils/appointmentOps';
+import { APT_STATUSES } from '../utils/statuses';
 import { slotsForBooking as daySlots } from '../utils/scheduleSlots';
 
 const ManageAppointment = () => {
@@ -12,102 +11,63 @@ const ManageAppointment = () => {
   const [clinic, setClinic] = useState(null);
   const [settings, setSettings] = useState(mergeAptSettings(null));
   const [apt, setApt] = useState(null);
-  const [aptId, setAptId] = useState(null);
   const [schedules, setSchedules] = useState({});
-  const [appointments, setAppointments] = useState([]);
+  const [bookedKeys, setBookedKeys] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState('');
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
   const [msg, setMsg] = useState('');
 
-  useEffect(() => {
-    if (!clinicId || !token) return undefined;
-    const unsubs = [
-      onValue(ref(database, `clinics/${clinicId}/info`), (s) => setClinic(s.val())),
-      onValue(ref(database, `clinics/${clinicId}/appointmentSettings`), (s) => setSettings(mergeAptSettings(s.val()))),
-      onValue(ref(database, `clinics/${clinicId}/scheduleSettings`), (s) => setSchedules(s.val() || {})),
-      onValue(ref(database, `clinics/${clinicId}/appointments`), (s) => {
-        const list = s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : [];
-        setAppointments(list);
-      }),
-      onValue(ref(database, `clinics/${clinicId}/manageTokens/${token}`), (s) => {
-        const val = s.val();
-        const id = val?.appointmentId || null;
-        setAptId(id);
-        setLoading(false);
-      }),
-    ];
-    return () => unsubs.forEach((u) => u());
+  const load = useCallback(async () => {
+    if (!clinicId || !token) return;
+    setLoading(true);
+    try {
+      const resolve = httpsCallable(functions, 'resolveManageToken');
+      const res = await resolve({ clinicId, token });
+      setClinic(res.data?.clinic || null);
+      setSettings(mergeAptSettings(res.data?.settings));
+      setSchedules(res.data?.schedules || {});
+      setBookedKeys(Array.isArray(res.data?.bookedKeys) ? res.data.bookedKeys : []);
+      setApt(res.data?.apt || null);
+    } catch {
+      setApt(null);
+    } finally {
+      setLoading(false);
+    }
   }, [clinicId, token]);
 
   useEffect(() => {
-    if (!clinicId || !aptId) return undefined;
-    return onValue(ref(database, `clinics/${clinicId}/appointments/${aptId}`), (s) => {
-      setApt(s.exists() ? { id: aptId, ...s.val() } : null);
-    });
-  }, [clinicId, aptId]);
+    load();
+  }, [load]);
 
-  const taken = useMemo(() => occupiedKeys(appointments.filter((a) => a.id !== aptId)), [appointments, aptId]);
+  const taken = useMemo(() => new Set(bookedKeys), [bookedKeys]);
   const altSlots = useMemo(() => {
     if (!apt || !newDate) return [];
     const info = daySlots(schedules, apt.branchId, apt.specialistId, newDate);
     return (info.slots || []).filter((t) => !taken.has(slotKey(apt.branchId, apt.specialistId, newDate, t)));
   }, [apt, newDate, schedules, taken]);
 
-  const save = async (patch, historyEntry) => {
-    await update(ref(database, `clinics/${clinicId}/appointments/${aptId}`), {
-      ...patch,
-      history: appendHistory(apt, historyEntry),
-    });
-  };
-
-  const confirm = async () => {
-    await save({ status: 'confirmed', extraConfirmedAt: Date.now() }, { action: 'confirmed', by: 'customer' });
-    setMsg('تم تأكيد الموعد.');
-  };
-
-  const cancel = async () => {
-    const oldKey = slotKey(apt.branchId, apt.specialistId, apt.date, apt.time);
-    await save({
-      status: 'cancelled',
-      cancelReason: reason || '',
-      cancelledAt: Date.now(),
-    }, { action: 'cancelled', by: 'customer', reason: reason || '' });
-    await releaseSlot(database, clinicId, oldKey, aptId);
-    const waitRef = ref(database, `clinics/${clinicId}/waitlistEvents`);
-    await push(waitRef, {
-      type: 'vacancy',
-      fromAppointmentId: aptId,
-      service: apt.service,
-      serviceId: apt.serviceId || '',
-      branchId: apt.branchId,
-      specialistId: apt.specialistId || '',
-      date: apt.date,
-      time: apt.time,
-      price: 0,
-      createdAt: Date.now(),
-      open: true,
-    });
-    setMsg('أُلغي الموعد. يمكنكِ اختيار وقت بديل بالأسفل.');
-  };
-
-  const reschedule = async () => {
-    if (!newDate || !newTime) return;
-    const newKey = slotKey(apt.branchId, apt.specialistId, newDate, newTime);
-    const ok = await claimSlot(database, clinicId, newKey, aptId);
-    if (!ok) {
-      setMsg('هذا الوقت لم يعد متاحاً.');
-      return;
+  const runAction = async (payload, successMessage) => {
+    setBusy(true);
+    try {
+      const manage = httpsCallable(functions, 'manageAppointmentAction');
+      await manage({ clinicId, token, ...payload });
+      await load();
+      setMsg(successMessage);
+    } catch (err) {
+      setMsg(err.message || 'تعذّر تنفيذ هذا التغيير');
+    } finally {
+      setBusy(false);
     }
-    const oldKey = slotKey(apt.branchId, apt.specialistId, apt.date, apt.time);
-    if (oldKey !== newKey) await releaseSlot(database, clinicId, oldKey, aptId);
-    await save({
-      date: newDate,
-      time: newTime,
-      status: settings.autoConfirm ? 'confirmed' : 'rescheduled',
-    }, { action: 'rescheduled', by: 'customer', from: `${apt.date} ${apt.time}`, to: `${newDate} ${newTime}` });
-    setMsg('تم تغيير الموعد.');
+  };
+
+  const confirm = () => runAction({ action: 'confirm' }, 'تم تأكيد الموعد.');
+  const cancel = () => runAction({ action: 'cancel', reason }, 'أُلغي الموعد. يمكنكِ اختيار وقت بديل بالأسفل.');
+  const reschedule = () => {
+    if (!newDate || !newTime) return;
+    runAction({ action: 'reschedule', date: newDate, time: newTime }, 'تم تغيير الموعد.');
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
@@ -115,6 +75,7 @@ const ManageAppointment = () => {
 
   const statusLabel = APT_STATUSES.find((s) => s.id === apt.status)?.label || apt.status;
   const primary = clinic?.primaryColor || '#ec4899';
+  const canModify = ['pending', 'confirmed'].includes(apt.status) && !busy;
 
   return (
     <div dir="rtl" className="min-h-screen bg-gray-50 p-4">
@@ -129,13 +90,13 @@ const ManageAppointment = () => {
         )}
         {msg && <p className="text-sm text-emerald-700 bg-emerald-50 p-3 rounded-xl">{msg}</p>}
 
-        {['pending', 'confirmed'].includes(apt.status) && (
+        {canModify && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={confirm} className="px-4 py-2 rounded-xl text-white font-bold" style={{ backgroundColor: primary }}>تأكيد الموعد</button>
-            <button onClick={cancel} className="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 font-bold">إلغاء</button>
+            <button disabled={busy} onClick={confirm} className="px-4 py-2 rounded-xl text-white font-bold disabled:opacity-40" style={{ backgroundColor: primary }}>تأكيد الموعد</button>
+            <button disabled={busy} onClick={cancel} className="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 font-bold disabled:opacity-40">إلغاء</button>
           </div>
         )}
-        {['pending', 'confirmed'].includes(apt.status) && (
+        {canModify && (
           <div>
             <label className="text-sm">سبب الإلغاء (اختياري)</label>
             <input value={reason} onChange={(e) => setReason(e.target.value)} className="w-full mt-1 p-2.5 border rounded-xl" />
@@ -148,10 +109,10 @@ const ManageAppointment = () => {
             <input type="date" value={newDate} onChange={(e) => { setNewDate(e.target.value); setNewTime(''); }} className="w-full p-2.5 border rounded-xl" />
             <div className="grid grid-cols-3 gap-2">
               {altSlots.map((t) => (
-                <button key={t} type="button" onClick={() => setNewTime(t)} className={`p-2 border rounded-xl text-sm ${newTime === t ? 'font-bold' : ''}`} style={{ borderColor: newTime === t ? primary : undefined }}>{t}</button>
+                <button key={t} type="button" disabled={busy} onClick={() => setNewTime(t)} className={`p-2 border rounded-xl text-sm disabled:opacity-40 ${newTime === t ? 'font-bold' : ''}`} style={{ borderColor: newTime === t ? primary : undefined }}>{t}</button>
               ))}
             </div>
-            <button disabled={!newDate || !newTime} onClick={reschedule} className="w-full py-2 rounded-xl text-white font-bold disabled:opacity-40" style={{ backgroundColor: primary }}>حفظ الموعد الجديد</button>
+            <button disabled={!newDate || !newTime || busy} onClick={reschedule} className="w-full py-2 rounded-xl text-white font-bold disabled:opacity-40" style={{ backgroundColor: primary }}>حفظ الموعد الجديد</button>
           </div>
         )}
 

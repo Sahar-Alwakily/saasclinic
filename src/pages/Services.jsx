@@ -12,6 +12,7 @@ const emptyServiceForm = {
   imageUrl: '',
   description: '',
   duration: '',
+  price: '',
   specialistId: '',
   faqs: [{ q: '', a: '' }],
 };
@@ -86,6 +87,7 @@ const Services = () => {
       imageUrl: item.imageUrl || '',
       description: item.description || '',
       duration: item.duration || '',
+      price: item.price ?? '',
       specialistId: item.specialistId || '',
       faqs,
     });
@@ -105,6 +107,7 @@ const Services = () => {
       imageUrl: form.imageUrl.trim(),
       description: form.description.trim(),
       duration: form.duration.trim(),
+      price: String(form.price ?? '').trim(),
       specialistId: form.specialistId || '',
       specialistName: specialist?.name || '',
       faqs: (form.faqs || []).filter((f) => f.q.trim() && f.a.trim()).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
@@ -146,11 +149,13 @@ const Services = () => {
   const staff = users.filter((u) => u.role !== 'admin');
   const withSpecialist = services.filter((s) => s.specialistId).length;
   const withDuration = services.filter((s) => s.duration).length;
+  const withPrice = services.filter((s) => s.price !== undefined && s.price !== null && String(s.price).trim() !== '').length;
 
   const kpis = [
     { label: 'الخدمات', value: String(services.length), note: 'تظهر في الحجز', accent: '#059669' },
     { label: 'بمختصة', value: String(withSpecialist), note: withSpecialist === services.length ? 'كلها مربوطة بمختصة' : `${services.length - withSpecialist} بدون مختصة`, accent: '#0FA3A3' },
     { label: 'بمدة محددة', value: String(withDuration), note: withDuration === services.length ? 'المدة مكتوبة على كل خدمة' : `${services.length - withDuration} بدون مدة`, accent: '#B45309' },
+    { label: 'بالسعر', value: String(withPrice), note: withPrice === services.length ? 'كلها بسعر واضح' : `${services.length - withPrice} بدون سعر`, accent: '#4F46E5' },
   ];
   const primary = 'inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#047857]';
 
@@ -164,14 +169,12 @@ const Services = () => {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">جلسات العيادة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">الخدمات</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">كل كارد يوضح القسم، المدة، والمختصة. المنتجات في قسم المنتجات.</p>
+          <h1 className="text-[24px] font-extrabold tracking-tight">الخدمات</h1>
         </div>
         <button type="button" onClick={openAdd} className={primary}>+ خدمة جديدة</button>
       </header>
 
-      <section aria-label="مؤشرات الخدمات" className="grid grid-cols-3 border-y border-[#E4EAEE]">
+      <section aria-label="مؤشرات الخدمات" className="grid grid-cols-2 border-y border-[#E4EAEE] md:grid-cols-4">
         {kpis.map((k, i) => (
           <div key={k.label} className={`px-5 py-4 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
             <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />{k.label}</p>
@@ -202,6 +205,7 @@ const Services = () => {
             const facts = [
               ['القسم', categoryName(item.category)],
               ['المدة', durationLabel(item.duration)],
+              ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'يُحدد عند العيادة'],
               ['المختصة', specialist || (item.specialistId ? 'مربوطة بدون اسم' : 'غير معيّنة')],
             ];
             return (
@@ -253,6 +257,11 @@ const Services = () => {
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-1">مدة الجلسة</label>
                 <input type="text" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="مثال: 45 دقيقة" className={field} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[#111827] mb-1">السعر (₪)</label>
+                <input type="number" min="0" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="مثال: 500" className={field} dir="ltr" />
+                <p className="text-xs text-[#8a9199] mt-1">اتركه فارغًا لو السعر يتحدد في العيادة.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-1">المختصة</label>

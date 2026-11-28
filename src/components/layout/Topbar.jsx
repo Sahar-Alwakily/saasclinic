@@ -41,14 +41,14 @@ function pageTitle(pathname, search) {
   const tab = new URLSearchParams(search).get('tab');
   if (pathname === '/settings' && tab === 'integrations') return 'التكاملات';
   if (pathname === '/website' && tab === 'policies') return 'سياسات الموقع';
-  if (pathname === '/products' && tab === 'orders') return 'طلبيات المنتجات';
+  if (pathname === '/orders' || (pathname === '/products' && tab === 'orders')) return 'طلبيات المنتجات';
   if (pathname === '/website' && tab === 'blog') return 'مدونة الموقع';
   const hit = TITLES.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
   return hit ? hit[1] : 'مساحة العمل';
 }
 
 const Topbar = () => {
-  const { clinicInfo, userRole } = useClinic();
+  const { clinicInfo, userRole, isSupport } = useClinic();
   const { user } = useAuth();
   const { setOpen } = useShellNav();
   const { pathname, search } = useLocation();
@@ -75,7 +75,7 @@ const Topbar = () => {
         onSubmit={(e) => {
           e.preventDefault();
           const next = q.trim();
-          navigate(next ? `/customers` : '/dashboard');
+          navigate(next ? `/customers?q=${encodeURIComponent(next)}` : '/customers');
         }}
       >
         <Search size={14} />
@@ -94,7 +94,7 @@ const Topbar = () => {
           <div className="w-9 h-9 rounded-full bg-[#EDF5F2] text-[#1F5C4D] font-bold flex items-center justify-center text-sm">{initial}</div>
           <div className="leading-tight min-w-0">
             <p className="text-[13px] font-bold text-[#111827] dark:text-[#E8EEEA] truncate max-w-[9rem]">{clinicInfo?.ownerName || clinicInfo?.name || 'العيادة'}</p>
-            <p className="text-[11px] text-[#9ca3af]">{userRole === 'admin' ? 'مالكة' : 'تشغيل'}</p>
+            <p className="text-[11px] text-[#9ca3af]">{isSupport ? 'دعم' : userRole === 'admin' ? 'مالكة' : 'تشغيل'}</p>
           </div>
         </div>
       </div>

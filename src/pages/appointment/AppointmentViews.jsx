@@ -8,10 +8,12 @@ import { useAuth } from '../../context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
 import {
   mergeAptSettings, DEFAULT_APT_SETTINGS, rankWaitlist, upcomingGaps, reminderDue,
-  noshowFollowupBody, waDigits, makeToken, appendHistory, BOOKABLE_STATUSES,
+  noshowFollowupBody, waDigits, makeToken, appendHistory,
 } from '../../utils/appointmentOps';
+import { BOOKABLE_STATUSES } from '../../utils/statuses';
 import { addDays, toYmd, parseTimeOffset, isFutureSlot } from '../../utils/scheduleSlots';
 import { deliverAppointmentReminder, deliverUtilityNotice } from '../../utils/sendClinicWaReminder';
+import { canUseWaMeFallback } from '../../utils/waFallback';
 import WhatsAppRemindersPanel from '../../components/settings/WhatsAppRemindersPanel';
 import {
   shiftsFromDay, openShift, shiftMs, dayWorkedMs, monthWorkedMs, monthDaysPresent,
@@ -145,6 +147,8 @@ function useAptDesk() {
     const ranked = rankWaitlist(waitlist, vacancy).slice(0, 5);
     if (!ranked.length) return toast.info('لا تطابق في قائمة الانتظار');
     const expiresAt = Date.now() + Number(settings.waitlistOfferMinutes || 30) * 60000;
+    let manualFallbacks = 0;
+    let blockedNotices = 0;
     await Promise.all(ranked.map(async (entry) => {
       const token = makeToken();
       await set(ref(database, clinicPath(`waitlistOffers/${token}`)), {
@@ -180,12 +184,21 @@ function useAptDesk() {
         },
       });
       if (!notice.ok) {
-        const body = `شاغر مناسب لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. للقبول خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
-        window.open(`https://wa.me/${waDigits(entry.phone)}?text=${encodeURIComponent(body)}`, '_blank');
+        if (canUseWaMeFallback(notice)) {
+          const body = `شاغر مناسب لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. للقبول خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
+          window.open(`https://wa.me/${waDigits(entry.phone)}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+          manualFallbacks += 1;
+        } else {
+          blockedNotices += 1;
+        }
       }
     }));
     await logAudit('waitlist-offers', { vacancyId: vacancy.id, count: ranked.length });
-    toast.success('أُرسلت العروض — أول قبول يثبت الموعد');
+    const extras = [
+      manualFallbacks ? `فُتح واتساب يدوياً لـ ${manualFallbacks}` : '',
+      blockedNotices ? `لم تُرسل ${blockedNotices} لرفض القالب أو عدم الموافقة` : '',
+    ].filter(Boolean).join(' · ');
+    toast.success(`أُنشئت العروض — أول قبول يثبت الموعد${extras ? ` (${extras})` : ''}`);
   };
 
   const offerFromGap = async (gap) => {
@@ -216,8 +229,9 @@ function useAptDesk() {
     });
     if (result.skipped === 'opt_out') return toast.info('العميلة أوقفت التواصل');
     if (result.skipped === 'duplicate') return toast.info('أُرسل هذا التذكير مسبقاً');
+    if (result.skipped === 'template_not_approved') return toast.info('القالب بانتظار الاعتماد — لا يمكن إرساله بعد');
     if (result.channel === 'twilio') toast.success('أُرسل القالب المعتمد عبر Twilio');
-    else if (result.channel === 'wa.me') toast.info(result.skipped === 'pending_approval' ? 'القالب بانتظار الاعتماد — فُتح واتساب اليدوي' : 'فُتح واتساب اليدوي لأن الإرسال عبر Twilio غير جاهز');
+    else if (result.channel === 'wa.me') toast.info('فُتح واتساب اليدوي لأن الإرسال عبر Twilio غير جاهز');
     await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
       remindersSent: { ...(apt.remindersSent || {}), [String(hoursKey)]: Date.now() },
       messageCount: (apt.messageCount || 0) + 1,

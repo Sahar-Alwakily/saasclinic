@@ -199,6 +199,8 @@ export default function WeeklyBoard({
   appointments,
   selectedId,
   onSelect,
+  selectedYmd,
+  onSelectDay,
 }) {
   const hours = [];
   for (let h = hourStart; h < hourEnd; h += 1) hours.push(h);
@@ -224,13 +226,15 @@ export default function WeeklyBoard({
         <div className="grid sticky top-0 z-20 bg-white" style={{ gridTemplateColumns: `4.5rem repeat(7, minmax(0, 1fr))` }}>
           <div className="p-2 text-[11px] text-[#94A3B8] border-b border-[#E4EAEE]">ساعة</div>
           {days.map((day) => (
-            <div
+            <button
               key={day.ymd}
-              className={`p-2 text-center border-b border-s border-[#E4EAEE] ${day.ymd === today ? 'bg-[#F4F7F8]' : ''}`}
+              type="button"
+              onClick={() => onSelectDay?.(day.date)}
+              className={`p-2 text-center border-b border-s border-[#E4EAEE] ${day.ymd === selectedYmd ? 'bg-[#ECFEFF]' : day.ymd === today ? 'bg-[#F4F7F8]' : 'bg-white'}`}
             >
-              <p className="text-xs font-bold text-[#0F172A]">{day.name}</p>
+              <p className={`text-xs font-bold ${day.ymd === selectedYmd ? 'text-[#0E7490]' : 'text-[#0F172A]'}`}>{day.name}</p>
               <p className="text-[11px] text-[#94A3B8]">{day.date.toLocaleDateString('ar', { day: 'numeric', month: 'short' })}</p>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -243,7 +247,7 @@ export default function WeeklyBoard({
             ))}
           </div>
           {days.map((day) => (
-            <div key={day.ymd} className={`relative border-s border-[#E4EAEE] ${day.ymd === today ? 'bg-[#F8FAFC]' : ''}`} style={{ height }}>
+            <div key={day.ymd} className={`relative border-s border-[#E4EAEE] ${day.ymd === selectedYmd ? 'bg-[#F4FBFB]' : day.ymd === today ? 'bg-[#F8FAFC]' : ''}`} style={{ height }}>
               {hours.map((h) => (
                 <div key={h} className="border-b border-[#EDF1F4]" style={{ height: 56 }} />
               ))}

@@ -19,7 +19,7 @@ export const DEFAULT_WINBACK_SETTINGS = {
 export const CATEGORY_LABELS = {
   laser: 'ليزر',
   vitamins: 'فيتامينات',
-  cosmetica: 'كوزمتكا',
+  cosmetica: 'קוסמטיקה',
   beauty: 'تجميل',
   all: 'عام',
 };

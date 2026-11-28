@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, LineChart, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import { paidPlans, PLANS } from '../config/plans';
@@ -97,6 +97,7 @@ const FAQS = [
 
 const LandingPage = () => {
   const { lang, setLang, langs } = useLocale();
+  const [openFaq, setOpenFaq] = useState(null);
   const trialDays = PLANS.trial.durationDays;
   const plans = paidPlans();
 
@@ -427,15 +428,26 @@ const LandingPage = () => {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">الأسئلة المتكررة</h2>
           </div>
           <div className="space-y-3">
-            {FAQS.map((item) => (
-              <article key={item.q} className="p-4 rounded-xl bg-white border border-slate-200">
-                <h3 className="font-bold text-xs sm:text-sm text-slate-900 flex items-center justify-between gap-3">
-                  <span>{item.q}</span>
-                  <Icon name="expand_more" className="!text-base text-slate-400" />
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed">{item.a}</p>
-              </article>
-            ))}
+            {FAQS.map((item, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <article key={item.q} className="p-4 rounded-xl bg-white border border-slate-200">
+                  <h3 className="font-bold text-xs sm:text-sm text-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : index)}
+                      className="flex w-full items-center justify-between gap-3 text-right"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${index}`}
+                    >
+                      <span>{item.q}</span>
+                      <Icon name="expand_more" className={`!text-base text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                  </h3>
+                  <p id={`faq-answer-${index}`} className={`mt-2 text-xs text-slate-500 leading-relaxed ${isOpen ? '' : 'hidden'}`}>{item.a}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

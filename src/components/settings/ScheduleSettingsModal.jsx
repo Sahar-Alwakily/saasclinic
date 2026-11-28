@@ -203,7 +203,7 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
       <TeamStatStrip
         items={[
           { label: 'موظفات الفرع', value: staffList.length, note: 'حسب الفرع المحدد', accent: '#059669' },
-          { label: 'أيام دوامها', value: activeDays, note: selectedStaff?.name || 'اختاري موظفة', accent: '#0FA3A3' },
+          { label: 'أيام الدوام', value: activeDays, note: selectedStaff?.name || 'اختاري موظفة', accent: '#0FA3A3' },
           { label: 'عطل الموظفة', value: staffHolidays, note: 'إجازات فردية', accent: '#B45309' },
           { label: 'عطلة العيادة', value: clinicHolidayCount, note: 'إغلاق شامل للفريق', accent: '#DC2626' },
         ]}

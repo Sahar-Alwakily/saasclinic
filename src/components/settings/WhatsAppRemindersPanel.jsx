@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ref, onValue, update } from 'firebase/database';
+import { ref, onValue } from 'firebase/database';
 import { httpsCallable } from 'firebase/functions';
 import { database, functions } from '../../APIFirebase/firebase';
 import { useClinic } from '../../context/ClinicContext';
@@ -58,11 +58,23 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
   );
 
   const saveLocal = async (eventId, patch) => {
-    await update(ref(database, clinicPath(`waReminderTemplates/${eventId}`)), {
-      ...mergeTemplateRecord(eventId, records[eventId]),
-      ...patch,
-      eventId,
-    });
+    setBusy(`draft-${eventId}`);
+    try {
+      const fn = httpsCallable(functions, 'saveWaReminderTemplateDraft');
+      const res = await fn({
+        clinicId,
+        eventId,
+        body: patch.body,
+        enabled: patch.enabled !== false,
+      });
+      if (res.data?.template) {
+        setRecords((prev) => ({ ...prev, [eventId]: res.data.template }));
+      }
+    } catch (err) {
+      toast.error(err.message || 'تعذّر حفظ مسودة القالب');
+    } finally {
+      setBusy('');
+    }
   };
 
   const submit = async (eventId, body) => {

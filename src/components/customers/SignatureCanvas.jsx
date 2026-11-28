@@ -1,16 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const SignatureCanvas = ({ onChange, height = 280, initialValue }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const last = useRef(null);
+  const currentDataRef = useRef(initialValue || null);
   const [hasInk, setHasInk] = useState(!!initialValue);
 
-  const setup = () => {
+  // Resize re-creates the bitmap; restore the latest drawing instead of the original prop.
+  const setup = useCallback(() => {
     const canvas = canvasRef.current;
     const box = containerRef.current;
     if (!canvas || !box) return;
+    const saved = currentDataRef.current;
     const w = Math.max(1, box.offsetWidth);
     const h = height;
     const dpr = window.devicePixelRatio || 1;
@@ -24,20 +27,27 @@ const SignatureCanvas = ({ onChange, height = 280, initialValue }) => {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#059669';
-    if (initialValue) {
+    if (saved) {
       const img = new Image();
       img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-      img.src = initialValue;
+      img.src = saved;
     }
-  };
+  }, [height]);
 
   useEffect(() => {
     setup();
-    const onResize = () => setup();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [height, initialValue]);
+    window.addEventListener('resize', setup);
+    return () => window.removeEventListener('resize', setup);
+  }, [setup]);
+
+  // Adopt a signature that arrives after mount only while the user has not drawn.
+  useEffect(() => {
+    if (initialValue && !currentDataRef.current) {
+      currentDataRef.current = initialValue;
+      setHasInk(true);
+    }
+    setup();
+  }, [initialValue, setup]);
 
   const pos = (e) => {
     const canvas = canvasRef.current;
@@ -62,8 +72,10 @@ const SignatureCanvas = ({ onChange, height = 280, initialValue }) => {
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
     last.current = p;
+    const data = canvasRef.current.toDataURL('image/png');
+    currentDataRef.current = data;
     setHasInk(true);
-    onChange?.(canvasRef.current.toDataURL('image/png'));
+    onChange?.(data);
   };
 
   const end = () => {
@@ -75,6 +87,7 @@ const SignatureCanvas = ({ onChange, height = 280, initialValue }) => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    currentDataRef.current = null;
     setHasInk(false);
     onChange?.(null);
   };

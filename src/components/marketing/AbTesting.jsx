@@ -10,7 +10,10 @@ const AbTesting = ({ templateA, templateB, onChangeA, onChangeB, onSave, saving 
   const lead = SAMPLE.a === SAMPLE.b ? 'التعادل' : SAMPLE.a > SAMPLE.b ? 'النسخة أ' : 'النسخة ب';
   return (
     <section className="rounded-lg border border-[#E4EAEE] bg-white p-4">
-      <h2 className="text-[15px] font-bold">اختبار أ/ب</h2>
+      <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+        اختبار أ/ب
+        <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#B45309]">عرض تجريبي · بيانات غير حقيقية</span>
+      </h2>
       <p className="mt-1 mb-4 text-[12px] text-[#64748B]">نسختان لرسالة التواصل. أرقام النقرات عينة للمعاينة وليست إرسالاً حقيقياً.</p>
       <div className="grid gap-3 md:grid-cols-2">
         <label className="text-[13px] font-bold">
@@ -24,8 +27,8 @@ const AbTesting = ({ templateA, templateB, onChangeA, onChangeB, onSave, saving 
       </div>
       <div className="mt-4 space-y-2">
         <div className="flex justify-between text-[11px] text-[#64748B]">
-          <span>نقرات أ · {SAMPLE.a}</span>
-          <span>نقرات ب · {SAMPLE.b}</span>
+          <span>نقرات أ (عينة) · {SAMPLE.a}</span>
+          <span>نقرات ب (عينة) · {SAMPLE.b}</span>
         </div>
         <div className="flex h-2.5 overflow-hidden rounded-full bg-[#E4EAEE]">
           <div className="bg-[#059669]" style={{ width: `${Math.round((SAMPLE.a / total) * 100)}%` }} />

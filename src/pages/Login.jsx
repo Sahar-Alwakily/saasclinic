@@ -9,12 +9,19 @@ const Icon = ({ name, className = '' }) => (
   <span className={`ms ${className}`} aria-hidden="true">{name}</span>
 );
 
+/** Only same-origin internal paths are valid post-login destinations. */
+function safeNext(value) {
+  const raw = String(value || '').trim();
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\') || raw.includes('\\')) return null;
+  return raw;
+}
+
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t, dir, lang, setLang, langs } = useLocale();
   const { user, userMeta, loading: authLoading } = useAuth();
-  const next = searchParams.get('next');
+  const next = safeNext(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

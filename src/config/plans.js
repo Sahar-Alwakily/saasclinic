@@ -175,11 +175,9 @@ export function mergePlan(clinicInfo, planConfig) {
   };
 }
 
-export const clinicPlan = (clinicInfo, planConfig) => mergePlan(clinicInfo, planConfig);
-
 export const planCaps = (clinicInfo, planConfig) => mergePlan(clinicInfo, planConfig).caps || ALL_CAPS;
 
-export const hasCap = (clinicInfo, cap, planConfig) => !!planCaps(clinicInfo, planConfig)[cap];
+export const hasCap = (clinicInfo, cap, planConfig) => !isTrialExpired(clinicInfo) && !!planCaps(clinicInfo, planConfig)[cap];
 
 export const minPlanForCap = (cap) => getPlan(CAP_MIN_PLAN[cap] || 'starter');
 
@@ -191,12 +189,14 @@ export const isTrialExpired = (clinicInfo) => {
 };
 
 export const withinUserLimit = (clinicInfo, userCount, planConfig) => {
+  if (isTrialExpired(clinicInfo)) return false;
   const max = mergePlan(clinicInfo, planConfig).maxUsers;
   if (!Number.isFinite(max)) return true;
   return userCount < max;
 };
 
 export const withinBranchLimit = (clinicInfo, branchCount, planConfig) => {
+  if (isTrialExpired(clinicInfo)) return false;
   const max = mergePlan(clinicInfo, planConfig).maxBranches;
   if (!Number.isFinite(max)) return true;
   return branchCount < max;

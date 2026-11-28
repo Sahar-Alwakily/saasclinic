@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation, Link } from 'react-router-dom';
-import { onValue, push, ref, set, update } from 'firebase/database';
-import { database } from '../../APIFirebase/firebase';
+import { onValue, ref, update } from 'firebase/database';
+import { httpsCallable } from 'firebase/functions';
+import { database, functions } from '../../APIFirebase/firebase';
 import { useAuth } from '../../context/AuthContext';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { ShellNavContext } from './shellNav';
 import { useClinic } from '../../context/ClinicContext';
+import { useLocale } from '../../context/LocaleContext';
 import ConsoleChat from '../assistant/ConsoleChat';
 
 function ClinicIndexSync() {
@@ -50,23 +52,15 @@ function ClinicIndexSync() {
 }
 
 function SupportAuditWatcher() {
-  const { userMeta, user } = useAuth();
+  const { userMeta } = useAuth();
   const { clinicId, clinicPath } = useClinic();
+  const supportToken = userMeta?.supportToken;
   useEffect(() => {
-    if (userMeta?.role !== 'support' || !clinicId || !clinicPath) return undefined;
+    if (userMeta?.role !== 'support' || !supportToken || !clinicId || !clinicPath) return undefined;
     let first = { info: true, services: true, users: true };
+    const record = httpsCallable(functions, 'recordSupportAudit');
     const log = (action, title) => {
-      set(push(ref(database, 'platform/auditLog')), {
-        type: 'support_write',
-        action,
-        title,
-        clinicId,
-        by: user?.email || userMeta.impersonatorEmail,
-        at: Date.now(),
-      }).catch(() => {});
-      set(push(ref(database, `clinics/${clinicId}/adminAudit`)), {
-        action, title, by: user?.email || userMeta.impersonatorEmail, at: Date.now(),
-      }).catch(() => {});
+      record({ token: supportToken, clinicId, action, title }).catch(() => {});
     };
     const unsubs = [
       onValue(ref(database, clinicPath('info')), () => {
@@ -83,7 +77,7 @@ function SupportAuditWatcher() {
       }),
     ];
     return () => unsubs.forEach((u) => u());
-  }, [userMeta, user, clinicId, clinicPath]);
+  }, [userMeta?.role, supportToken, clinicId, clinicPath]);
   return null;
 }
 
@@ -92,6 +86,7 @@ const DashboardLayout = () => {
   const { pathname } = useLocation();
   const { plan, trialExpired, isSupport } = useClinic();
   const { endSupport, userMeta } = useAuth();
+  const { dir } = useLocale();
 
   useEffect(() => {
     setOpen(false);
@@ -105,7 +100,7 @@ const DashboardLayout = () => {
 
   return (
     <ShellNavContext.Provider value={{ open, setOpen }}>
-      <div dir="rtl" className="saas-app flex h-dvh font-sans overflow-hidden">
+      <div dir={dir} className="saas-app flex h-dvh font-sans overflow-hidden">
         {open && (
           <button
             type="button"

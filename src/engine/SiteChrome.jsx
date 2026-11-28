@@ -6,6 +6,53 @@ import { withAlpha } from '../components/themes/themeUtils';
 import { useTheme } from './ThemeContext';
 import { SITE_POLICIES } from '../utils/sitePolicies';
 import { placeLabel, publicEmail, publicPhones, publicPlaces } from '../utils/publicPlaces';
+import { clinicSections } from '../utils/clinicDraft';
+
+const SECTION_ANCHORS = {
+  hero: 'hero',
+  services: 'services',
+  doctors: 'doctors',
+  about: 'about',
+  products: 'products',
+  blog: 'blog',
+  faq: 'faq',
+  branches: 'branches',
+  contact: 'contact',
+  whyChooseUs: 'why',
+  whatsappCta: 'whatsapp',
+  testimonials: 'testimonials',
+};
+
+const NAV_LABELS = {
+  hero: 'العيادة',
+  services: 'الخدمات',
+  doctors: 'الأخصائية',
+  about: 'عن العيادة',
+  whyChooseUs: 'لماذا نحن',
+  products: 'المنتجات',
+  blog: 'المدونة',
+  faq: 'الأسئلة الشائعة',
+  branches: 'الفروع',
+  contact: 'اتصل بنا',
+  whatsappCta: 'واتساب',
+  testimonials: 'آراء العميلات',
+};
+
+const NAV_ORDER = ['hero', 'services', 'doctors', 'about', 'whyChooseUs', 'products', 'blog', 'faq', 'branches', 'contact', 'whatsappCta', 'testimonials'];
+
+/** Links are derived from the sections the renderer actually shows. */
+function siteNavLinks(clinic) {
+  const present = new Set(
+    clinicSections(clinic)
+      .filter((block) => block?.visible !== false && SECTION_ANCHORS[block?.type])
+      .map((block) => block.type),
+  );
+  if (clinic?.showProducts === false) present.delete('products');
+  if (clinic?.showBlog === false) present.delete('blog');
+  return NAV_ORDER
+    .filter((type) => present.has(type))
+    .map((type) => ({ href: `#${SECTION_ANCHORS[type]}`, text: NAV_LABELS[type] }));
+}
 
 function SitePolicies({ clinic, primaryColor }) {
   const items = SITE_POLICIES
@@ -37,26 +84,23 @@ function BeautyChrome({ children }) {
   const name = clinic?.name || 'العيادة';
   const doctor = clinic?.doctorName || name;
   const cartCount = (cart || []).reduce((n, i) => n + (i.qty || 1), 0);
-  const showProducts = clinic?.showProducts !== false;
-  const showBlog = clinic?.showBlog !== false;
 
+  const sectionLinks = siteNavLinks(clinic);
   const navLinks = [
-    { href: '#contact', text: 'اتصل بنا' },
-    ...(showBlog ? [{ href: '#blog', text: 'المدونة' }] : []),
+    ...sectionLinks.slice(0, 2),
     { href: '#book', text: 'احجزي الآن', special: true },
-    { href: '#services', text: 'الخدمات' },
-    ...(showProducts ? [{ href: '#products', text: 'المنتجات' }] : []),
-    { href: '#hero', text: 'الرئيسية' },
+    ...sectionLinks.slice(2),
   ];
 
   return (
     <>
+      <span id="site-top" aria-hidden="true" />
       <div className="fixed top-0 left-0 right-0 z-50 mx-auto my-3 max-w-7xl px-4">
         <div
           className="flex items-center justify-between rounded-2xl backdrop-blur-xl bg-white/85 px-5 py-2.5 border shadow-sm"
           style={{ borderColor: withAlpha(primaryColor, 0.25) }}
         >
-          <a href="#hero" className="flex items-center gap-2 group">
+          <a href="#site-top" className="flex items-center gap-2 group">
             {clinic?.logoUrl ? (
               <img src={clinic.logoUrl} alt="" className="w-11 h-11 rounded-xl object-cover shadow-md" />
             ) : (
@@ -265,6 +309,7 @@ export default function SiteChrome({ children }) {
   const { clinicId } = useParams();
   const name = clinic?.name || 'العيادة';
   const cartCount = (cart || []).reduce((n, i) => n + (i.qty || 1), 0);
+  const navLinks = siteNavLinks(clinic);
   const ink = textColor;
   const headerBg = isDark ? 'rgba(12,11,10,0.88)' : 'rgba(255,255,255,0.75)';
 
@@ -274,6 +319,7 @@ export default function SiteChrome({ children }) {
 
   return (
     <>
+      <span id="site-top" aria-hidden="true" />
       {clinic?.specialty && (
         <div className="relative z-40 text-center text-[11px] tracking-[0.22em] py-2.5 font-medium" style={{ backgroundColor: isDark ? '#141210' : ink, color: isDark ? '#F5EDE3' : '#fff' }}>
           {clinic.specialty}
@@ -281,7 +327,7 @@ export default function SiteChrome({ children }) {
       )}
       <header className="sticky top-0 z-50 backdrop-blur-xl border-b" style={{ backgroundColor: headerBg, borderColor: withAlpha(primaryColor, 0.12), color: ink }}>
         <div className="max-w-7xl mx-auto px-5 py-4 flex items-center justify-between">
-          <a href="#hero" className="flex items-center gap-3">
+          <a href="#site-top" className="flex items-center gap-3">
             {clinic?.logoUrl
               ? <img src={clinic.logoUrl} alt="" className="w-11 h-11 rounded-full object-cover shadow-sm ring-1 ring-black/5" />
               : <div className="w-11 h-11 rounded-full text-white flex items-center justify-center shadow-md font-display text-lg" style={{ backgroundColor: primaryColor }}>✦</div>}
@@ -291,9 +337,9 @@ export default function SiteChrome({ children }) {
             </div>
           </a>
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium">
-            <a href="#hero" className="opacity-70 hover:opacity-100">العيادة</a>
-            <a href="#services" className="opacity-70 hover:opacity-100">الجلسات</a>
-            <a href="#doctors" className="opacity-70 hover:opacity-100">الأخصائية</a>
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="opacity-70 hover:opacity-100">{link.text}</a>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setShowCart(true)} className="relative p-2.5 rounded-full shadow-sm" style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.8)' }}>
@@ -313,9 +359,9 @@ export default function SiteChrome({ children }) {
           <div className="absolute top-0 right-0 h-full w-[min(20rem,88vw)] p-8 shadow-2xl" style={{ backgroundColor: isDark ? '#141210' : '#fff', color: ink }} onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setMobileMenu(false)} className="mb-8"><FiX size={22} /></button>
             <div className="space-y-5 text-lg font-medium">
-              <a href="#hero" onClick={() => setMobileMenu(false)} className="block">العيادة</a>
-              <a href="#services" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
-              <a href="#doctors" onClick={() => setMobileMenu(false)} className="block">الأخصائية</a>
+              {navLinks.map((link) => (
+                <a key={link.href} href={link.href} onClick={() => setMobileMenu(false)} className="block">{link.text}</a>
+              ))}
               <button type="button" onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: primaryColor }}>احجزي جلستكِ</button>
             </div>
           </div>

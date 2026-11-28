@@ -1,19 +1,24 @@
 import { ref, runTransaction } from 'firebase/database';
 import { normalizePhone, waDigits } from './winback';
 import { slotsForBooking, isFutureSlot, toYmd } from './scheduleSlots';
+import { parseTimeOffset } from './timeParse';
 import { BOOKABLE_STATUSES, GONE_STATUSES } from './statuses';
 
-export const APT_STATUSES = [
-  { id: 'pending', label: 'تحتاج تأكيد العميلة', short: 'معلّق' },
-  { id: 'confirmed', label: 'مؤكد', short: 'مؤكد' },
-  { id: 'rescheduled', label: 'أُعيدت جدولته', short: 'مُجدولة' },
-  { id: 'cancelled', label: 'ملغي', short: 'ملغى' },
-  { id: 'attended', label: 'حضر', short: 'حضرت' },
-  { id: 'noshow', label: 'لم يحضر', short: 'غياب' },
-];
-
-// حالات المواعيد المشتركة (single source of truth) — معرّفة في ./statuses
-export { BOOKABLE_STATUSES, GONE_STATUSES };
+/** Appointment start using the stored time ("10:00 ص" / "3:30 م") instead of a midday guess. */
+function appointmentStart(apt) {
+  if (!apt?.date) return null;
+  const start = new Date(`${apt.date}T00:00:00`);
+  if (Number.isNaN(start.getTime())) return null;
+  const offset = parseTimeOffset(apt.time);
+  if (offset == null) {
+    start.setHours(12, 0, 0, 0);
+    return start;
+  }
+  const hours = Math.floor(offset);
+  const minutes = Math.min(59, Math.max(0, Math.round((offset - hours) * 60)));
+  start.setHours(hours, minutes, 0, 0);
+  return start;
+}
 
 export const DEFAULT_APT_SETTINGS = {
   autoConfirm: true,
@@ -111,7 +116,8 @@ export function noShowRisk(appointments, apt, now = new Date()) {
   score = Math.min(95, Math.round(score));
   const confidence = hist.n >= 12 ? 'مرتفعة' : hist.n >= 8 ? 'متوسطة' : 'منخفضة';
   const earlyConfirm = score >= 35 && BOOKABLE_STATUSES.includes(apt.status);
-  const hoursBefore = (new Date(`${apt.date}T12:00:00`) - now) / 3600000;
+  const start = appointmentStart(apt);
+  const hoursBefore = start ? (start - now) / 3600000 : NaN;
   const extraAt = hoursBefore > 6 ? 6 : Math.max(2, Math.round(hoursBefore / 2));
   return { score, confidence, label: `احتمال عدم حضور تقريبي ${score}%`, earlyConfirm, extraReminderHours: extraAt, n: hist.n };
 }
@@ -162,7 +168,8 @@ export function reminderDue(apt, settings, now = new Date()) {
   if (!BOOKABLE_STATUSES.includes(apt.status)) return [];
   const hours = (settings.reminderHours || [24, 3]).map(Number);
   const sent = apt.remindersSent || {};
-  const start = new Date(`${apt.date}T12:00:00`);
+  const start = appointmentStart(apt);
+  if (!start) return [];
   const hoursLeft = (start - now) / 3600000;
   return hours.filter((h) => hoursLeft <= h && hoursLeft > 0 && !sent[String(h)]);
 }
