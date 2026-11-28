@@ -40,11 +40,12 @@ const BloggerTracking = () => {
     <section className="rounded-lg border border-[#E4EAEE] bg-white p-4">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[15px] font-bold">
+          <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
             <Users size={18} className="text-[#059669]" />
             تتبع المدونين والشركاء
+            <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#B45309]">عرض تجريبي · بيانات غير حقيقية</span>
           </h2>
-          <p className="mt-1 text-[12px] text-[#64748B]">الزيارات نقرات الرابط؛ المشتريات من أكمل الشراء. أرقام عينة للعرض.</p>
+          <p className="mt-1 text-[12px] text-[#64748B]">الزيارات نقرات الرابط؛ المشتريات من أكمل الشراء. الأرقام المعروضة تجريبية للعرض فقط وليست تقارير حقيقية.</p>
         </div>
         <button type="button" onClick={() => setOpen((v) => !v)} className={primary}>
           <Ticket size={16} />
@@ -78,10 +79,10 @@ const BloggerTracking = () => {
               <th className="p-3 text-right">اسم المدون</th>
               <th className="p-3 text-right">كود الخصم</th>
               <th className="p-3 text-right">
-                <span className="inline-flex items-center gap-1"><MousePointerClick size={14} /> عدد الزيارات</span>
+                <span className="inline-flex items-center gap-1"><MousePointerClick size={14} /> عدد الزيارات (عينة)</span>
               </th>
               <th className="p-3 text-right">
-                <span className="inline-flex items-center gap-1"><ShoppingCart size={14} /> عدد المشتريات</span>
+                <span className="inline-flex items-center gap-1"><ShoppingCart size={14} /> عدد المشتريات (عينة)</span>
               </th>
               <th className="p-3 text-right">الحالة</th>
             </tr>

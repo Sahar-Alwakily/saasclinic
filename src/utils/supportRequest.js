@@ -1,5 +1,5 @@
 import { push, ref, set } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
+import { auth, database } from '../APIFirebase/firebase';
 
 export const SITE_REQUEST_TYPES = [
   { id: 'website_design', label: 'تصميم الموقع' },
@@ -48,6 +48,7 @@ export async function submitSupportRequest({
   const payload = {
     clinicId,
     clinicName: clinicName || '',
+    requesterUid: auth.currentUser?.uid || '',
     type,
     description: text,
     priority,

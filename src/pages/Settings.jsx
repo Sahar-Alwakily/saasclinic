@@ -6,7 +6,6 @@ import { useClinic } from '../context/ClinicContext';
 import { toast, ToastContainer } from 'react-toastify';
 import { FaBuilding, FaSave, FaPlug, FaWhatsapp, FaPen, FaTimes } from 'react-icons/fa';
 import WhatsAppConnectPanel from '../components/settings/WhatsAppConnectPanel';
-import { getGeminiKey, setGeminiKey } from '../utils/geminiKey';
 
 const field = 'w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
 const card = 'rounded-lg border border-[#E4EAEE] bg-white';
@@ -21,7 +20,6 @@ const Settings = () => {
   const { clinicInfo, clinicPath } = useClinic();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'profile');
-  const [geminiKey, setGeminiKeyField] = useState('');
   const [loading, setLoading] = useState(false);
   const [profileData, setProfileData] = useState({ name: '', phone: '', ownerEmail: '' });
   const [editingProfile, setEditingProfile] = useState(false);
@@ -41,7 +39,6 @@ const Settings = () => {
         tiktok: clinicInfo.tiktok || '',
       });
     }
-    setGeminiKeyField(getGeminiKey());
   }, [clinicInfo]);
 
   useEffect(() => {
@@ -197,34 +194,6 @@ const Settings = () => {
                 />
               </label>
             ))}
-            <div className="space-y-2 border-t border-[#E4EAEE] pt-4">
-              <label className="block text-[12px] font-bold text-[#64748B]">مفتاح Gemini (مساعد الكونسول)</label>
-              <p className="text-[11px] text-[#94A3B8]">
-                من{' '}
-                <a className="font-bold text-[#0E7490] hover:underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
-                  Google AI Studio
-                </a>
-                . يُحفظ في هذا المتصفح فقط.
-              </p>
-              <input
-                type="password"
-                value={geminiKey}
-                onChange={(e) => setGeminiKeyField(e.target.value)}
-                className={field}
-                dir="ltr"
-                placeholder="AIza..."
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setGeminiKey(geminiKey);
-                  toast.success('حُفظ مفتاح المساعد على هذا الجهاز');
-                }}
-                className="w-full rounded-lg bg-[#0F172A] px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#1E293B]"
-              >
-                حفظ مفتاح المساعد
-              </button>
-            </div>
             <button type="button" onClick={handleSaveSocial} disabled={loading} className={primary}>
               حفظ التكاملات
             </button>

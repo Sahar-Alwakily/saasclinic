@@ -38,11 +38,7 @@ const Assistant = () => {
   return (
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
       <header>
-        <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الكونسول</p>
-        <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">وَرَفَ الذكية</h1>
-        <p className="mt-1 max-w-2xl text-[12.5px] text-[#64748B]">
-          شات الكونسول ثابت أسفل اليسار على كل الشاشات. هذه الصفحة لوارد واتساب المسجّل وساعات الهدوء وحد التواصل.
-        </p>
+        <h1 className="text-[24px] font-extrabold tracking-tight">مساعدك الذكي</h1>
       </header>
 
       <section aria-label="مؤشرات الورف" className="grid grid-cols-3 border-y border-[#E4EAEE]">

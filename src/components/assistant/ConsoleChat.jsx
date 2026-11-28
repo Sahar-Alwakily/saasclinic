@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaComments, FaTimes, FaPaperPlane, FaKey } from 'react-icons/fa';
+import { FaComments, FaTimes, FaPaperPlane } from 'react-icons/fa';
 import { useClinic } from '../../context/ClinicContext';
 import { useClinicSnapshot } from '../../hooks/useClinicSnapshot';
 import { spokenLocal } from '../../utils/consoleBrief';
 import { planConsoleCommand } from '../../utils/consoleCommands';
 import { runConsoleAction } from '../../utils/consoleActions';
 import { askGemini } from '../../utils/geminiChat';
-import { getGeminiKey, setGeminiKey } from '../../utils/geminiKey';
 
 const ConsoleChat = () => {
   const { pathname } = useLocation();
@@ -16,8 +15,6 @@ const ConsoleChat = () => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const [keyDraft, setKeyDraft] = useState('');
-  const [showKey, setShowKey] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -35,12 +32,6 @@ const ConsoleChat = () => {
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' });
   }, [messages, open, busy]);
-
-  const saveKey = () => {
-    setGeminiKey(keyDraft);
-    setShowKey(false);
-    setKeyDraft('');
-  };
 
   const send = async () => {
     const q = draft.trim();
@@ -66,14 +57,13 @@ const ConsoleChat = () => {
         reply = planned;
       } else {
         const local = spokenLocal(brief, q, prior);
-        const key = getGeminiKey();
-        if (local.understood === false && key) {
+        if (local.understood === false) {
           reply = await askGemini({
-            key,
             briefText: brief.text,
             history: prior,
             question: q,
             pathname,
+            clinicId,
           });
         } else {
           reply = local;
@@ -112,31 +102,11 @@ const ConsoleChat = () => {
               <p className="text-[11px] text-white/50 mt-1">من سجل العيادة، بجملة عادية</p>
             </div>
             <div className="flex items-center gap-1">
-              <button type="button" className="p-2 rounded-lg hover:bg-white/10" aria-label="مفتاح" onClick={() => setShowKey((v) => !v)}>
-                <FaKey className="text-sm" />
-              </button>
               <button type="button" className="p-2 rounded-lg hover:bg-white/10" aria-label="إغلاق" onClick={() => setOpen(false)}>
                 <FaTimes />
               </button>
             </div>
           </header>
-
-          {showKey && (
-            <div className="px-3 py-2 bg-[#F7F8F6] dark:bg-[#1A2C38] space-y-2 text-xs">
-              <p>مفتاح Google AI Studio — اختياري إذا ما كان محمّل من المشروع.</p>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  value={keyDraft}
-                  onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="AIza… أو AQ."
-                  className="flex-1 p-2 rounded-xl outline-none bg-white dark:bg-[#111827]"
-                  dir="ltr"
-                />
-                <button type="button" onClick={saveKey} className="px-3 rounded-xl bg-[#111827] text-white font-bold">حفظ</button>
-              </div>
-            </div>
-          )}
 
           <div ref={scroller} className="flex-1 overflow-y-auto p-3 space-y-3">
             {messages.map((m, i) => (

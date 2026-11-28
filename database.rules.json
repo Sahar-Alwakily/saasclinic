@@ -1,16 +1,37 @@
 {
   "rules": {
+    "patients": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "savedClinics": {
+          "$cid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "community": {
+      "posts": {
+        ".read": true,
+        "$pid": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['body']) && newData.child('body').isString() && newData.child('body').val().length > 0"
+        }
+      }
+    },
     "meta": {
       "users": {
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || root.child('meta/superAdmins').child(auth.uid).exists())",
-          ".write": "auth != null && (auth.uid === $uid || root.child('meta/superAdmins').child(auth.uid).exists())"
+          ".write": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()"
         }
       },
       "superAdmins": {
-        ".read": "auth != null",
         "$uid": {
-          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (!root.child('meta/superAdmins').exists() && auth.uid === $uid))"
+          ".read": "auth != null && (auth.uid === $uid || root.child('meta/superAdmins').child(auth.uid).exists())",
+          ".write": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()"
         }
       },
       "clinics": {
@@ -31,30 +52,34 @@
       },
       "activity": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
-        ".write": "auth != null"
+        ".write": false
       },
       "auditLog": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
-        ".write": "auth != null"
+        ".write": false
       },
       "supportSessions": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
         "$token": {
-          ".read": "auth != null",
-          ".write": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()"
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || data.child('adminUid').val() === auth.uid)",
+          ".write": false
         }
       },
       "requests": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
         "$rid": {
-          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).exists())"
+          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).exists() && ((!data.exists() && newData.child('clinicId').val() === root.child('meta/users').child(auth.uid).child('clinicId').val() && newData.child('requesterUid').val() === auth.uid) || (data.exists() && data.child('requesterUid').val() === auth.uid && data.child('clinicId').val() === newData.child('clinicId').val()))))"
         }
       },
       "productOrders": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
         "$oid": {
-          ".write": true
+          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).exists() && ((!data.exists() && newData.child('clinicId').val() === root.child('meta/users').child(auth.uid).child('clinicId').val()) || (data.exists() && data.child('clinicId').val() === newData.child('clinicId').val()))))"
         }
+      },
+      "rateLimits": {
+        ".read": false,
+        ".write": false
       },
       "whatsappIndex": {
         ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
@@ -69,36 +94,90 @@
       "$cid": {
         "info": {
           ".read": true,
-          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)"
+          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))",
+          ".validate": "!newData.exists() || (!data.exists() && !newData.child('plan').exists() && !newData.child('trialStartedAt').exists() && !newData.child('trialEndsAt').exists() && !newData.child('subscriptionStatus').exists()) || (data.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('trialStartedAt').val() === data.child('trialStartedAt').val() && newData.child('trialEndsAt').val() === data.child('trialEndsAt').val() && newData.child('subscriptionStatus').val() === data.child('subscriptionStatus').val())",
+          "plan": { ".write": false },
+          "trialStartedAt": { ".write": false },
+          "trialEndsAt": { ".write": false },
+          "subscriptionStatus": { ".write": false }
         },
         "services": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "products": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "blog": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "branches": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "users": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
+        "products": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "blog": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "branches": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "users": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))", ".indexOn": ["role"] },
+        "reviews": {
+          ".read": true,
+          ".indexOn": ["createdAt", "rating"],
+          "$rid": {
+            ".write": "auth != null && (!data.exists() || data.child('authorUid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['rating','authorUid']) && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('authorUid').isString() && newData.child('authorUid').val() === auth.uid"
+          }
+        },
         "scheduleSettings": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
         "appointmentSettings": { ".read": true, ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "appointments": { ".read": true, ".write": true },
-        "slotLocks": { ".read": true, ".write": true },
-        "manageTokens": { ".read": true, ".write": true },
-        "waitlistOffers": { ".read": true, ".write": true },
+        "appointments": {
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+          ".indexOn": ["date", "status", "createdAt"],
+          "$aid": {
+            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+            ".validate": "newData.hasChildren(['customerName','phoneNumber','date','time','status']) && (!$aid.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}_[0-9]{9,15}$/) || newData.child('dedupeKey').val() === $aid) && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('phoneNumber').isString() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('time').isString() && newData.child('status').isString()"
+          }
+        },
+        "slotLocks": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
+        "manageTokens": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
+        "waitlistOffers": {
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+          "$offerId": {
+            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)"
+          }
+        },
         "groupOffers": {
           "$oid": {
             ".read": true,
-            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))",
+            ".validate": "!newData.exists() || (!data.exists() && !newData.child('accepts').exists()) || (data.exists() && newData.child('accepts').val() === data.child('accepts').val())",
             "accepts": {
+              ".write": false,
               "$key": {
-                ".write": "!data.exists() && newData.child('name').isString() && newData.child('phone').isString()"
+                ".write": false
               }
             }
           }
         },
-        "orders": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": true },
-        "customers": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
-        "supportRequests": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" },
+        "marketingSettings": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "opsApprovals": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "winbackSettings": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "winbackOffers": {
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+          "$oid": {
+            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))",
+            ".validate": "!newData.exists() || (!data.exists() && !newData.child('adminApproved').exists() && !newData.child('approvedAt').exists() && !newData.child('approvedBy').exists() && !newData.child('approvedByUid').exists()) || (data.exists() && newData.child('adminApproved').val() === data.child('adminApproved').val() && newData.child('approvedAt').val() === data.child('approvedAt').val() && newData.child('approvedBy').val() === data.child('approvedBy').val() && newData.child('approvedByUid').val() === data.child('approvedByUid').val())"
+          }
+        },
+        "winbackCampaigns": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "winbackMessages": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "winbackInbox": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "winbackOptOuts": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
+        "orders": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "(auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)) || !data.exists()" },
+        "customers": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".indexOn": ["phone", "name"] },
+        "supportRequests": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))" },
         "adminAudit": { ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()", ".write": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()" },
         "subscriptionHistory": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()" },
         "secrets": { ".read": false, ".write": false },
+        "messaging": {
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
+          ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || (root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid && (root.child('meta/users').child(auth.uid).child('role').val() === 'admin' || root.child('meta/users').child(auth.uid).child('role').val() === 'support')))",
+          ".validate": "!newData.exists() || (!data.exists() && !newData.child('meta').child('accessToken').exists() && !newData.child('meta').child('appSecret').exists() && !newData.child('meta').child('verifyToken').exists() && !newData.child('twilio').child('authToken').exists()) || (data.exists() && (!newData.child('meta').child('accessToken').exists() || newData.child('meta').child('accessToken').val() === data.child('meta').child('accessToken').val()) && (!newData.child('meta').child('appSecret').exists() || newData.child('meta').child('appSecret').val() === data.child('meta').child('appSecret').val()) && newData.child('meta').child('verifyToken').val() === data.child('meta').child('verifyToken').val() && (!newData.child('twilio').child('authToken').exists() || newData.child('twilio').child('authToken').val() === data.child('twilio').child('authToken').val()))",
+          "meta": {
+            "accessToken": { ".read": false, ".write": false },
+            "appSecret": { ".read": false, ".write": false },
+            "verifyToken": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": false }
+          },
+          "twilio": {
+            "authToken": { ".read": false, ".write": false }
+          }
+        },
         "messagingWallet": {
           ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
           ".write": false
@@ -109,6 +188,10 @@
         },
         "waWebhookErrors": {
           ".read": "auth != null && root.child('meta/superAdmins').child(auth.uid).exists()",
+          ".write": false
+        },
+        "waReminderTemplates": {
+          ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
           ".write": false
         },
         "$other": { ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)", ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)" }

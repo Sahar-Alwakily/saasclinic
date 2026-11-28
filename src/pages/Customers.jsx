@@ -3,7 +3,7 @@ import { ref, onValue, push, set, remove, update } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { toast, ToastContainer } from 'react-toastify';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import CustomerFormModal from '../components/customers/CustomerFormModal';
 
 function Ms({ name, size = 18 }) {
@@ -53,17 +53,22 @@ function phaseLabel(phase) {
 
 const Customers = () => {
   const { clinicPath } = useClinic();
+  const [searchParams] = useSearchParams();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('q') || '');
   const [chip, setChip] = useState('all');
   const [sort, setSort] = useState('session');
   const [page, setPage] = useState(1);
   const [appointments, setAppointments] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setSearchTerm(searchParams.get('q') || '');
+  }, [searchParams]);
 
   useEffect(() => {
     const custPath = clinicPath?.('customers');
@@ -263,7 +268,6 @@ const Customers = () => {
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الملفات الطبية والعميلات</p>
           <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">سجلات العميلات</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">ملفات العميلات، البروتوكولات المسجّلة، تنبيهات الحساسية، والإقرارات الموقّعة.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => document.getElementById('customer-search')?.focus()} className={ghost}>تصفية</button>

@@ -7,7 +7,7 @@ const OPEN = new Set(['pending', 'confirmed', 'rescheduled']);
 const CATEGORIES = [
   { id: 'laser', words: ['ليزر', 'laser'] },
   { id: 'vitamins', words: ['فيتامين', 'vitamin'] },
-  { id: 'cosmetica', words: ['كوزمت', 'cosmet'] },
+  { id: 'cosmetica', words: ['كوزمت', 'קוסמטיקה', 'cosmet'] },
   { id: 'beauty', words: ['تجميل', 'beauty'] },
   { id: 'general', words: ['عام', 'general'] },
 ];

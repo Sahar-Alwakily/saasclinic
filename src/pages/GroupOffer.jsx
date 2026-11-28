@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ref, onValue, runTransaction } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
+import { ref, onValue } from 'firebase/database';
+import { httpsCallable } from 'firebase/functions';
+import { database, functions } from '../APIFirebase/firebase';
 
 function phoneKey(phone) {
   return String(phone || '').replace(/\D/g, '');
@@ -37,15 +38,16 @@ const GroupOffer = () => {
     setBusy(true);
     setMsg('');
     try {
-      const tx = await runTransaction(ref(database, `clinics/${clinicId}/groupOffers/${offerId}/accepts/${key}`), (cur) => {
-        if (cur) return;
-        return { name: name.trim(), phone: key, at: Date.now() };
-      });
-      if (!tx.committed) setMsg('هذا الرقم سجّل موافقته من قبل.');
-      else setMsg('سُجّلت الموافقة.');
-      setPhone('');
-    } catch {
-      setMsg('تعذّر تسجيل الموافقة. حاولي بعد نشر قواعد قاعدة البيانات.');
+      const accept = httpsCallable(functions, 'acceptGroupOffer');
+      const res = await accept({ clinicId, offerId, name: name.trim(), phone: key });
+      if (res.data?.ok) {
+        setMsg('سُجّلت الموافقة.');
+        setPhone('');
+      } else {
+        setMsg('تعذّر تسجيل الموافقة.');
+      }
+    } catch (err) {
+      setMsg(err?.message || 'تعذّر تسجيل الموافقة.');
     } finally {
       setBusy(false);
     }

@@ -28,6 +28,7 @@ import {
 import { decryptSecret, encryptSecret, wrapConfigured } from './secrets.js';
 import { consumeWalletIfEnabled, gateOutbound, recordWaUsage } from './waUsage.js';
 import { sendClinicWhatsAppTemplate } from './clinicTwilioSend.js';
+import { requireClinicAdmin } from './shared/clinicAuth.js';
 export {
   prepareWhatsAppConnect,
   completeWhatsAppOnboarding,
@@ -41,6 +42,21 @@ export {
   submitWhatsAppOtp,
 } from './whatsappOnboarding.js';
 export { clinicChatAgent } from './clinicChatAgent.js';
+export { geminiChat } from './geminiChat.js';
+export { registerClinic, createStaffUser, deleteStaffUser } from './clinicProvisioning.js';
+export { createSupportSession, startSupportSession, endSupportSession, recordSupportAudit } from './supportSessions.js';
+export { approveWinbackOffer } from './winbackOffers.js';
+export { acceptGroupOffer } from './groupOffers.js';
+export { setClinicPlan } from './clinicPlan.js';
+export { saveMetaConnection } from './metaConnection.js';
+export {
+  getPublicBookingAvailability,
+  createPublicAppointment,
+  resolveManageToken,
+  manageAppointmentAction,
+  getWaitlistOffer,
+  acceptWaitlistOffer,
+} from './publicBooking.js';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
@@ -155,10 +171,29 @@ export const saveTwilioConnection = onCall(async (request) => {
   return { ok: true, connected: true, sender: whatsappFrom, displayNumber };
 });
 
+export const saveWaReminderTemplateDraft = onCall(async (request) => {
+  const clinicId = request.data?.clinicId;
+  const eventId = request.data?.eventId;
+  const { uid } = await requireClinicAdmin(request, clinicId);
+  const def = WA_REMINDER_EVENTS.find((e) => e.id === eventId);
+  if (!def) throw new HttpsError('invalid-argument', 'قالب غير معروف');
+  const body = String(request.data?.body || '').slice(0, 4000);
+  if (!body) throw new HttpsError('invalid-argument', 'نص القالب مطلوب');
+  const patch = {
+    eventId,
+    body,
+    enabled: request.data?.enabled !== false,
+    updatedAt: Date.now(),
+    updatedBy: uid,
+  };
+  await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).update(patch);
+  return { ok: true, template: mergeTemplateRecord(eventId, patch) };
+});
+
 export const submitWaReminderTemplate = onCall(async (request) => {
   const clinicId = request.data?.clinicId;
   const eventId = request.data?.eventId;
-  await requireClinic(request, clinicId);
+  await requireClinicAdmin(request, clinicId);
   const def = WA_REMINDER_EVENTS.find((e) => e.id === eventId);
   if (!def) throw new HttpsError('invalid-argument', 'قالب غير معروف');
   if (!functionsReady()) {
@@ -235,7 +270,10 @@ export const submitWaReminderTemplate = onCall(async (request) => {
 export const syncWaReminderTemplate = onCall(async (request) => {
   const clinicId = request.data?.clinicId;
   const eventId = request.data?.eventId;
-  await requireClinic(request, clinicId);
+  await requireClinicAdmin(request, clinicId);
+  if (!WA_REMINDER_EVENTS.some((e) => e.id === eventId)) {
+    throw new HttpsError('invalid-argument', 'قالب غير معروف');
+  }
   const recSnap = await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).get();
   const rec = mergeTemplateRecord(eventId, recSnap.val());
   if (!rec.contentSid) return { ok: true, template: rec };

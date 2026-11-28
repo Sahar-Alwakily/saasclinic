@@ -1,13 +1,20 @@
 export const uploadImageToCloudinary = async (file) => {
   if (!file) return null;
 
+  const cloudName = String(import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '').trim();
+  const uploadPreset = String(import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '').trim();
+
+  if (!cloudName || !uploadPreset) {
+    throw new Error('Cloudinary is not configured: set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET');
+  }
+
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', 'ml_default');
+  formData.append('upload_preset', uploadPreset);
 
   try {
     const response = await fetch(
-      'https://api.cloudinary.com/v1_1/dh5pjhxgn/image/upload',
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
       { method: 'POST', body: formData },
     );
 

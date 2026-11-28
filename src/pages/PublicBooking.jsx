@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { ref, onValue, push, set, update, increment } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { database, functions } from '../APIFirebase/firebase';
 import { FaTimes, FaCheck, FaShoppingBag, FaPlus, FaMinus, FaTrash } from 'react-icons/fa';
 
 import SectionRenderer from '../engine/SectionRenderer';
@@ -9,10 +10,7 @@ import { clinicSections } from '../utils/clinicDraft';
 import { getPreviewClinic } from '../components/themes/previewData';
 import { DRAFT_STORAGE_KEY } from '../components/themes/themeUtils';
 import { slotsForBooking } from '../utils/scheduleSlots';
-import {
-  mergeAptSettings, slotKey, occupiedKeys, claimSlot, makeToken, appendHistory,
-  manageUrl,
-} from '../utils/appointmentOps';
+import { mergeAptSettings, slotKey, manageUrl } from '../utils/appointmentOps';
 import { publicPolicyList, withPublicPolicies } from '../utils/sitePolicies';
 import { hasCap } from '../config/plans';
 import { resolvePublicTheme } from '../utils/platformTemplates';
@@ -74,7 +72,7 @@ const PublicBooking = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [schedules, setSchedules] = useState({});
   const [staff, setStaff] = useState([]);
-  const [bookedApts, setBookedApts] = useState([]);
+  const [bookedKeys, setBookedKeys] = useState([]);
   const [aptSettings, setAptSettings] = useState(mergeAptSettings(null));
   const [policyOk, setPolicyOk] = useState(false);
   const [templates, setTemplates] = useState(null);
@@ -83,8 +81,16 @@ const PublicBooking = () => {
   const queryApplied = useRef(false);
 
   useEffect(() => {
-    const savedCart = localStorage.getItem(`cart_${clinicId}`);
-    if (savedCart) setCart(JSON.parse(savedCart));
+    const key = `cart_${clinicId}`;
+    const savedCart = localStorage.getItem(key);
+    if (!savedCart) return;
+    try {
+      const parsed = JSON.parse(savedCart);
+      if (Array.isArray(parsed)) setCart(parsed);
+      else localStorage.removeItem(key);
+    } catch {
+      localStorage.removeItem(key);
+    }
   }, [clinicId]);
 
   useEffect(() => {
@@ -120,13 +126,15 @@ const PublicBooking = () => {
     if (isDraft) fromStorage();
 
     const onMsg = (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== window.parent) return;
       if (event.data?.type === 'clinic-draft' && event.data.clinicId === clinicId) {
         applyDraft(event.data.clinic);
       }
     };
     window.addEventListener('message', onMsg);
     if (isDraft || adminPreview) {
-      try { window.parent.postMessage({ type: 'clinic-draft-ready', clinicId }, '*'); } catch { /* ignore */ }
+      try { window.parent.postMessage({ type: 'clinic-draft-ready', clinicId }, window.location.origin); } catch { /* ignore */ }
     }
     return () => window.removeEventListener('message', onMsg);
   }, [clinicId, isDraft, adminPreview]);
@@ -164,16 +172,30 @@ const PublicBooking = () => {
       const list = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
       setStaff(list.filter((u) => u.role !== 'admin'));
     });
-    const unsubApts = onValue(ref(database, `clinics/${clinicId}/appointments`), (snap) => {
-      setBookedApts(snap.val() ? Object.entries(snap.val()).map(([id, item]) => ({ id, ...item })) : []);
-    });
     const unsubAptSet = onValue(ref(database, `clinics/${clinicId}/appointmentSettings`), (snap) => {
       setAptSettings(mergeAptSettings(snap.val()));
     });
     const unsubTpl = onValue(ref(database, 'platform/templates'), (snap) => setTemplates(snap.val()));
     const unsubPlans = onValue(ref(database, 'platform/planConfig'), (snap) => setPlanConfig(snap.val()));
-    return () => { unsubInfo(); unsubServ(); unsubProd(); unsubBranch(); unsubBlog(); unsubSched(); unsubUsers(); unsubApts(); unsubAptSet(); unsubTpl(); unsubPlans(); };
+    return () => { unsubInfo(); unsubServ(); unsubProd(); unsubBranch(); unsubBlog(); unsubSched(); unsubUsers(); unsubAptSet(); unsubTpl(); unsubPlans(); };
   }, [clinicId, preview]);
+
+  const refreshAvailability = useCallback(async () => {
+    if (!clinicId || preview || isDraft || adminPreview) return;
+    try {
+      const getAvailability = httpsCallable(functions, 'getPublicBookingAvailability');
+      const res = await getAvailability({ clinicId });
+      setBookedKeys(Array.isArray(res.data?.bookedKeys) ? res.data.bookedKeys : []);
+    } catch {
+      // Keep the last known availability rather than exposing appointment records publicly.
+    }
+  }, [clinicId, preview, isDraft, adminPreview]);
+
+  useEffect(() => {
+    refreshAvailability();
+    const timer = window.setInterval(refreshAvailability, 45000);
+    return () => window.clearInterval(timer);
+  }, [refreshAvailability]);
 
   const handleCheckout = async () => {
     if (!orderData.name || !orderData.phone || !orderData.address) return alert(t('book.fillAll'));
@@ -209,7 +231,7 @@ const PublicBooking = () => {
       await update(ref(database, `meta/clinics/${clinicId}`), { orderCount: increment(1), lastActivityAt: Date.now() });
       setCart([]);
       setCheckoutStep(3);
-    } catch (error) {
+    } catch {
       alert(t('book.error'));
     }
   };
@@ -222,39 +244,32 @@ const PublicBooking = () => {
     }
     try {
       if (publicPolicyList(clinic, aptSettings).length && !policyOk) return alert(t('book.policyAlert'));
-      const specialistId = bookingData.specialistId || '';
-      const key = slotKey(bookingData.branchId, specialistId, bookingData.date, bookingData.time);
-      const aptRef = push(ref(database, `clinics/${clinicId}/appointments`));
-      const locked = await claimSlot(database, clinicId, key, aptRef.key);
-      if (!locked) return alert(t('book.slotGone'));
-      const token = makeToken();
-      const status = aptSettings.autoConfirm ? 'confirmed' : 'pending';
-      await set(aptRef, {
+      const createBooking = httpsCallable(functions, 'createPublicAppointment');
+      const res = await createBooking({
+        clinicId,
         customerName: bookingData.name,
         phoneNumber: bookingData.phone,
         service: bookingData.service,
         serviceId: bookingData.serviceId || '',
-        specialistId,
+        specialistId: bookingData.specialistId || '',
         specialistName: bookingData.specialistName || '',
-        date: bookingData.date,
-        time: bookingData.time,
         branchId: bookingData.branchId,
         branchName: bookingData.branchName,
+        date: bookingData.date,
+        time: bookingData.time,
         campaignId: searchParams.get('wb') || '',
-        status,
-        extraConfirmRequired: false,
-        manageToken: token,
-        reminderVariant: Math.random() < 0.5 ? 'A' : 'B',
-        slotKey: key,
-        createdAt: Date.now(),
-        history: appendHistory({}, { action: 'created', by: 'customer', status }),
       });
-      await set(ref(database, `clinics/${clinicId}/manageTokens/${token}`), { appointmentId: aptRef.key });
-      await update(ref(database, `meta/clinics/${clinicId}`), { bookingCount: increment(1), lastActivityAt: Date.now() });
-      setManageLink(manageUrl(clinicId, token));
+      if (!res.data?.ok) return alert(t('book.error'));
+      setManageLink(manageUrl(clinicId, res.data.manageToken));
       setIsSuccess(true);
+      refreshAvailability();
     } catch (error) {
-      alert(t('book.error'));
+      if (error.code === 'failed-precondition' || error.details?.code === 'failed-precondition') {
+        alert(t('book.slotGone'));
+        refreshAvailability();
+      } else {
+        alert(t('book.error'));
+      }
     }
   };
 
@@ -305,7 +320,7 @@ const PublicBooking = () => {
     || staff.find((u) => u.branch === bookingData.branchId && selectedService && (u.category === selectedService.category || u.category === 'all'))?.id
     || '';
   let slotInfo = slotsForBooking(schedules, bookingData.branchId, resolvedSpecialistId, bookingData.date, aptSettings);
-  const takenSlots = occupiedKeys(bookedApts);
+  const takenSlots = new Set(bookedKeys);
   if (slotInfo.slots?.length) {
     slotInfo = {
       ...slotInfo,
@@ -376,7 +391,7 @@ const PublicBooking = () => {
   const panelText = isDark ? '#F5EDE3' : '#3A2A28';
 
   return (
-    <div className="relative" dir={dir}>
+    <main className="relative" dir={dir}>
       <SectionRenderer
         sections={pageSections}
         clinic={pageClinic}
@@ -399,7 +414,7 @@ const PublicBooking = () => {
                 <span className="w-10 h-10 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: primaryColor }}><FaShoppingBag size={14} /></span>
                 {t('book.cart')}
               </h3>
-              <button onClick={() => { setShowCart(false); setCheckoutStep(1); }} className="w-10 h-10 rounded-full flex items-center justify-center opacity-60"><FaTimes /></button>
+              <button type="button" aria-label="إغلاق" onClick={() => { setShowCart(false); setCheckoutStep(1); }} className="w-10 h-10 rounded-full flex items-center justify-center opacity-60"><FaTimes /></button>
             </div>
             <div className="p-6 overflow-y-auto flex-1">
               {checkoutStep === 1 && (
@@ -417,11 +432,11 @@ const PublicBooking = () => {
                             <p className="font-extrabold" style={{ color: primaryColor }}>{item.price} ₪</p>
                           </div>
                           <div className="flex flex-col items-end gap-2">
-                            <button onClick={() => setCart(cart.filter((c) => c.id !== item.id))} className="text-rose-400 p-1"><FaTrash size={12} /></button>
+                            <button type="button" aria-label={`حذف ${item.title}`} onClick={() => setCart(cart.filter((c) => c.id !== item.id))} className="text-rose-400 p-1"><FaTrash size={12} /></button>
                             <div className="flex items-center gap-2">
-                              <button onClick={() => setCart(cart.map((c) => c.id === item.id ? { ...c, qty: (c.qty || 1) + 1 } : c))} className="w-7 h-7 rounded-full border flex items-center justify-center"><FaPlus size={8} /></button>
+                              <button type="button" aria-label={`زيادة كمية ${item.title}`} onClick={() => setCart(cart.map((c) => c.id === item.id ? { ...c, qty: (c.qty || 1) + 1 } : c))} className="w-7 h-7 rounded-full border flex items-center justify-center"><FaPlus size={8} /></button>
                               <span className="w-5 text-center text-sm">{item.qty || 1}</span>
-                              <button onClick={() => setCart(cart.map((c) => c.id === item.id ? { ...c, qty: Math.max(1, (c.qty || 1) - 1) } : c))} className="w-7 h-7 rounded-full border flex items-center justify-center"><FaMinus size={8} /></button>
+                              <button type="button" aria-label={`تقليل كمية ${item.title}`} onClick={() => setCart(cart.map((c) => c.id === item.id ? { ...c, qty: Math.max(1, (c.qty || 1) - 1) } : c))} className="w-7 h-7 rounded-full border flex items-center justify-center"><FaMinus size={8} /></button>
                             </div>
                           </div>
                         </div>
@@ -489,7 +504,7 @@ const PublicBooking = () => {
           manageLink={manageLink}
         />
       )}
-    </div>
+    </main>
   );
 };
 

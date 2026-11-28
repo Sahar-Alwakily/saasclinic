@@ -1,6 +1,6 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import Products from './Products';
 
-const Orders = () => <Navigate to="/products?tab=orders" replace />;
+const Orders = () => <Products initialTab="orders" />;
 
 export default Orders;

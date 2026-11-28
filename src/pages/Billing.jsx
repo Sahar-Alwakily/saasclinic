@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ref, onValue, update, push, set } from 'firebase/database';
 import { toast, ToastContainer } from 'react-toastify';
-import { database } from '../APIFirebase/firebase';
+import { auth, database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { mergeAptSettings } from '../utils/appointmentOps';
-import { paidPlans, PLANS, hasCap } from '../config/plans';
+import { paidPlans, PLANS } from '../config/plans';
+import { BILLING_LOCKED } from '../config/lockedPages';
+import { FaLock } from 'react-icons/fa';
 
 const card = 'rounded-lg border border-[#E4EAEE] bg-white';
 const primary = 'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#047857] disabled:opacity-40';
@@ -14,13 +16,13 @@ const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-0.
 const chipGold = 'rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[10px] font-bold text-[#B45309]';
 
 const Billing = () => {
-  const { clinicPath, clinicId, clinicInfo, plan, isAdmin } = useClinic();
+  const { clinicPath, clinicId, clinicInfo, plan, isAdmin, hasCap } = useClinic();
   const [orders, setOrders] = useState([]);
   const [settingsRaw, setSettingsRaw] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!clinicPath) return undefined;
+    if (!clinicPath || BILLING_LOCKED) return undefined;
     const u = [
       onValue(ref(database, clinicPath('orders')), (s) => setOrders(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : [])),
       onValue(ref(database, clinicPath('appointmentSettings')), (s) => setSettingsRaw(s.val())),
@@ -43,6 +45,7 @@ const Billing = () => {
       const payload = {
         clinicId,
         clinicName: clinicInfo?.name || '',
+        requesterUid: auth.currentUser?.uid || '',
         type: 'subscription_upgrade',
         targetPlan: id,
         description: `طلب ترقية إلى باقة ${next.name}`,
@@ -69,6 +72,16 @@ const Billing = () => {
     { label: 'طلبات المنتجات', value: String(orders.length), note: 'في كتالوج العيادة', accent: '#0FA3A3' },
     { label: 'العربون', value: settings.depositPolicyEnabled ? 'مفعّل' : 'غير مفعّل', note: settings.depositNote || 'سياسة الحجز', accent: '#64748B' },
   ];
+
+  if (BILLING_LOCKED) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-20 text-center text-[#64748B]" dir="rtl">
+        <FaLock className="text-[22px] text-[#94A3B8]" />
+        <h1 className="text-[20px] font-extrabold text-[#0F172A]">المدفوعات مقفلة</h1>
+        <p className="text-[13px]">هذا القسم مغلق حالياً، ويُفتح لاحقاً من الإعداد.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
@@ -104,12 +117,12 @@ const Billing = () => {
         <p className="mt-1 text-[13px] text-[#64748B]">
           {settings.depositPolicyEnabled ? 'مفعّلة' : 'غير مفعّلة'} — {settings.depositNote}
         </p>
-        {hasCap(clinicInfo, 'ops') ? (
+        {hasCap('ops') ? (
           <Link to="/appointments/reminders" className="mt-2 inline-block text-[12px] font-bold text-[#0E7490] hover:underline">تعديل القواعد</Link>
         ) : (
           <p className="mt-2 text-[12px] text-[#94A3B8]">قواعد العربون من باقة عيادة</p>
         )}
-        {hasCap(clinicInfo, 'marketing') && (
+        {hasCap('marketing') && (
           <Link to="/products?tab=orders" className="mt-2 ms-4 inline-block text-[12px] font-bold text-[#0E7490] hover:underline">سجل طلبات المنتجات</Link>
         )}
       </section>

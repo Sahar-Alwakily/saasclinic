@@ -4,9 +4,9 @@ import { ref, onValue, set } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import {
-  clinicHealth, dailyTasks, interventionAlerts, siteStatus, occupancyInsights, toYmd, hourFromTime,
+  clinicHealth, dailyTasks, interventionAlerts, occupancyInsights, toYmd, hourFromTime,
 } from '../utils/clinicInsights';
-import { APT_STATUSES } from '../utils/appointmentOps';
+import { APT_STATUSES } from '../utils/statuses';
 import { parseTime } from '../utils/timeParse';
 
 // لوحة سريرية باردة: أخضر + تركواز + أحمر، بلا بيج أو تدرجات دافئة.
@@ -47,17 +47,14 @@ const Dashboard = () => {
 
   const [appointments, setAppointments] = useState([]);
   const [customers, setCustomers] = useState([]);
-  const [services, setServices] = useState([]);
   const [schedules, setSchedules] = useState({});
   const [branches, setBranches] = useState([]);
   const [waitlist, setWaitlist] = useState([]);
   const [messages, setMessages] = useState([]);
-  const [blog, setBlog] = useState([]);
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
-  const [copied, setCopied] = useState(false);
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetDraft, setTargetDraft] = useState('');
   const [targetError, setTargetError] = useState('');
@@ -80,14 +77,10 @@ const Dashboard = () => {
       onValue(ref(database, clinicPath('customers')), (snap) => {
         setCustomers(snap.val() ? Object.entries(snap.val()).map(([id, item]) => ({ id, ...item })) : []);
       }, fail),
-      onValue(ref(database, clinicPath('services')), (snap) => {
-        setServices(snap.val() ? Object.entries(snap.val()).map(([id, item]) => ({ id, ...item })) : []);
-      }, fail),
       onValue(ref(database, clinicPath('scheduleSettings')), (s) => setSchedules(s.val() || {}), fail),
       onValue(ref(database, clinicPath('branches')), (s) => setBranches(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
       onValue(ref(database, clinicPath('waitlist')), (s) => setWaitlist(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
       onValue(ref(database, clinicPath('winbackMessages')), (s) => setMessages(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
-      onValue(ref(database, clinicPath('blog')), (s) => setBlog(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
       onValue(ref(database, clinicPath('orders')), (s) => setOrders(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
       onValue(ref(database, clinicPath('products')), (s) => setProducts(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : []), fail),
       onValue(ref(database, clinicPath('appointmentSettings')), (s) => setSettings(s.val()), fail),
@@ -103,10 +96,6 @@ const Dashboard = () => {
   const alerts = useMemo(
     () => interventionAlerts({ appointments, customers, waitlist, tasks, health }),
     [appointments, customers, waitlist, tasks, health],
-  );
-  const site = useMemo(
-    () => siteStatus({ clinicInfo, clinicId, services, blog }),
-    [clinicInfo, clinicId, services, blog],
   );
   const occupancy = useMemo(
     () => occupancyInsights({ appointments, schedules, branches }),
@@ -125,7 +114,7 @@ const Dashboard = () => {
   const now = new Date();
   const hour = now.getHours();
   const greet = hour < 12 ? 'صباح الخير' : 'مساء الخير';
-  const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَف';
+  const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَفَ';
   const dateLabel = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
   const branchLabel = branches.map((b) => b?.name).filter(Boolean).join(' · ');
   const todayYmd = toYmd(new Date());
@@ -191,7 +180,7 @@ const Dashboard = () => {
     },
   ];
 
-  // ----- تايم لاين اليوم -----
+  // ----- جدول اليوم -----
   const hourMap = {};
   todayApts.forEach((a) => {
     const h = hourFromTime(a.time);
@@ -372,13 +361,13 @@ const Dashboard = () => {
         ))}
       </section>
 
-      {/* ---------- تايم لاين + عمود المتابعة ---------- */}
+      {/* ---------- جدول اليوم + عمود المتابعة ---------- */}
       <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr]">
         <section className={panel}>
           <div className="border-b border-[#E4EAEE] px-5 py-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="text-[15px] font-extrabold">تايم لاين اليوم</h2>
+                <h2 className="text-[15px] font-extrabold">جدول اليوم</h2>
                 <p className="mt-0.5 text-[11px] text-[#64748B]">
                   {todayApts.length} موعد · {occupancy.todayBooked} محجوز · {occupancy.gapsToday} شاغر
                   {branchLabel ? ` · ${branchLabel}` : ''}
@@ -718,77 +707,6 @@ const Dashboard = () => {
         </section>
       </div>
 
-      {/* ---------- إجراءات سريعة + الموقع ---------- */}
-      <div className="grid gap-5 lg:grid-cols-[0.7fr_1.3fr]">
-        <section className={panel}>
-          <div className="border-b border-[#E4EAEE] px-5 py-4">
-            <h2 className="text-[15px] font-extrabold">إجراءات سريعة</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-2 p-4">
-            <Link to="/appointments" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#059669] hover:text-[#059669]">جدول اليوم</Link>
-            {userRole !== 'worker' && <Link to="/customers" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">عميلة جديدة</Link>}
-            {hasCap('ops') && <Link to="/appointments/gaps" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">الفراغات</Link>}
-            <Link to="/products?tab=orders" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">الطلبات</Link>
-            {hasCap('ops') && <Link to="/appointments/reminders" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">التذكيرات</Link>}
-            {userRole !== 'worker' && <Link to="/website" className="rounded-lg border border-[#E4EAEE] px-3 py-2.5 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">الموقع</Link>}
-          </div>
-        </section>
-
-        {userRole !== 'worker' && (
-          <section className={`${panel} p-5`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-[15px] font-extrabold">الموقع والحجز</h2>
-                <p className="mt-1 text-[11px] text-[#64748B]">{site.published ? 'صفحة الحجز ظاهرة' : 'صفحة الحجز ناقصة'} · الثيم {site.theme}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-                <Link to="/website" className="rounded-lg bg-[#059669] px-3 py-2 text-white transition-colors hover:bg-[#047857]">تعديل الموقع</Link>
-                <Link to="/services" className="rounded-lg border border-[#E4EAEE] px-3 py-2 text-[#334155] hover:border-[#0FA3A3] hover:text-[#0E7490]">الخدمات</Link>
-                <Link to="/products" className="rounded-lg border border-[#E4EAEE] px-3 py-2 text-[#334155] hover:border-[#0FA3A3] hover:text-[#0E7490]">المنتجات</Link>
-                <a href={site.url || `/book/${clinicId}`} target="_blank" rel="noreferrer" className="rounded-lg border border-[#C8EDF2] bg-[#ECFEFF] px-3 py-2 text-[#0E7490]">فتح الحجز</a>
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <p className="break-all font-mono text-[11px] text-[#334155]" dir="ltr">{site.url || '—'}</p>
-              {site.url && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(site.url);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
-                    } catch { /* clipboard blocked */ }
-                  }}
-                  className="text-[11px] font-bold text-[#0FA3A3] hover:text-[#059669]"
-                >
-                  {copied ? 'تم النسخ' : 'نسخ الرابط'}
-                </button>
-              )}
-            </div>
-            <div className="mt-4 grid gap-2 text-[12px] sm:grid-cols-3">
-              <div className="rounded-lg border border-[#E4EAEE] p-3">
-                <p className="text-[10px] text-[#64748B]">ظهور الأقسام</p>
-                <p className="mt-1 font-bold">{site.showServices ? 'الخدمات ظاهرة' : 'الخدمات مخفية'}</p>
-                <p className="text-[10.5px] text-[#64748B]">{site.showProducts ? 'المنتجات ظاهرة' : 'المنتجات مخفية'} · {site.showBlog ? 'المدونة ظاهرة' : 'المدونة مخفية'}</p>
-              </div>
-              <div className="rounded-lg border border-[#E4EAEE] p-3">
-                <p className="text-[10px] text-[#64748B]">الخدمات على الموقع</p>
-                <p className="mt-1 font-bold">{site.services.length} خدمة</p>
-                <p className="text-[10.5px] text-[#64748B]">{site.thinServices.length ? `${site.thinServices.length} بلا وصف` : 'كلها بوصف'}</p>
-              </div>
-              <div className="rounded-lg border border-[#E4EAEE] p-3">
-                <p className="text-[10px] text-[#64748B]">المدونة</p>
-                <p className="mt-1 font-bold">{site.blogCount} تدوينة</p>
-                <Link to="/website" className="text-[10.5px] font-bold text-[#0FA3A3] hover:text-[#059669]">فتح إعدادات الموقع</Link>
-              </div>
-            </div>
-            {site.thinServices.length > 0 && (
-              <p className="mt-3 text-[10.5px] text-[#64748B]">بلا وصف: {site.thinServices.map((s) => s.title || s.name).filter(Boolean).join(' · ') || 'خدمة بلا اسم'}</p>
-            )}
-          </section>
-        )}
-      </div>
     </div>
   );
 };

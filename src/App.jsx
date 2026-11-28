@@ -1,49 +1,53 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ClinicProvider, useClinic } from './context/ClinicContext';
-import { LocaleProvider } from './context/LocaleContext';
-import RegisterClinic from './pages/RegisterClinic';
-import Login from './pages/Login';
-import DashboardLayout from './components/layout/DashboardLayout';
-import Dashboard from './pages/Dashboard';
-import Appointments from './pages/Appointments';
-import Customers from './pages/Customers';
-import Services from './pages/Services';
-import Settings from './pages/Settings';
-import PublicBooking from './pages/PublicBooking';
-import Staff from './pages/Staff';
-import CustomerProfile from './pages/CustomerProfile';
-import TreatmentTracker from './pages/TreatmentTracker';
-import LandingPage from './pages/LandingPage';
-import Blog from './pages/Blog';
-import ServiceDetails from './pages/ServiceDetails';
-import PublicBranch from './pages/PublicBranch';
-import Orders from './pages/Orders';
-import Products from './pages/Products';
-import Branches from './pages/Branches';
-import Winback from './pages/Winback';
-import FillOps from './pages/FillOps';
-import ManageAppointment from './pages/ManageAppointment';
-import WaitlistOffer from './pages/WaitlistOffer';
-import GroupOffer from './pages/GroupOffer';
-import Website from './pages/Website';
-import Assistant from './pages/Assistant';
-import Marketing from './pages/Marketing';
-import Reports from './pages/Reports';
-import Billing from './pages/Billing';
-import Team from './pages/Team';
-import SupportRequests from './pages/SupportRequests';
-import SupportAccess from './pages/SupportAccess';
+import { LocaleProvider, useLocale } from './context/LocaleContext';
 import PlanGate from './components/plan/PlanGate';
+import PublicClinicGate from './components/public/PublicClinicGate';
+
+// Route-level chunks: heavy dashboards/editors/themes load only when visited.
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const RegisterClinic = lazy(() => import('./pages/RegisterClinic'));
+const Login = lazy(() => import('./pages/Login'));
+const SupportAccess = lazy(() => import('./pages/SupportAccess'));
+const DashboardLayout = lazy(() => import('./components/layout/DashboardLayout'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Appointments = lazy(() => import('./pages/Appointments'));
+const Customers = lazy(() => import('./pages/Customers'));
+const Services = lazy(() => import('./pages/Services'));
+const Settings = lazy(() => import('./pages/Settings'));
+const PublicBooking = lazy(() => import('./pages/PublicBooking'));
+const Staff = lazy(() => import('./pages/Staff'));
+const CustomerProfile = lazy(() => import('./pages/CustomerProfile'));
+const TreatmentTracker = lazy(() => import('./pages/TreatmentTracker'));
+const Blog = lazy(() => import('./pages/Blog'));
+const ServiceDetails = lazy(() => import('./pages/ServiceDetails'));
+const PublicBranch = lazy(() => import('./pages/PublicBranch'));
+const Orders = lazy(() => import('./pages/Orders'));
+const Products = lazy(() => import('./pages/Products'));
+const Branches = lazy(() => import('./pages/Branches'));
+const Winback = lazy(() => import('./pages/Winback'));
+const FillOps = lazy(() => import('./pages/FillOps'));
+const ManageAppointment = lazy(() => import('./pages/ManageAppointment'));
+const WaitlistOffer = lazy(() => import('./pages/WaitlistOffer'));
+const GroupOffer = lazy(() => import('./pages/GroupOffer'));
+const Website = lazy(() => import('./pages/Website'));
+const Assistant = lazy(() => import('./pages/Assistant'));
+const Marketing = lazy(() => import('./pages/Marketing'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Billing = lazy(() => import('./pages/Billing'));
+const Team = lazy(() => import('./pages/Team'));
+const SupportRequests = lazy(() => import('./pages/SupportRequests'));
 const bootScreen = (
   <div className="saas-app min-h-screen flex items-center justify-center bg-[#f3f5f7] text-[#8a9199] text-sm dark:bg-[#101920] dark:text-[#9aa7b0]">جاري فتح مساحة العمل...</div>
 );
 
 const SuspendedClinic = () => {
   const { logout } = useAuth();
+  const { dir } = useLocale();
   return (
-    <div dir="rtl" className="min-h-screen flex items-center justify-center bg-[#F7F8F6] p-6">
+    <div dir={dir} className="min-h-screen flex items-center justify-center bg-[#F7F8F6] p-6">
       <div className="max-w-md bg-white border border-[#E5E9EC] rounded-2xl p-8 text-center space-y-3">
         <p className="text-[11px] tracking-[0.22em] uppercase text-[#A67C2D] font-semibold">account paused</p>
         <h1 className="text-2xl font-semibold text-[#202A32]">العيادة متوقفة مؤقتاً</h1>
@@ -64,12 +68,21 @@ const ProtectedApp = ({ children }) => {
   return children;
 };
 
+/** Admin-only routes are hidden from workers in the sidebar; enforce the same boundary on direct URLs. */
+const AdminOnly = ({ children }) => {
+  const { isAdmin } = useClinic();
+  return isAdmin ? children : <Navigate to="/dashboard" replace />;
+};
+
+const adminRoute = (element) => <AdminOnly>{element}</AdminOnly>;
+
 function App() {
   return (
     <BrowserRouter>
       <LocaleProvider>
       <AuthProvider>
         <ClinicProvider>
+        <Suspense fallback={bootScreen}>
 <Routes>
             {/* الصفحة الرئيسية */}
             <Route path="/" element={<LandingPage />} />
@@ -80,12 +93,12 @@ function App() {
             <Route path="/impersonate/:token" element={<SupportAccess />} />
             
             {/* ✅ مسارات واجهة العملاء (عامة، بدون حماية) */}
-            <Route path="/book/:clinicId" element={<PublicBooking />} />
-            <Route path="/book/:clinicId/service/:serviceId" element={<ServiceDetails />} />
-            <Route path="/book/:clinicId/branch/:branchId" element={<PublicBranch />} />
-            <Route path="/book/:clinicId/manage/:token" element={<ManageAppointment />} />
-            <Route path="/book/:clinicId/offer/:token" element={<WaitlistOffer />} />
-            <Route path="/group/:clinicId/:offerId" element={<GroupOffer />} />
+            <Route path="/book/:clinicId" element={<PublicClinicGate><PublicBooking /></PublicClinicGate>} />
+            <Route path="/book/:clinicId/service/:serviceId" element={<PublicClinicGate><ServiceDetails /></PublicClinicGate>} />
+            <Route path="/book/:clinicId/branch/:branchId" element={<PublicClinicGate><PublicBranch /></PublicClinicGate>} />
+            <Route path="/book/:clinicId/manage/:token" element={<PublicClinicGate requirePublished={false}><ManageAppointment /></PublicClinicGate>} />
+            <Route path="/book/:clinicId/offer/:token" element={<PublicClinicGate requirePublished={false}><WaitlistOffer /></PublicClinicGate>} />
+            <Route path="/group/:clinicId/:offerId" element={<PublicClinicGate requirePublished={false}><GroupOffer /></PublicClinicGate>} />
 
             {/* مسارات محمية (للعاملين بالعيادة فقط) */}
             <Route element={<ProtectedApp><DashboardLayout /></ProtectedApp>}>
@@ -95,32 +108,33 @@ function App() {
               <Route path="/appointments/gaps" element={<PlanGate cap="ops"><Appointments /></PlanGate>} />
               <Route path="/appointments/reminders" element={<PlanGate cap="ops"><Appointments /></PlanGate>} />
               <Route path="/appointments/attendance" element={<Appointments />} />
-              <Route path="/appointments/schedule" element={<Appointments />} />
+              <Route path="/appointments/schedule" element={adminRoute(<Appointments />)} />
               <Route path="/ops" element={<PlanGate cap="ops"><FillOps /></PlanGate>} />
-              <Route path="/customers" element={<Customers />} />
-              <Route path="/customers/:id" element={<CustomerProfile />} />
-              <Route path="/website" element={<Website />} />
+              <Route path="/customers" element={adminRoute(<Customers />)} />
+              <Route path="/customers/:id" element={adminRoute(<CustomerProfile />)} />
+              <Route path="/website" element={adminRoute(<Website />)} />
               <Route path="/website/editor" element={<Navigate to="/website" replace />} />
-              <Route path="/assistant" element={<PlanGate cap="assistant"><Assistant /></PlanGate>} />
-              <Route path="/winback" element={<PlanGate cap="winback"><Winback /></PlanGate>} />
-              <Route path="/marketing" element={<PlanGate cap="marketing"><Marketing /></PlanGate>} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/team" element={<Team />} />
-              <Route path="/billing" element={<Billing />} />
-              <Route path="/support" element={<SupportRequests />} />
-              <Route path="/treatments" element={<PlanGate cap="treatments"><TreatmentTracker /></PlanGate>} />
+              <Route path="/assistant" element={adminRoute(<PlanGate cap="assistant"><Assistant /></PlanGate>)} />
+              <Route path="/winback" element={adminRoute(<PlanGate cap="winback"><Winback /></PlanGate>)} />
+              <Route path="/marketing" element={adminRoute(<PlanGate cap="marketing"><Marketing /></PlanGate>)} />
+              <Route path="/reports" element={adminRoute(<Reports />)} />
+              <Route path="/team" element={adminRoute(<Team />)} />
+              <Route path="/billing" element={adminRoute(<Billing />)} />
+              <Route path="/support" element={adminRoute(<SupportRequests />)} />
+              <Route path="/treatments" element={adminRoute(<PlanGate cap="treatments"><TreatmentTracker /></PlanGate>)} />
               <Route path="/services" element={<Services />} />
-              <Route path="/products" element={<Products />} />
-              <Route path="/orders" element={<Orders />} />
-              <Route path="/staff" element={<Staff />} />
-              <Route path="/blog" element={<PlanGate cap="marketing"><Blog /></PlanGate>} />
-              <Route path="/branches" element={<Branches />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/products" element={adminRoute(<Products />)} />
+              <Route path="/orders" element={adminRoute(<Orders />)} />
+              <Route path="/staff" element={adminRoute(<Staff />)} />
+              <Route path="/blog" element={adminRoute(<PlanGate cap="marketing"><Blog /></PlanGate>)} />
+              <Route path="/branches" element={adminRoute(<Branches />)} />
+              <Route path="/settings" element={adminRoute(<Settings />)} />
             </Route>
 
             {/* أي مسار غلط يروح للرئيسية */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+        </Suspense>
         </ClinicProvider>
       </AuthProvider>
       </LocaleProvider>

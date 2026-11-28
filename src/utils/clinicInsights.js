@@ -1,6 +1,7 @@
 import {
-  upcomingGaps, reminderDue, mergeAptSettings, noShowRisk, BOOKABLE_STATUSES,
+  upcomingGaps, reminderDue, mergeAptSettings, noShowRisk,
 } from './appointmentOps';
+import { BOOKABLE_STATUSES } from './statuses';
 import { toYmd, DAYS as DAY_NAMES } from './scheduleSlots';
 import { hourFromTime } from './timeParse';
 

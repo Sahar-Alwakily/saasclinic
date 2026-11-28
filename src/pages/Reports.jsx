@@ -41,24 +41,43 @@ const Reports = () => {
   const [openClient, setOpenClient] = useState(null);
 
   useEffect(() => {
-    if (!clinicPath) return undefined;
-    const read = (path, setter) => onValue(ref(database, clinicPath(path)), (s) => {
-      const val = s.val();
-      setter(val ? Object.entries(val).map(([id, v]) => ({ id, ...(typeof v === 'object' && v ? v : { value: v }) })) : []);
-      if (path === 'customers') setReady(true);
-    });
+    if (!clinicPath) {
+      setReady(false);
+      return undefined;
+    }
+    const settled = Array(11).fill(false);
+    const mark = (index) => {
+      if (settled[index]) return;
+      settled[index] = true;
+      if (settled.every(Boolean)) setReady(true);
+    };
+    const read = (path, setter, index) => onValue(
+      ref(database, clinicPath(path)),
+      (s) => {
+        const val = s.val();
+        setter(val ? Object.entries(val).map(([id, v]) => ({ id, ...(typeof v === 'object' && v ? v : { value: v }) })) : []);
+        mark(index);
+      },
+      () => mark(index),
+    );
     const u = [
-      read('appointments', setAppointments),
-      read('customers', setCustomers),
-      read('services', setServices),
-      read('winbackCampaigns', setCampaigns),
-      read('winbackMessages', setMessages),
-      read('winbackOffers', setOffers),
-      read('groupOffers', setGroupOffers),
-      read('blog', setBlog),
-      read('orders', setOrders),
-      onValue(ref(database, clinicPath('winbackSettings')), (s) => setSettings(s.val())),
-      onValue(ref(database, clinicPath('winbackOptOuts')), (s) => setOptOuts(s.val() || {})),
+      read('appointments', setAppointments, 0),
+      read('customers', setCustomers, 1),
+      read('services', setServices, 2),
+      read('winbackCampaigns', setCampaigns, 3),
+      read('winbackMessages', setMessages, 4),
+      read('winbackOffers', setOffers, 5),
+      read('groupOffers', setGroupOffers, 6),
+      read('blog', setBlog, 7),
+      read('orders', setOrders, 8),
+      onValue(ref(database, clinicPath('winbackSettings')), (s) => {
+        setSettings(s.val());
+        mark(9);
+      }, () => mark(9)),
+      onValue(ref(database, clinicPath('winbackOptOuts')), (s) => {
+        setOptOuts(s.val() || {});
+        mark(10);
+      }, () => mark(10)),
     ];
     return () => u.forEach((fn) => fn());
   }, [clinicPath]);
@@ -93,7 +112,6 @@ const Reports = () => {
   }
 
   const { health, today, campaigns: camp, marketing, returns, files } = report;
-  const w = health.windows;
 
   const kpis = [
     { label: 'حجوزات الفترة', value: String(health.curr.total), note: deltaText(health.deltas.book), accent: '#059669' },
@@ -104,7 +122,7 @@ const Reports = () => {
       accent: '#0FA3A3',
     },
     { label: 'مواعيد اليوم', value: String(today.total), note: `${today.pending} معلّق · ${today.cancelled} ملغى`, accent: '#B45309' },
-    { label: 'العميلات', value: String(customers.length), note: `رجعن ${returns.cameBack.length} · ما رجعن ${returns.stayedAway.length}`, accent: '#64748B' },
+    { label: 'العميلات', value: String(customers.length), note: `عُدن ${returns.cameBack.length} · لم يَعدن ${returns.stayedAway.length}`, accent: '#64748B' },
   ];
 
   return (
@@ -114,9 +132,6 @@ const Reports = () => {
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الإعدادات</p>
           <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">التقارير والتحليلات</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">
-            من {w.thisStart} إلى {w.thisEnd} مقابل {w.prevStart} إلى {w.prevEnd}. التنزيل يفتح الطباعة ثم حفظ PDF.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => download('numbers')} className={primary}>
@@ -224,8 +239,8 @@ const Reports = () => {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <NameList title="عميلات رجعن" hint="زرن أكثر من مرة، وآخر زيارة ضمن مدة العيادة أو موعد قادم." rows={returns.cameBack} empty="ما في عميلات رجعن ضمن المدة." />
-        <NameList title="عميلات ما رجعن" hint="تجاوزن مدة الانقطاع وما عندهن موعد قادم." rows={returns.stayedAway} away empty="ما في منقطعات حسب مدة العيادة." />
+        <NameList title="عميلات عُدن" hint="زرن أكثر من مرة، وآخر زيارة ضمن مدة العيادة أو موعد قادم." rows={returns.cameBack} empty="ما في عميلات عُدن ضمن المدة." />
+        <NameList title="عميلات لم يَعدن" hint="تجاوزن مدة الانقطاع وما عندهن موعد قادم." rows={returns.stayedAway} away empty="ما في منقطعات حسب مدة العيادة." />
       </section>
 
       <section className={`${card} p-4`}>

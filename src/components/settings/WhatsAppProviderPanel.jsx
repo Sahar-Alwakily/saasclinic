@@ -15,6 +15,7 @@ const field = 'w-full p-3 rounded-xl border border-gray-200 dark:border-slate-60
 const WhatsAppProviderPanel = () => {
   const { clinicPath, clinicId, clinicInfo } = useClinic();
   const [form, setForm] = useState(DEFAULT_MESSAGING);
+  const [metaSecrets, setMetaSecrets] = useState({ accessToken: '', appSecret: '' });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -32,6 +33,7 @@ const WhatsAppProviderPanel = () => {
   const patch = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const patchTwilio = (key, value) => setForm((prev) => ({ ...prev, twilio: { ...prev.twilio, [key]: value } }));
   const patchMeta = (key, value) => setForm((prev) => ({ ...prev, meta: { ...prev.meta, [key]: value } }));
+  const patchMetaSecret = (key, value) => setMetaSecrets((prev) => ({ ...prev, [key]: value }));
   const patchReply = (key, value) => setForm((prev) => ({ ...prev, autoReply: { ...prev.autoReply, [key]: value } }));
 
   const webhookHint = useMemo(() => {
@@ -44,13 +46,44 @@ const WhatsAppProviderPanel = () => {
     setLoading(true);
     try {
       const payload = mergeMessaging({ ...form, ...extra, updatedAt: Date.now() });
-      if (!payload.meta.verifyToken) payload.meta.verifyToken = makeVerifyToken(clinicId);
+      // Access/app secrets never go to RTDB; the callable stores them encrypted under secrets/meta.
+      // The server-owned verify token is preserved so a full messaging write cannot drop it.
+      delete payload.meta.accessToken;
+      delete payload.meta.appSecret;
       const typedToken = String(payload.twilio?.authToken || '').trim();
       payload.twilio = {
         accountSid: payload.twilio.accountSid,
         whatsappFrom: payload.twilio.whatsappFrom,
         hasAuthToken: Boolean(payload.twilio.hasAuthToken || typedToken),
       };
+
+      if (payload.provider === 'meta' && (metaSecrets.accessToken || metaSecrets.appSecret)) {
+        try {
+          const verifyToken = form.meta.verifyToken || makeVerifyToken(clinicId);
+          const fn = httpsCallable(functions, 'saveMetaConnection');
+          const res = await fn({
+            clinicId,
+            phoneNumberId: payload.meta.phoneNumberId,
+            wabaId: payload.meta.wabaId,
+            accessToken: metaSecrets.accessToken,
+            appSecret: metaSecrets.appSecret,
+            verifyToken,
+            displayNumber: payload.displayNumber,
+          });
+          if (!res.data?.ok) {
+            toast.error(res.data?.error || 'الخادم غير مُعدّ لحفظ أسرار ميتا');
+            return false;
+          }
+          payload.meta.verifyToken = res.data?.verifyToken || verifyToken;
+          payload.meta.hasAccessToken = true;
+          payload.meta.hasAppSecret = true;
+          setMetaSecrets({ accessToken: '', appSecret: '' });
+        } catch (err) {
+          toast.error(err.message || 'تعذّر حفظ أسرار ميتا على الخادم.');
+          return false;
+        }
+      }
+
       if (payload.provider === 'twilio' && typedToken) {
         try {
           const fn = httpsCallable(functions, 'saveTwilioConnection');
@@ -75,7 +108,7 @@ const WhatsAppProviderPanel = () => {
       }
       await set(ref(database, clinicPath('messaging')), payload);
       setForm({ ...payload, twilio: { ...payload.twilio, authToken: '' } });
-      toast.success('حُفظت إعدادات واتساب — ليست جزءاً من الموقع العام');
+      toast.success('حُفظت إعدادات واتساب — الأسرار تُحفظ على الخادم فقط');
       return true;
     } catch {
       toast.error('تعذّر الحفظ');
@@ -150,8 +183,8 @@ const WhatsAppProviderPanel = () => {
           <p className="text-xs text-gray-500">من Meta for Developers: رقم الهاتف (Phone number ID) وحساب واتساب للأعمال (WABA) ورمز الوصول الدائم.</p>
           <label className="block text-sm">Phone number ID<input value={form.meta.phoneNumberId} onChange={(e) => patchMeta('phoneNumberId', e.target.value)} className={`${field} mt-1`} dir="ltr" /></label>
           <label className="block text-sm">WABA ID<input value={form.meta.wabaId} onChange={(e) => patchMeta('wabaId', e.target.value)} className={`${field} mt-1`} dir="ltr" /></label>
-          <label className="block text-sm">رمز الوصول<input type="password" value={form.meta.accessToken} onChange={(e) => patchMeta('accessToken', e.target.value)} className={`${field} mt-1`} dir="ltr" autoComplete="off" /></label>
-          <label className="block text-sm">App secret<input type="password" value={form.meta.appSecret} onChange={(e) => patchMeta('appSecret', e.target.value)} className={`${field} mt-1`} dir="ltr" autoComplete="off" /></label>
+          <label className="block text-sm">رمز الوصول<input type="password" value={metaSecrets.accessToken} onChange={(e) => patchMetaSecret('accessToken', e.target.value)} className={`${field} mt-1`} dir="ltr" autoComplete="off" placeholder={form.meta.hasAccessToken ? 'محفوظ على الخادم — اتركيه فارغاً للإبقاء عليه' : 'AIza…'} /></label>
+          <label className="block text-sm">App secret<input type="password" value={metaSecrets.appSecret} onChange={(e) => patchMetaSecret('appSecret', e.target.value)} className={`${field} mt-1`} dir="ltr" autoComplete="off" placeholder={form.meta.hasAppSecret ? 'محفوظ على الخادم — اتركيه فارغاً للإبقاء عليه' : ''} /></label>
           <label className="block text-sm">Verify token (للويب هوك)
             <div className="flex gap-2 mt-1">
               <input value={form.meta.verifyToken} onChange={(e) => patchMeta('verifyToken', e.target.value)} className={field} dir="ltr" />

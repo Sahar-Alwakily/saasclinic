@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ref, onValue, set, remove } from 'firebase/database';
-import { database, createStaffAuthUser } from '../APIFirebase/firebase';
+import { ref, onValue } from 'firebase/database';
+import { httpsCallable } from 'firebase/functions';
+import { database, functions } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { withinUserLimit } from '../config/plans';
-import { FaPlus, FaUserTie, FaTrash, FaTimes, FaEnvelope, FaTimesCircle } from 'react-icons/fa';
+import { FaPlus, FaUserTie, FaTrash, FaTimes, FaEnvelope, FaTimesCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import TeamNav from '../components/team/TeamNav';
 import TeamStatStrip from '../components/team/TeamStatStrip';
@@ -11,7 +12,7 @@ import TeamStatStrip from '../components/team/TeamStatStrip';
 const CATEGORIES = [
   { id: 'laser', name: 'ليزر' },
   { id: 'vitamins', name: 'فيتامينات' },
-  { id: 'cosmetica', name: 'كوزمتكا' },
+  { id: 'cosmetica', name: 'קוסמטיקה' },
   { id: 'beauty', name: 'تجميل' },
   { id: 'all', name: 'كل الأقسام (سكرتيرة/مديرة)' },
 ];
@@ -25,6 +26,7 @@ const Staff = () => {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
@@ -75,37 +77,29 @@ const Staff = () => {
     }
 
     setSubmitting(true);
-    let newUid = null;
 
     try {
-      newUid = await createStaffAuthUser(form.email.trim(), form.password);
-
-      await set(ref(database, `${clinicPath('users')}/${newUid}`), {
+      const create = httpsCallable(functions, 'createStaffUser');
+      await create({
+        clinicId,
         name: form.name,
         email: form.email.trim(),
-        role: 'worker',
-        category: form.category,
-        branch: form.branch,
-        createdAt: Date.now(),
-      });
-
-      await set(ref(database, `meta/users/${newUid}`), {
-        clinicId: clinicId,
-        role: 'worker',
-        email: form.email.trim(),
+        password: form.password,
         category: form.category,
         branch: form.branch,
       });
 
       toast.success('تمت إضافة الموظفة بنجاح!');
       setShowModal(false);
+      setShowPassword(false);
       setForm({ name: '', email: '', password: '', category: 'laser', branch: branches[0]?.id || '' });
     } catch (error) {
       console.error(error);
-      if (error.code === 'auth/email-already-in-use') {
+      const code = error.code || error.details?.code;
+      if (code === 'already-exists' || code === 'functions/already-exists') {
         toast.error('هذا الإيميل مستخدم مسبقاً');
       } else {
-        toast.error('حدث خطأ أثناء إضافة الموظفة');
+        toast.error(error.message || 'حدث خطأ أثناء إضافة الموظفة');
       }
     } finally {
       setSubmitting(false);
@@ -115,8 +109,8 @@ const Staff = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('هل أنت متأكد من حذف هذه الموظفة؟')) return;
     try {
-      await remove(ref(database, `${clinicPath('users')}/${id}`));
-      await remove(ref(database, `meta/users/${id}`));
+      const removeStaff = httpsCallable(functions, 'deleteStaffUser');
+      await removeStaff({ clinicId, staffUid: id });
       toast.success('تم حذف الموظفة');
     } catch {
       toast.error('حدث خطأ أثناء الحذف');
@@ -231,7 +225,7 @@ const Staff = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setShowModal(false)}
+                onClick={() => { setShowModal(false); setShowPassword(false); }}
                 className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#64748B] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]"
                 aria-label="إغلاق"
               >
@@ -247,7 +241,27 @@ const Staff = () => {
                 <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required className={`${field} mt-1`} dir="ltr" />
               </label>
               <label className="block text-[10.5px] font-bold text-[#64748B]">كلمة المرور المؤقتة
-                <input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required placeholder="6 أحرف على الأقل" className={`${field} mt-1`} dir="ltr" />
+                <span className="relative block">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    required
+                    placeholder="6 أحرف على الأقل"
+                    autoComplete="new-password"
+                    className={`${field} mt-1 pe-10`}
+                    dir="ltr"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute end-1 top-1/2 -translate-y-1/2 mt-0.5 rounded-md p-2 text-[#64748B] hover:text-[#0E7490]"
+                    aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? <FaEyeSlash className="text-[12px]" /> : <FaEye className="text-[12px]" />}
+                  </button>
+                </span>
               </label>
               <label className="block text-[10.5px] font-bold text-[#64748B]">القسم المسؤول عنه
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={`${field} mt-1`}>

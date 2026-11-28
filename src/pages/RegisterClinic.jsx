@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { ref, set, push, remove } from 'firebase/database';
-import { auth, database } from '../APIFirebase/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { httpsCallable } from 'firebase/functions';
+import { auth, functions } from '../APIFirebase/firebase';
 import { useNavigate, Link } from 'react-router-dom';
 import { getPlan } from '../config/plans';
-import { createDefaultSections } from '../sections/defaultSections';
 import { useLocale } from '../context/LocaleContext';
 
 const Icon = ({ name, className = '' }) => (
@@ -36,78 +35,21 @@ const RegisterClinic = () => {
 
     setLoading(true);
 
-    let createdUid = null;
-    let clinicReady = false;
-
     try {
-      const cred = await createUserWithEmailAndPassword(auth, form.email.trim(), form.password);
-      const uid = cred.user.uid;
-      createdUid = uid;
-      const clinicId = `clinic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const now = Date.now();
-      const trialEndsAt = now + trialDays * 24 * 60 * 60 * 1000;
-
-      // قواعد RTDB تربط صلاحية الكتابة على clinics/{clinicId} بوجود meta/users/{uid}.
-      // لذلك نكتب الربط أولاً، ثم بقية بيانات العيادة.
-      await set(ref(database, `meta/users/${uid}`), {
-        clinicId, role: 'admin', email: form.email.trim(),
-      });
-
-      await set(ref(database, `clinics/${clinicId}/info`), {
-        name: form.clinicName.trim(),
-        ownerName: form.ownerName.trim(),
-        ownerEmail: form.email.trim(),
-        phone: form.phone.trim(),
-        plan: 'trial',
-        createdAt: now,
-        trialStartedAt: now,
-        trialEndsAt,
-        isActive: true,
-        storeTheme: 'beauty',
-        websitePublished: true,
-        subscriptionStatus: 'trial',
-        paymentStatus: 'none',
-        sections: createDefaultSections(),
-      });
-      clinicReady = true;
-
-      await set(ref(database, `clinics/${clinicId}/users/${uid}`), {
-        email: form.email.trim(), name: form.ownerName.trim(), role: 'admin', createdAt: now,
-      });
-
-      await set(ref(database, `meta/clinics/${clinicId}`), {
-        name: form.clinicName.trim(),
-        ownerEmail: form.email.trim(),
-        ownerName: form.ownerName.trim(),
-        phone: form.phone.trim(),
-        plan: 'trial',
-        createdAt: now,
-        trialStartedAt: now,
-        trialEndsAt,
-        isActive: true,
-        storeTheme: 'beauty',
-        websitePublished: true,
-        subscriptionStatus: 'trial',
-        staffCount: 1,
-        bookingCount: 0,
-        clientCount: 0,
-        orderCount: 0,
-        lastActivityAt: now,
-      });
-      await push(ref(database, 'platform/activity'), {
-        type: 'clinic_registered',
-        title: 'تسجيل عيادة جديدة',
-        clinicId,
+      const register = httpsCallable(functions, 'registerClinic');
+      await register({
         clinicName: form.clinicName.trim(),
-        at: now,
+        ownerName: form.ownerName.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        phone: form.phone.trim(),
       });
-
+      // The callable creates the identity records; the client only signs in.
+      await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
       navigate('/dashboard');
     } catch (err) {
-      // لا نترك ربط meta/users معلّقاً على عيادة ناقصة — حتى يستطيع المستخدم إعادة المحاولة.
-      // وإذا كانت العيادة قد أُنشئت فعلاً نُبقي الربط لأن الحساب صار صالحاً للاستخدام.
-      if (createdUid && !clinicReady) await remove(ref(database, `meta/users/${createdUid}`)).catch(() => {});
-      setError(err.code === 'auth/email-already-in-use' ? t('register.emailUsed') : err.message);
+      const code = err.code || err.details?.code;
+      setError(code === 'already-exists' || code === 'auth/email-already-in-use' ? t('register.emailUsed') : err.message);
     } finally {
       setLoading(false);
     }
@@ -121,8 +63,8 @@ const RegisterClinic = () => {
             <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C4D] to-[#0F382E] text-white flex items-center justify-center font-bold text-xl border border-[#C5A880]/30">و</span>
             <span className="min-w-0">
               <span className="flex items-center gap-1.5">
-                <span className="text-xl font-bold tracking-tight">وَرَف</span>
-                <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAF</span>
+                <span className="text-xl font-bold tracking-tight">وَرَفَ</span>
+                <span className="text-xs text-[#C5A880] italic tracking-widest font-semibold">| WARAFA</span>
               </span>
               <span className="block text-[10px] tracking-wider text-[#8C93A0] uppercase">Aesthetic Clinic Operating System</span>
             </span>

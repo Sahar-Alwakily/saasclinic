@@ -23,7 +23,7 @@
         "plan": "trial",
         "primaryColor": "#C48B7A",
         "privacyPolicy": "أرقام العميلات تُستخدم لتنظيم المواعيد وتذكير الجلسات. يمكن إيقاف رسائل الاسترجاع من رابط الرسالة أو من ملف العميلة.",
-        "seoDescription": "SaharClinic في رهط وبئر السبع: حجز جلسات ليزر وفيتامينات وكوزمتكا حسب جدول الفرع.",
+        "seoDescription": "SaharClinic في رهط وبئر السبع: حجز جلسات ليزر وفيتامينات وקוסמטיקה حسب جدول الفرع.",
         "seoTitle": "SaharClinic | حجز جلسات تجميل — رهط وبئر السبع",
         "showBlog": true,
         "showProducts": true,
@@ -150,13 +150,13 @@
         "serv3": {
           "category": "cosmetica",
           "createdAt": 1792419000000,
-          "description": "جلسة كوزمتكا للعناية بالبشرة كما تُحدَّد في الاستشارة.",
+          "description": "جلسة קוסמטיקה للعناية بالبشرة كما تُحدَّد في الاستشارة.",
           "duration": 60,
           "faqs": [],
           "imageUrl": "",
           "price": 150,
           "specialistId": "FHJbhFARJ4YqNfkERKriiPR47H03",
-          "title": "كوزمتكا"
+          "title": "קוסמטיקה"
         },
         "-P4O58E-p0Nr8AdPAKIN": {
           "category": "beauty",
@@ -231,7 +231,7 @@
               "note": "زيارة أولى",
               "recordedAt": "2026-10-19T15:17:56.383Z",
               "recordedBy": "الطبيبة",
-              "serviceTitle": "كوزمتكا"
+              "serviceTitle": "קוסמטיקה"
             }
           ],
           "treatments": {
@@ -240,7 +240,7 @@
               "createdAt": "2026-10-19T15:19:47.040Z",
               "currentPhase": "during",
               "phaseStartedAt": "2026-10-19T15:19:47.040Z",
-              "serviceName": "كوزمتكا",
+              "serviceName": "קוסמטיקה",
               "sessions": [
                 {
                   "date": "2026-10-19",
@@ -304,7 +304,7 @@
           "lastName": "سليمان",
           "phone": "0504444444",
           "sessions": [
-            { "id": "s4", "recordedAt": "2026-06-20T11:00:00.000Z", "serviceTitle": "كوزمتكا" }
+            { "id": "s4", "recordedAt": "2026-06-20T11:00:00.000Z", "serviceTitle": "קוסמטיקה" }
           ]
         },
         "cust5": {
@@ -534,7 +534,7 @@
           "date": "2026-09-05",
           "phoneNumber": "0504444444",
           "price": 150,
-          "service": "كوزمتكا",
+          "service": "קוסמטיקה",
           "serviceId": "serv3",
           "status": "attended",
           "time": "15:00 م"

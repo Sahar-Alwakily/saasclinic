@@ -8,10 +8,12 @@ import { FaChevronRight, FaChevronLeft, FaClock, FaCheckCircle, FaWhatsapp, FaPh
 import { toast, ToastContainer } from 'react-toastify';
 import ScheduleSettingsModal from '../components/settings/ScheduleSettingsModal';
 import WeeklyBoard, { StatusLegend, STATUS_COLORS } from '../components/appointments/WeeklyBoard';
+import MonthDatePicker from '../components/appointments/MonthDatePicker';
 import { runConsoleAction } from '../utils/consoleActions';
 import {
-  APT_STATUSES, appendHistory, releaseSlot, slotKey, manageUrl, waDigits, BOOKABLE_STATUSES,
+  appendHistory, releaseSlot, slotKey, manageUrl, waDigits,
 } from '../utils/appointmentOps';
+import { APT_STATUSES, BOOKABLE_STATUSES } from '../utils/statuses';
 import { deliverAppointmentReminder } from '../utils/sendClinicWaReminder';
 import {
   startOfWeek, addDays, toYmd, hoursRangeFromSchedules, formatHourLabel, parseHourFromLabel,
@@ -178,6 +180,14 @@ const AppointmentsCalendar = () => {
     () => appointments.filter((a) => a.date === dayStr),
     [appointments, dayStr],
   );
+  const bookingCounts = useMemo(() => {
+    const map = {};
+    appointments.forEach((a) => {
+      if (!a.date || a.status === 'cancelled') return;
+      map[a.date] = (map[a.date] || 0) + 1;
+    });
+    return map;
+  }, [appointments]);
   const scopedApts = range === 'day' ? dayApts : weekApts;
   const visibleApts = staffFilter === 'all'
     ? scopedApts
@@ -224,10 +234,16 @@ const AppointmentsCalendar = () => {
   const weekLabel = `${weekStart.toLocaleDateString('ar', { day: 'numeric', month: 'short' })} — ${addDays(weekStart, 6).toLocaleDateString('ar', { day: 'numeric', month: 'short' })}`;
   const dayLabel = dayAnchor.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const tone = selected ? (STATUS_COLORS[selected.status] || STATUS_COLORS.pending) : null;
+  const pickDate = (date) => {
+    const next = new Date(date);
+    next.setHours(12, 0, 0, 0);
+    setDayAnchor(next);
+    setWeekAnchor(startOfWeek(next));
+  };
   const pick = (apt) => {
     setSelected(apt);
     setReschedule({ date: apt.date, time: apt.time });
-    if (apt.date) setDayAnchor(new Date(`${apt.date}T12:00:00`));
+    if (apt.date) pickDate(new Date(`${apt.date}T12:00:00`));
   };
 
   const card = 'rounded-xl border border-[#E4EAEE] bg-white';
@@ -252,6 +268,13 @@ const AppointmentsCalendar = () => {
           <Link to="/appointments/schedule" className={ghost}>
             <FaClock className="text-[11px] text-[#94A3B8]" /> جدول الدوام
           </Link>
+          <button
+            type="button"
+            onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))}
+            className={ghost}
+          >
+            نسخ الرابط
+          </button>
           {hasCap('ops') && (
             <Link to="/appointments/reminders" className="inline-flex items-center gap-2 rounded-lg border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-2 text-[13px] font-bold text-[#0E7490] transition-colors hover:border-[#0FA3A3]">
               تذكيرات الغد
@@ -362,12 +385,12 @@ const AppointmentsCalendar = () => {
       )}
 
       {tab === 'calendar' && (
-      <div className={`grid gap-4 items-start ${selected ? 'lg:grid-cols-[1fr_20rem]' : ''}`}>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
         {range === 'day' ? (
           <div className={`${card} overflow-hidden`}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4EAEE] px-5 py-3.5">
               <div>
-                <h2 className="text-[14px] font-extrabold">تايم لاين اليوم</h2>
+                <h2 className="text-[14px] font-extrabold">جدول اليوم</h2>
                 <p className="mt-0.5 text-[11px] text-[#64748B]">{visibleApts.length} موعد · {timelineHours.length} ساعة معروضة</p>
               </div>
               {hasCap('ops') && (
@@ -428,11 +451,49 @@ const AppointmentsCalendar = () => {
             appointments={visibleApts}
             selectedId={selected?.id}
             onSelect={pick}
+            selectedYmd={dayStr}
+            onSelectDay={pickDate}
           />
         )}
 
+        <div className="flex max-h-[calc(100vh-7.5rem)] flex-col gap-4 overflow-y-auto lg:sticky lg:top-24">
+          <MonthDatePicker selectedDate={dayAnchor} onSelect={pickDate} counts={bookingCounts} />
+          {range === 'week' && (() => {
+            const listed = dayApts
+              .filter((a) => staffFilter === 'all' || (a.specialistId || 'none') === staffFilter)
+              .slice()
+              .sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''), 'ar'));
+            return (
+            <section className={`${card} overflow-hidden`}>
+              <div className="border-b border-[#E4EAEE] px-4 py-3">
+                <h2 className="text-[13px] font-extrabold">من حجز في هذا التاريخ</h2>
+                <p className="mt-0.5 text-[11px] text-[#64748B]">{listed.filter((a) => a.status !== 'cancelled').length} موعد غير ملغى</p>
+              </div>
+              <div className="max-h-72 space-y-2 overflow-y-auto p-3">
+                {listed.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-[#E4EAEE] px-3 py-6 text-center text-[12px] text-[#94A3B8]">لا حجوزات في هذا التاريخ.</p>
+                )}
+                {listed.map((a) => {
+                  const c = STATUS_COLORS[a.status] || STATUS_COLORS.pending;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => pick(a)}
+                      className="relative w-full overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-start hover:border-[#CBD5E1]"
+                    >
+                      <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: c.accent }} />
+                      <span className="block ps-2 text-[12.5px] font-bold text-[#0F172A]">{a.customerName || 'عميلة'}</span>
+                      <span className="mt-0.5 block ps-2 text-[11px] text-[#64748B]">{a.time || '—'}{a.service ? ` · ${a.service}` : ''}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            );
+          })()}
         {selected && (
-        <aside className={`${card} overflow-hidden lg:sticky lg:top-24`} style={{ boxShadow: `inset 0 2px 0 ${tone.accent}` }}>
+        <aside className={`${card} overflow-hidden`} style={{ boxShadow: `inset 0 2px 0 ${tone.accent}` }}>
           <div className="flex items-start justify-between gap-2 border-b border-[#E4EAEE] px-4 py-3">
             <div className="min-w-0">
               <p className="truncate text-[14px] font-extrabold text-[#0F172A]">{selected.customerName}</p>
@@ -490,6 +551,7 @@ const AppointmentsCalendar = () => {
           </div>
         </aside>
         )}
+        </div>
       </div>
       )}
 
@@ -529,11 +591,6 @@ const AppointmentsCalendar = () => {
           </div>
         </div>
       )}
-
-      <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[11.5px]`}>
-        <span className="text-[#64748B]">رابط الحجز للعميلات</span>
-        <button type="button" onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))} className="font-bold tabular-nums text-[#0E7490] hover:text-[#059669]" dir="ltr">{bookUrl}</button>
-      </div>
 
       {historyFor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4" onClick={() => setHistoryFor(null)}>

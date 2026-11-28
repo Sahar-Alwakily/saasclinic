@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ref, update, push, set } from 'firebase/database';
-import { database } from '../APIFirebase/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../APIFirebase/firebase';
 import { SUPPORT_TOKEN_KEY, useAuth } from '../context/AuthContext';
 
 export default function SupportAccess() {
@@ -29,22 +29,12 @@ export default function SupportAccess() {
     let cancelled = false;
     (async () => {
       try {
-        await update(ref(database, `platform/supportSessions/${token}`), { startedAt: Date.now(), status: 'active' });
-        await set(push(ref(database, 'platform/auditLog')), {
-          type: 'impersonate_start',
-          title: `بدأت جلسة دعم على ${supportSession.clinicName || supportSession.clinicId}`,
-          clinicId: supportSession.clinicId,
-          clinicName: supportSession.clinicName || '',
-          by: user.email,
-          at: Date.now(),
-        });
-        await set(push(ref(database, `clinics/${supportSession.clinicId}/adminAudit`)), {
-          action: 'impersonate_start',
-          title: 'دخول مسؤولة دعم إلى لوحة العيادة',
-          by: user.email,
-          at: Date.now(),
-        });
-      } catch { /* rules may block duplicate writes */ }
+        const start = httpsCallable(functions, 'startSupportSession');
+        await start({ token });
+      } catch (err) {
+        setError(err?.message || 'تعذّر بدء جلسة الدعم.');
+        return;
+      }
       if (!cancelled) navigate('/dashboard', { replace: true });
     })();
     return () => { cancelled = true; };

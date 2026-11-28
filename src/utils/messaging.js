@@ -6,8 +6,8 @@ export const DEFAULT_MESSAGING = {
   meta: {
     phoneNumberId: '',
     wabaId: '',
-    accessToken: '',
-    appSecret: '',
+    hasAccessToken: false,
+    hasAppSecret: false,
     verifyToken: '',
     graphVersion: 'v21.0',
   },
@@ -36,7 +36,7 @@ export function providerReady(cfg) {
   if (cfg.provider === 'twilio') {
     return !!(cfg.twilio?.accountSid && cfg.twilio?.whatsappFrom && (cfg.twilio?.hasAuthToken || cfg.twilio?.authToken));
   }
-  return !!(cfg.meta?.phoneNumberId && cfg.meta?.wabaId && cfg.meta?.accessToken);
+  return !!(cfg.meta?.phoneNumberId && cfg.meta?.wabaId && (cfg.meta?.hasAccessToken || cfg.meta?.accessToken));
 }
 
 export function makeVerifyToken(clinicId) {

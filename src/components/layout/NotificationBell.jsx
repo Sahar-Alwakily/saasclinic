@@ -24,7 +24,7 @@ function noteAccent(id) {
   return NOTE_ACCENTS[id] || NOTE_ACCENTS.default;
 }
 
-function buildNotes({ appointments, inbox, messages, orders }) {
+function buildNotes({ appointments, inbox, messages, orders, canWinback, canMarketing }) {
   const today = toYmd(new Date());
   const items = [];
   const pending = appointments.filter((a) => a.status === 'pending' && a.date >= today);
@@ -45,37 +45,41 @@ function buildNotes({ appointments, inbox, messages, orders }) {
       to: '/appointments',
     });
   }
-  inbox.filter((i) => i.status === 'open').slice(0, 5).forEach((i) => {
-    items.push({
-      id: `inbox-${i.id}`,
-      title: i.name || 'رسالة واردة',
-      detail: i.body || i.phone || 'من صندوق الاسترجاع',
-      to: '/winback',
+  if (canWinback) {
+    inbox.filter((i) => i.status === 'open').slice(0, 5).forEach((i) => {
+      items.push({
+        id: `inbox-${i.id}`,
+        title: i.name || 'رسالة واردة',
+        detail: i.body || i.phone || 'من صندوق الاسترجاع',
+        to: '/winback',
+      });
     });
-  });
-  const failed = messages.filter((m) => m.status === 'failed');
-  if (failed.length) {
-    items.push({
-      id: 'failed',
-      title: `${failed.length} رسالة فشل إرسالها`,
-      detail: 'من حملات الاسترجاع',
-      to: '/winback',
-    });
+    const failed = messages.filter((m) => m.status === 'failed');
+    if (failed.length) {
+      items.push({
+        id: 'failed',
+        title: `${failed.length} رسالة فشل إرسالها`,
+        detail: 'من حملات الاسترجاع',
+        to: '/winback',
+      });
+    }
   }
-  const waitingOrders = orders.filter((o) => !o.status || o.status === 'pending' || o.status === 'new');
-  if (waitingOrders.length) {
-    items.push({
-      id: 'orders',
-      title: `${waitingOrders.length} طلب منتج بانتظار المتابعة`,
-      detail: 'من طلبيات المنتجات',
-      to: '/products?tab=orders',
-    });
+  if (canMarketing) {
+    const waitingOrders = orders.filter((o) => !o.status || o.status === 'pending' || o.status === 'new');
+    if (waitingOrders.length) {
+      items.push({
+        id: 'orders',
+        title: `${waitingOrders.length} طلب منتج بانتظار المتابعة`,
+        detail: 'من طلبيات المنتجات',
+        to: '/products?tab=orders',
+      });
+    }
   }
   return items;
 }
 
 const NotificationBell = () => {
-  const { clinicPath } = useClinic();
+  const { clinicPath, hasCap } = useClinic();
   const navigate = useNavigate();
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -95,9 +99,11 @@ const NotificationBell = () => {
     return () => unsubs.forEach((u) => u());
   }, [clinicPath]);
 
+  const canWinback = hasCap('winback');
+  const canMarketing = hasCap('marketing');
   const notes = useMemo(
-    () => buildNotes({ appointments, inbox, messages, orders }),
-    [appointments, inbox, messages, orders],
+    () => buildNotes({ appointments, inbox, messages, orders, canWinback, canMarketing }),
+    [appointments, inbox, messages, orders, canWinback, canMarketing],
   );
 
   useEffect(() => {

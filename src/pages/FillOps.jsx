@@ -186,10 +186,12 @@ const FillOps = () => {
       rates, fills, experiments, wb, compare, generatedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `ops-${todayStr.slice(0, 7)}.json`;
     a.click();
+    URL.revokeObjectURL(url);
   };
 
   const pendingApprovals = approvals.filter((a) => a.status === 'pending');

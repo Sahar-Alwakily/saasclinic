@@ -2,6 +2,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '../APIFirebase/firebase';
 import { reminderBody, waDigits } from './appointmentOps';
 import { hoursKeyToEventId } from './waReminderTemplates';
+import { canUseWaMeFallback } from './waFallback';
 
 export async function deliverAppointmentReminder({
   clinicId,
@@ -19,21 +20,15 @@ export async function deliverAppointmentReminder({
     const res = await fn({ clinicId, appointmentId: apt.id, hoursKey: hoursKey ?? null, eventId: event });
     const data = res.data || {};
     if (data.ok) return { channel: 'twilio', ...data };
-    if (['duplicate', 'in_flight', 'opt_out'].includes(data.skipped)) {
-      return { channel: 'blocked', ...data };
-    }
-    if (openWaMeOnFallback && apt.phoneNumber) {
+    if (canUseWaMeFallback(data) && openWaMeOnFallback && apt.phoneNumber) {
       const body = reminderBody(clinicName, apt, clinicId);
       window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
       return { channel: 'wa.me', fallback: true, ...data };
     }
+    if (data.skipped) return { channel: 'blocked', ...data };
     return { channel: 'none', ...data };
   } catch (err) {
-    if (openWaMeOnFallback && apt.phoneNumber) {
-      const body = reminderBody(clinicName, apt, clinicId);
-      window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
-      return { channel: 'wa.me', fallback: true, error: err.message };
-    }
+    // Auth/validation/network errors are surfaced; they are not provider-unavailable fallbacks.
     return { channel: 'none', error: err.message };
   }
 }

@@ -3,7 +3,7 @@ export const WHATSAPP_TEMPLATE_ID = 'HX99ea210d242b8206801b26eaf0c5bd15';
 export const SERVICE_CATEGORIES = [
   { id: 'laser', name: 'ليزر' },
   { id: 'vitamins', name: 'فيتامينات' },
-  { id: 'cosmetica', name: 'كوزمتكا' },
+  { id: 'cosmetica', name: 'קוסמטיקה' },
   { id: 'beauty', name: 'تجميل' },
   { id: 'general', name: 'عام' },
 ];

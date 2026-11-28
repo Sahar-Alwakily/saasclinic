@@ -1,24 +1,21 @@
 const STORAGE_KEY = 'dashboard-theme';
 
+/** Only an explicit user choice counts; the OS preference is not persisted. */
 export function readDashboardThemeDark() {
   if (typeof window === 'undefined') return false;
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) return saved === 'dark';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return window.localStorage.getItem(STORAGE_KEY) === 'dark';
 }
 
-export function applyDashboardTheme(isDark) {
+/** Apply the class immediately; persist only when the user toggles the theme. */
+export function applyDashboardTheme(isDark, persist = false) {
   const root = document.documentElement;
-  if (isDark) {
-    root.classList.add('dark');
-    localStorage.setItem(STORAGE_KEY, 'dark');
-  } else {
-    root.classList.remove('dark');
-    localStorage.setItem(STORAGE_KEY, 'light');
-  }
+  if (isDark) root.classList.add('dark');
+  else root.classList.remove('dark');
+  if (persist) window.localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
 }
 
-/** Apply saved theme as early as possible (before React paint). */
+/** Apply a previously saved choice as early as possible, without writing one. */
 export function initDashboardTheme() {
-  applyDashboardTheme(readDashboardThemeDark());
+  if (typeof window === 'undefined') return;
+  applyDashboardTheme(readDashboardThemeDark(), false);
 }
