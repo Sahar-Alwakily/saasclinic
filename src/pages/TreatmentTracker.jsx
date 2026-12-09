@@ -198,7 +198,6 @@ const TreatmentTracker = () => {
   );
 
   const treatKpis = [
-    { label: 'جلسات قيد المتابعة', value: String(phaseCounts.all), note: `${phaseCounts.sessions} جلسة مسجّلة`, accent: '#059669' },
     { label: 'أثناء العلاج', value: String(phaseCounts.during), note: 'جلسات جارية', accent: '#0FA3A3' },
     { label: 'ما بعد الإجراء', value: String(phaseCounts.after), note: 'تحت المتابعة', accent: '#B45309' },
     { label: 'إرشادات واتساب', value: `${phaseCounts.waPct}%`, note: `${phaseCounts.wa} خطة برقم`, accent: '#059669' },
@@ -225,7 +224,7 @@ const TreatmentTracker = () => {
 
         {panel === 'track' && (
           <>
-            <section aria-label="مؤشرات العلاجات" className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-4">
+            <section aria-label="مؤشرات العلاجات" className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-3">
               {treatKpis.map((k, i) => (
                 <div key={k.label} className={['px-5 py-4', i % 2 === 1 ? 'border-s border-[#E4EAEE]' : '', i > 1 ? 'border-t border-[#E4EAEE]' : '', 'lg:border-t-0', i > 0 ? 'lg:border-s lg:border-[#E4EAEE]' : ''].join(' ')}>
                   <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />{k.label}</p>
