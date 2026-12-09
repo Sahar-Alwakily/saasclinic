@@ -10,7 +10,7 @@ export const CONSOLE_PAGES = [
   { path: '/appointments/waitlist', label: 'قائمة الانتظار', about: 'لائحة انتظار العميلات وعروض أول من يقبل', cap: 'ops' },
   { path: '/appointments/gaps', label: 'المواعيد المتاحة', about: 'ساعات الجدول الفارغة والمواعيد المفتوحة بعد إلغاء', cap: 'ops' },
   { path: '/appointments/reminders', label: 'التذكيرات والقواعد', about: 'تذكيرات مستحقة، قواعد العيادة، وقوالب واتساب الخمسة', cap: 'ops' },
-  { path: '/appointments/attendance', label: 'الحضور', about: 'حضور العميلات للعلاج وحضور العاملات للشغل' },
+  { path: '/appointments/attendance', label: 'الحضور', about: 'حضور العميلات للعلاج وحضور العاملات للعمل' },
   { path: '/appointments/schedule', label: 'دوام الموظفين', about: 'أيام وساعات عمل كل موظفة حسب الفرع' },
   { path: '/customers', label: 'العميلات', about: 'الملفات الطبية، الجلسات، التوقيع' },
   { path: '/treatments', label: 'متابعة العلاجات', about: 'مراحل أثناء/بعد العلاج وتعليمات الخدمات', cap: 'treatments' },
@@ -337,7 +337,7 @@ export function spokenLocal(brief, question = '', history = []) {
   if (kind === 'acquire') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);
     const lines = [
-      'من الكونسول الزباين بيجوا من ثلاث شغل مش من إعلان برا السجل:',
+      'من الكونسول الزباين بيجوا من ثلاث قنوات عمل مش من إعلان برا السجل:',
       waiting && t.gaps?.length
         ? `1) عندكِ ${t.gaps.length} شاغر و${waiting} في الانتظار — اعرضي أول من يقبل من التشغيل، هاد زبونة جاهزة مش جديدة من الشارع.`
         : t.gaps?.length

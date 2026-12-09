@@ -785,7 +785,7 @@ export function AttendanceView() {
     const row = attendance[person.id];
     const open = openShift(row);
     if (kind === 'start') {
-      if (open) return toast.info('الشغل بدأ مسبقاً — أغلقي الوردية قبل بدء واحدة جديدة');
+      if (open) return toast.info('العمل بدأ مسبقاً — أغلقي الوردية قبل بدء واحدة جديدة');
       await update(ref(database, dayPath), {
         userId: person.id,
         name: person.name || '',
@@ -828,7 +828,7 @@ export function AttendanceView() {
           { label: 'بانتظار الحضور', value: expected.length, note: 'معلّق · مؤكد · معاد جدولته', accent: '#0FA3A3' },
           { label: 'حضرت', value: arrived.length, note: 'سُجّل حضور العلاج', accent: '#059669' },
           { label: 'لم تحضر', value: missed.length, note: 'غياب اليوم', accent: '#DC2626' },
-          { label: 'في الشغل الآن', value: workingCount, note: 'ورديات مفتوحة', accent: '#B45309' },
+          { label: 'في العمل الآن', value: workingCount, note: 'ورديات مفتوحة', accent: '#B45309' },
         ]}
       />
 
@@ -928,7 +928,7 @@ export function AttendanceView() {
                     <p className="truncate text-[13px] font-bold text-[#0F172A]">{s.name}{s.id === user?.uid ? ' · أنتِ' : ''}</p>
                     {open ? (
                       <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-bold text-[#047857]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> في الشغل منذ {clockLabel(open.startAt)}
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> في العمل منذ {clockLabel(open.startAt)}
                       </p>
                     ) : shifts.length ? (
                       <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">آخر إغلاق {clockLabel(shifts[shifts.length - 1].endAt)}</p>
@@ -955,7 +955,7 @@ export function AttendanceView() {
                     {shifts.map((sh) => (
                       <li key={sh.id} className="tabular-nums">
                         دخول {clockLabel(sh.startAt)}
-                        {sh.endAt ? ` → إغلاق ${clockLabel(sh.endAt)} · ${formatDurationAr(sh.endAt - sh.startAt)}` : ' → ما زالت في الشغل'}
+                        {sh.endAt ? ` → إغلاق ${clockLabel(sh.endAt)} · ${formatDurationAr(sh.endAt - sh.startAt)}` : ' → ما زالت في العمل'}
                       </li>
                     ))}
                   </ul>
