@@ -115,8 +115,6 @@ const Dashboard = () => {
   const hour = now.getHours();
   const greet = hour < 12 ? 'صباح الخير' : 'مساء الخير';
   const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَفَ';
-  const dateLabel = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
-  const branchLabel = branches.map((b) => b?.name).filter(Boolean).join(' · ');
   const todayYmd = toYmd(new Date());
   const todayApts = appointments.filter((a) => a.date === todayYmd);
   const pendingToday = todayApts.filter((a) => a.status === 'pending').length;
@@ -276,10 +274,7 @@ const Dashboard = () => {
       {/* ---------- ترويسة ---------- */}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11.5px] text-[#64748B]">
-            {dateLabel}{branchLabel ? ` · ${branchLabel}` : ''}
-          </p>
-          <h1 className="mt-1 text-[25px] font-extrabold tracking-tight">{greet}، {who}</h1>
+          <h1 className="text-[25px] font-extrabold tracking-tight">{greet}، {who}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -370,7 +365,6 @@ const Dashboard = () => {
                 <h2 className="text-[15px] font-extrabold">جدول اليوم</h2>
                 <p className="mt-0.5 text-[11px] text-[#64748B]">
                   {todayApts.length} موعد · {occupancy.todayBooked} محجوز · {occupancy.gapsToday} شاغر
-                  {branchLabel ? ` · ${branchLabel}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-2">
