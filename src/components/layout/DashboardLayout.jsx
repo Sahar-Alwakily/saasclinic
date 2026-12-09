@@ -113,7 +113,7 @@ const DashboardLayout = () => {
         <SupportAuditWatcher />
         <Sidebar />
         <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-clip no-scrollbar">
-          {pathname !== '/dashboard' && <Topbar />}
+          <Topbar />
           {isSupport && (
             <div className="mx-4 sm:mx-6 mt-3 rounded-2xl bg-[#111827] text-white text-sm px-4 py-2.5 flex flex-wrap justify-between gap-2">
               <span>جلسة مسؤولة دعم · {userMeta?.impersonatorEmail} · كل تعديل يُسجَّل في التدقيق</span>

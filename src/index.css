@@ -114,7 +114,7 @@
 
 .saas-app {
   overflow-x: clip;
-  background: #f4f7f8;
+  background: var(--nura-sand);
   color: var(--nura-ink);
 }
 
