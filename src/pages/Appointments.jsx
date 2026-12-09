@@ -258,9 +258,6 @@ const AppointmentsCalendar = () => {
       <ToastContainer position="top-left" rtl />
       <header className="flex flex-wrap items-end justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/appointments/schedule" className={ghost}>
-            <FaClock className="text-[11px] text-[#94A3B8]" /> جدول الدوام
-          </Link>
           <button
             type="button"
             onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))}
