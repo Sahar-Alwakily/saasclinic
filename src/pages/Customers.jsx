@@ -258,7 +258,7 @@ const Customers = () => {
     { label: 'العميلات', value: String(customers.length), note: addedThisMonth > 0 ? `↑ ${addedThisMonth} هذا الشهر · ملفات مكتملة ${stats.completePct}%` : `ملفات مكتملة ${stats.completePct}%`, accent: '#059669' },
     { label: 'خطط جارية', value: String(stats.activePlans), note: `${stats.sessions} جلسة`, accent: '#0FA3A3' },
     { label: 'ملاحظة طبية', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
-    { label: 'إقرارات موقّعة', value: `${stats.signedPct}%`, note: `${stats.signed} ختم من ${customers.length}`, accent: '#059669' },
+    { label: 'الموافقات الموقّعة', value: `${stats.signedPct}%`, note: `${stats.signed} ختم من ${customers.length}`, accent: '#059669' },
   ];
 
   return (
