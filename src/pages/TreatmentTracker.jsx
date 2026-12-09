@@ -238,7 +238,7 @@ const TreatmentTracker = () => {
             <div className="space-y-3">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex items-center flex-wrap gap-2">
-                  {pill('all', 'كافة الخطط', phaseCounts.all)}
+                  {pill('all', 'كل الجلسات', phaseCounts.all)}
                   {pill('during', 'أثناء العلاج', phaseCounts.during)}
                   {pill('after', 'ما بعد الإجراء', phaseCounts.after)}
                   {pill('done', 'مكتملة', phaseCounts.done)}
