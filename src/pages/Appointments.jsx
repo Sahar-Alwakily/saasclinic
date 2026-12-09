@@ -266,7 +266,7 @@ const AppointmentsCalendar = () => {
             onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))}
             className={ghost}
           >
-            نسخ الرابط
+            نسخ رابط الحجز
           </button>
           {hasCap('ops') && (
             <Link to="/appointments/reminders" className="inline-flex items-center gap-2 rounded-lg border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-2 text-[13px] font-bold text-[#0E7490] transition-colors hover:border-[#0FA3A3]">
