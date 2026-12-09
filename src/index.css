@@ -363,18 +363,6 @@
   color: #e8eeea !important;
 }
 
-.dark .nura-search {
-  background: rgba(5, 150, 105, 0.12) !important;
-  color: #9aa7b0;
-}
-.dark .nura-search input {
-  color: #e8eeea !important;
-}
-.dark .nura-search kbd {
-  background: #152029 !important;
-  color: #7a8a94 !important;
-}
-
 .dark .saas-rail .text-\[\#1E2229\] {
   color: #e8eeea !important;
 }
@@ -446,12 +434,6 @@
   font-weight: 700;
   background: #ecfdf3;
   color: #15803d;
-}
-
-.nura-search {
-  background: #ecfdf5;
-  border-radius: 999px;
-  border: 0;
 }
 
 .cal-hatch {
