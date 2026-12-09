@@ -264,10 +264,7 @@ const Customers = () => {
   return (
     <div className="max-w-[1360px] mx-auto space-y-5 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-extrabold tracking-tight">العميلات</h1>
-        </div>
+      <header className="flex flex-wrap items-end justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => document.getElementById('customer-search')?.focus()} className={ghost}>تصفية</button>
           <button type="button" onClick={exportCsv} className={ghost}>تصدير</button>

@@ -65,7 +65,6 @@ const Team = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">إعدادات العيادة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">الفريق والفروع</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">الموظفات، جداول الدوام، والعطل — كل ما يرتبط بحجوزات العيادة.</p>
         </div>
         <TeamNav />

@@ -89,7 +89,6 @@ const Billing = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الإعدادات</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">المدفوعات والاشتراكات</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">الباقة تقفل وتفتح أقسام الكونسول. بوابة الدفع غير مربوطة بعد.</p>
         </div>
         <Link to="/support" className={ghost}>طلبات المنصة</Link>

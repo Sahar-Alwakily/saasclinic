@@ -325,8 +325,7 @@ const CustomerProfile = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <button type="button" onClick={() => navigate('/customers')} className="text-[11px] font-bold text-[#94A3B8] hover:text-[#0E7490]">العودة للعميلات</button>
-          <p className="mt-2 text-[11px] font-bold tracking-wide text-[#94A3B8]">ملف العميلة</p>
-          <div className="mt-1 flex items-center gap-3">
+          <div className="mt-2 flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white text-[13px] font-extrabold text-[#0E7490]">{initials}</span>
             <div>
               <h1 className="text-[24px] font-extrabold tracking-tight">{customer.firstName} {customer.lastName}</h1>

@@ -305,7 +305,6 @@ export function WaitlistView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">قائمة الانتظار</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">الطابور الحقيقي للعيادة — أول من يناسب الشاغر يُعرض عليها الموعد.</p>
         </div>
         <Link to="/appointments/gaps" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">المواعيد المتاحة</Link>
@@ -509,7 +508,6 @@ export function GapsView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">المواعيد المتاحة</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">ساعات الجدول الفارغة، والشواغر بعد إلغاء — للعرض على الطابور.</p>
         </div>
         <Link to="/appointments/waitlist" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">قائمة الانتظار</Link>
@@ -633,7 +631,6 @@ export function RemindersView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">التذكيرات والقواعد</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">تذكيرات مستحقة، قواعد العيادة، وقوالب واتساب للتأكيد والتذكير والإلغاء.</p>
         </div>
         <Link to="/appointments" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">التقويم</Link>
@@ -825,7 +822,6 @@ export function AttendanceView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">الحضور</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">حضور العميلات للعلاج اليوم، وبدء/إغلاق شغل الفريق مع ساعات الشهر.</p>
         </div>
         <Link to="/appointments" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">التقويم</Link>

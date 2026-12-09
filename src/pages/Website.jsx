@@ -200,7 +200,6 @@ const Website = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الصفحة العامة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">موقع العيادة</h1>
           <p className="mt-1 text-[12.5px] text-[#64748B]">جاهزية الصفحة، وسياسات العميلات، والمدونة. التصميم من إدارة المنصة.</p>
         </div>
         <div className="flex flex-wrap gap-2">
