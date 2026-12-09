@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useClinic } from '../../context/ClinicContext';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggle from '../dashboard/ThemeToggle';
@@ -52,14 +51,12 @@ const Topbar = () => {
   const { user } = useAuth();
   const { setOpen } = useShellNav();
   const { pathname, search } = useLocation();
-  const navigate = useNavigate();
   const title = pageTitle(pathname, search);
-  const [q, setQ] = useState('');
   const initial = (clinicInfo?.name || user?.email || 'ن').trim().charAt(0);
 
   return (
     <header className="saas-topbar sticky top-0 z-30 px-3 sm:px-6 h-16 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
         <button
           type="button"
           className="lg:hidden shrink-0 w-10 h-10 rounded-2xl bg-[#111827] text-white flex items-center justify-center"
@@ -70,24 +67,7 @@ const Topbar = () => {
         </button>
         <h1 className="text-[17px] font-bold leading-tight truncate text-[#111827] dark:text-white">{title}</h1>
       </div>
-      <form
-        className="hidden md:flex items-center gap-2 nura-search px-4 h-10 w-[min(22rem,36vw)] text-[#6b7280]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const next = q.trim();
-          navigate(next ? `/customers?q=${encodeURIComponent(next)}` : '/customers');
-        }}
-      >
-        <Search size={14} />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="بحث في العميلات…"
-          className="flex-1 bg-transparent border-0 outline-none text-sm text-[#111827] dark:text-[#E8EEEA]"
-        />
-        <kbd className="text-[10px] px-1.5 py-0.5 rounded-md bg-white text-[#9ca3af] dark:bg-[#152029] dark:text-[#7a8a94]">Enter</kbd>
-      </form>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <ThemeToggle />
         <NotificationBell />
         <div className="hidden sm:flex items-center gap-2 ps-1">
