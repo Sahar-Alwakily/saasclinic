@@ -246,7 +246,7 @@ const TreatmentTracker = () => {
                 <div className="flex items-center gap-2 text-[11.5px] text-[#64748B]">
                   <span>ترتيب</span>
                   <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-lg border border-[#E4EAEE] bg-white px-2 py-1 text-[11.5px] font-bold text-[#334155]">
-                    <option value="recent">أحدث تحديث سريري</option>
+                    <option value="recent">أحدث الجلسات</option>
                     <option value="after">حالات ما بعد الإجراء</option>
                     <option value="sessions">عدد الجلسات</option>
                     <option value="name">أبجدياً حسب اسم المريضة</option>
