@@ -257,7 +257,7 @@ const Customers = () => {
   const kpis = [
     { label: 'العميلات', value: String(customers.length), note: addedThisMonth > 0 ? `↑ ${addedThisMonth} هذا الشهر · ملفات مكتملة ${stats.completePct}%` : `ملفات مكتملة ${stats.completePct}%`, accent: '#059669' },
     { label: 'خطط جارية', value: String(stats.activePlans), note: `${stats.sessions} جلسة`, accent: '#0FA3A3' },
-    { label: 'تنبيه سريري', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
+    { label: 'ملاحظة طبية', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
     { label: 'إقرارات موقّعة', value: `${stats.signedPct}%`, note: `${stats.signed} ختم من ${customers.length}`, accent: '#059669' },
   ];
 
@@ -418,7 +418,7 @@ const Customers = () => {
                 <div className="space-y-3 px-4 py-3">
                 {cautionLine(selected) && (
                   <div className="rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] p-3 text-[12px] text-[#DC2626]">
-                    <p className="mb-1 font-bold">تنبيه سريري</p>
+                    <p className="mb-1 font-bold">ملاحظة طبية</p>
                     <p>{cautionLine(selected)}</p>
                   </div>
                 )}
