@@ -305,7 +305,6 @@ export function WaitlistView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">الطابور الحقيقي للعيادة — أول من يناسب الشاغر يُعرض عليها الموعد.</p>
         </div>
         <Link to="/appointments/gaps" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">المواعيد المتاحة</Link>
       </header>
