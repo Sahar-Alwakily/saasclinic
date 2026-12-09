@@ -47,7 +47,7 @@ const PLACES = [
   { keys: ['استرجاع العميلات'], path: '/winback', label: 'الاسترجاع', trail: 'استرجاع العميلات', note: '' },
   { keys: ['موقع العياده', 'صفحه الحجز'], path: '/website', label: 'الموقع', trail: 'موقع العيادة ← معلومات الموقع', note: '' },
   { keys: ['الحجوزات', 'التقويم'], path: '/appointments', label: 'الحجوزات', trail: 'المواعيد ← الحجوزات', note: '' },
-  { keys: ['العميلات', 'ملفات العميلات'], path: '/customers', label: 'العميلات', trail: 'العميلات ← الملفات', note: '' },
+  { keys: ['العميلات', 'ملفات العميلات'], path: '/customers', label: 'العميلات', trail: 'العميلات ← كل العميلات', note: '' },
   { keys: ['الخدمات'], path: '/services', label: 'الخدمات', trail: 'الخدمات', note: '' },
   { keys: ['المنتجات', 'الكتالوج'], path: '/products', label: 'المنتجات', trail: 'المنتجات ← الكتالوج', note: '' },
 ];

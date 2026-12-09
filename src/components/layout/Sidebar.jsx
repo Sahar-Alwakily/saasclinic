@@ -43,7 +43,7 @@ const NAV = [
     icon: FaUsers,
     admin: true,
     children: [
-      { to: '/customers', label: 'الملفات' },
+      { to: '/customers', label: 'كل العميلات' },
       { to: '/treatments', label: 'متابعة العلاجات', cap: 'treatments' },
     ],
   },

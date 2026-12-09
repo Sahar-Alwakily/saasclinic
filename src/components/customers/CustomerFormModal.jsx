@@ -69,10 +69,7 @@ const CustomerFormModal = ({
         className="flex max-h-[min(92vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#E4EAEE] bg-white shadow-xl"
       >
         <div className="flex items-center justify-between border-b border-[#E4EAEE] px-5 py-4">
-          <div>
-            <p className="text-[11px] font-bold text-[#94A3B8]">سجل العميلات</p>
-            <h3 className="text-[16px] font-extrabold text-[#0F172A]">{title}</h3>
-          </div>
+          <h3 className="text-[16px] font-extrabold text-[#0F172A]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -176,7 +173,7 @@ const CustomerFormModal = ({
             </div>
           )}
 
-          <button type="submit" className={primary}>حفظ الملف</button>
+          <button type="submit" className={primary}>حفظ</button>
         </div>
       </form>
     </div>

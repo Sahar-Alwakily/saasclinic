@@ -175,7 +175,7 @@ const CustomerProfile = () => {
   };
 
   const handleDeleteSession = async (session) => {
-    if (!window.confirm('حذف هذه الجلسة من السجل؟')) return;
+    if (!window.confirm('حذف هذه الجلسة؟')) return;
     try {
       const sessions = (customer.sessions || []).filter((s) => s.id !== session.id);
       const treatments = { ...(customer.treatments || {}) };
@@ -237,7 +237,7 @@ const CustomerProfile = () => {
   };
 
   const handleDeleteTreatment = async (tid) => {
-    if (!window.confirm('حذف هذا العلاج؟ الجلسات في السجل تبقى.')) return;
+    if (!window.confirm('حذف هذا العلاج؟ الجلسات تبقى.')) return;
     try {
       await remove(ref(database, clinicPath(`customers/${id}/treatments/${tid}`)));
       toast.success('حُذف العلاج');
@@ -311,7 +311,7 @@ const CustomerProfile = () => {
   if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">العميلة غير موجودة</div>;
 
   const tabs = careEnabled
-    ? [['sessions', 'سجل الجلسات'], ['treatments', 'العلاجات'], ['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
+    ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات'], ['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
     : [['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']];
   const kpis = [
     { label: 'الجلسات', value: String(sortedSessions.length), note: 'مسجّلة في الملف', accent: '#059669' },
