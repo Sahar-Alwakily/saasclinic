@@ -167,10 +167,7 @@ const Services = () => {
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
 
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-extrabold tracking-tight">الخدمات</h1>
-        </div>
+      <header className="flex flex-wrap justify-end">
         <button type="button" onClick={openAdd} className={primary}>+ خدمة جديدة</button>
       </header>
 

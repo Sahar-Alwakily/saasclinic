@@ -77,7 +77,6 @@ export default function SupportRequests() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الإعدادات</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">طلبات المنصة</h1>
           <p className="mt-1 max-w-2xl text-[12.5px] text-[#64748B]">
             الطلبات تصل لفريق وَرَفَ. المنتجات والمدونة من{' '}
             <Link to="/website" className="font-bold text-[#0E7490] hover:underline">موقع العيادة</Link>

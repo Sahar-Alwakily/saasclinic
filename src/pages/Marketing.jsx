@@ -125,7 +125,6 @@ const Marketing = () => {
       <ToastContainer position="top-left" rtl />
       <header>
         <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">نظرة الحملات</p>
-        <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">التسويق</h1>
         <p className="mt-1 text-[12.5px] text-[#64748B]">الحملات، العروض الجماعية، تتبع الشركاء، واختبار رسائل التواصل.</p>
       </header>
 

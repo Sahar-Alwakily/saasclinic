@@ -131,7 +131,6 @@ const Reports = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الإعدادات</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">التقارير والتحليلات</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => download('numbers')} className={primary}>

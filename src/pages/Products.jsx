@@ -173,7 +173,6 @@ const Products = ({ initialTab } = {}) => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">متجر العيادة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">المنتجات</h1>
         </div>
         {tab === 'catalog' && isAdmin && (
           <button type="button" onClick={() => openProduct()} className={primary}>+ منتج جديد</button>

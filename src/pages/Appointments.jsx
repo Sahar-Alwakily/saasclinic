@@ -198,8 +198,6 @@ const AppointmentsCalendar = () => {
   const confirmRate = todayLive.length ? Math.round((confirmedN / todayLive.length) * 100) : 0;
   const pendingN = dayApts.filter((a) => a.status === 'pending').length;
   const attendedN = dayApts.filter((a) => a.status === 'attended').length;
-  const branchName = branches.find((b) => b?.name)?.name;
-
   const openCreate = () => {
     setDraft({ name: '', phone: '', service: '', date: dayStr, time: hourOptions[0] || '' });
     setCreating(true);
@@ -258,12 +256,7 @@ const AppointmentsCalendar = () => {
   return (
     <div className="max-w-[1360px] mx-auto space-y-5 text-[#0F172A]">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">{range === 'week' ? weekLabel : dayLabel}{branchName ? ` · ${branchName}` : ''}</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">المواعيد</h1>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">جدول الفريق وتأكيد الحضور من حجوزات العيادة.</p>
-        </div>
+      <header className="flex flex-wrap items-end justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/appointments/schedule" className={ghost}>
             <FaClock className="text-[11px] text-[#94A3B8]" /> جدول الدوام
@@ -287,11 +280,6 @@ const AppointmentsCalendar = () => {
       </header>
 
       <nav aria-label="اختصارات المواعيد" className="flex flex-wrap items-center gap-2">
-        {hasCap('ops') && (
-          <Link to="/appointments/waitlist" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B45309]" /> قائمة الانتظار
-          </Link>
-        )}
         {hasCap('ops') && (
           <Link to="/appointments/gaps" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> سد الفراغات
