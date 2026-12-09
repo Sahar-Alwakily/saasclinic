@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { WaitlistView, GapsView, RemindersView, AttendanceView } from './appointment/AppointmentViews';
 import { ref, onValue, update, push } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
@@ -21,6 +21,9 @@ import {
 
 const AppointmentsCalendar = () => {
   const { clinicPath, clinicId, clinicInfo, hasCap = () => false } = useClinic();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const consumedCreate = useRef(false);
   const [appointments, setAppointments] = useState([]);
   const [schedules, setSchedules] = useState({});
   const [loading, setLoading] = useState(true);
@@ -48,7 +51,7 @@ const AppointmentsCalendar = () => {
       const val = snap.val();
       setAppointments(val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : []);
       setLoading(false);
-    });
+    }, () => setLoading(false));
     const u2 = schPath
       ? onValue(ref(database, schPath), (s) => setSchedules(s.val() || {}))
       : () => {};
@@ -202,6 +205,15 @@ const AppointmentsCalendar = () => {
     setDraft({ name: '', phone: '', service: '', date: dayStr, time: hourOptions[0] || '' });
     setCreating(true);
   };
+
+  const openCreateFromHome = location.state?.openCreate === true;
+  useEffect(() => {
+    if (loading || consumedCreate.current || !openCreateFromHome) return;
+    consumedCreate.current = true;
+    setDraft({ name: '', phone: '', service: '', date: dayStr, time: hourOptions[0] || '' });
+    setCreating(true);
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [loading, openCreateFromHome, dayStr, hourOptions, navigate, location.pathname, location.search]);
 
   const createAppointment = async () => {
     if (!draft.name.trim() || !draft.date || !draft.time) {
