@@ -7,7 +7,7 @@ import { answerOwner, ownerKind } from './ownerQuestions';
 export const CONSOLE_PAGES = [
   { path: '/dashboard', label: 'الرئيسية', about: 'ملخص الأرقام والتنبيهات ومهام اليوم' },
   { path: '/appointments', label: 'الحجوزات', about: 'تقويم أسبوعي، تأكيد، إلغاء، إعادة جدولة، حضور وغياب' },
-  { path: '/appointments/waitlist', label: 'قائمة الانتظار', about: 'طابور العميلات وعروض أول من يقبل', cap: 'ops' },
+  { path: '/appointments/waitlist', label: 'قائمة الانتظار', about: 'لائحة انتظار العميلات وعروض أول من يقبل', cap: 'ops' },
   { path: '/appointments/gaps', label: 'المواعيد المتاحة', about: 'ساعات الجدول الفارغة والمواعيد المفتوحة بعد إلغاء', cap: 'ops' },
   { path: '/appointments/reminders', label: 'التذكيرات والقواعد', about: 'تذكيرات مستحقة، قواعد العيادة، وقوالب واتساب الخمسة', cap: 'ops' },
   { path: '/appointments/attendance', label: 'الحضور', about: 'حضور العميلات للعلاج وحضور العاملات للشغل' },
@@ -339,9 +339,9 @@ export function spokenLocal(brief, question = '', history = []) {
     const lines = [
       'من الكونسول الزباين بيجوا من ثلاث شغل مش من إعلان برا السجل:',
       waiting && t.gaps?.length
-        ? `1) عندكِ ${t.gaps.length} شاغر و${waiting} بالطابور — اعرضي أول من يقبل من التشغيل، هاد زبونة جاهزة مش جديدة من الشارع.`
+        ? `1) عندكِ ${t.gaps.length} شاغر و${waiting} في الانتظار — اعرضي أول من يقبل من التشغيل، هاد زبونة جاهزة مش جديدة من الشارع.`
         : t.gaps?.length
-          ? `1) ${t.gaps.length} شاغر بلا طابور — سجّلي أسماء بالانتظار حتى ينملوا.`
+          ? `1) ${t.gaps.length} شاغر بلا لائحة انتظار — سجّلي أسماء بالانتظار حتى ينملوا.`
           : '1) اليوم ما في شاغر محسوب؛ الزباين الجدد بينحجزوا من رابط الصفحة العامة.',
       hasPage(brief, '/winback')
         ? '2) الاسترجاع: عميلات بلا زيارة 90 يوماً — هاد رجوع مش جمهور جديد.'
@@ -416,8 +416,8 @@ export function spokenLocal(brief, question = '', history = []) {
   const links = [];
   if (kind === 'today' || kind === 'fill' || kind === 'confirm') {
     if (t.pending?.length) { bits.push(`${t.pending.length} معلّق — أكّديهم من الحجوزات`); links.push({ path: '/appointments', label: 'الحجوزات' }); }
-    if (t.gaps?.length && waiting) { bits.push(`${t.gaps.length} شاغر مقابل ${waiting} بالطابور — أول من يقبل من التشغيل`); links.push({ path: '/ops', label: 'التشغيل' }); }
-    else if (t.gaps?.length) { bits.push(`${t.gaps.length} شاغر والطابور فاضي`); links.push({ path: '/ops', label: 'التشغيل' }); }
+    if (t.gaps?.length && waiting) { bits.push(`${t.gaps.length} شاغر مقابل ${waiting} في الانتظار — أول من يقبل من التشغيل`); links.push({ path: '/ops', label: 'التشغيل' }); }
+    else if (t.gaps?.length) { bits.push(`${t.gaps.length} شاغر ولائحة الانتظار فارغة`); links.push({ path: '/ops', label: 'التشغيل' }); }
     if (t.failed?.length) { bits.push(`${t.failed.length} رسالة فشلت`); links.push({ path: '/winback', label: 'الاسترجاع' }); }
   }
   if (kind === 'winback') {
@@ -455,7 +455,7 @@ export function localConsoleAnswer(question, brief) {
   if (kind === 'today') {
     if (t.pending.length) { lines.push(`معلّق ${t.pending.length} → الحجوزات → تأكيد`); links.push({ path: '/appointments', label: 'تأكيد' }); }
     if (t.gaps.length && waiting) { lines.push(`شاغر ${t.gaps.length} / انتظار ${waiting} → تشغيل → أول من يقبل`); links.push({ path: '/ops', label: 'عرض' }); }
-    else if (t.gaps.length) { lines.push(`شاغر ${t.gaps.length} / انتظار ${waiting} → أضيفي للطابور`); links.push({ path: '/ops', label: 'شاغر' }); }
+    else if (t.gaps.length) { lines.push(`شاغر ${t.gaps.length} / انتظار ${waiting} → أضيفي إلى لائحة الانتظار`); links.push({ path: '/ops', label: 'شاغر' }); }
     else if (waiting) { lines.push(`انتظار ${waiting} بلا شاغر اليوم`); links.push({ path: '/ops', label: 'انتظار' }); }
     if (t.followups.length) { lines.push(`تذكير ${t.followups.length} → تشغيل`); links.push({ path: '/ops', label: 'تذكير' }); }
     if (t.noshowToday.length) { lines.push(`غياب ${t.noshowToday.length} → تشغيل`); links.push({ path: '/ops', label: 'غياب' }); }

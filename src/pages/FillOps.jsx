@@ -257,7 +257,7 @@ const FillOps = () => {
                   )}
                 </div>
               ))}
-              {!pendingApprovals.length && <p className="text-sm text-stone-400">الطابور فارغ.</p>}
+              {!pendingApprovals.length && <p className="text-sm text-stone-400">لائحة الانتظار فارغة.</p>}
               <p className="text-[11px] text-stone-400 mt-4">سجل: {audit.slice(-4).reverse().map((a) => a.action).join(' · ') || '—'}</p>
             </div>
           </div>
@@ -297,7 +297,7 @@ const FillOps = () => {
         <div className="grid lg:grid-cols-2 gap-5">
           <form onSubmit={addWaitlist} className="saas-card p-6 space-y-3">
             <p className="text-[11px] tracking-widest uppercase text-[#658B83]">قائمة الانتظار</p>
-            <h3 className="font-product text-2xl">أضيفي عميلة للطابور</h3>
+            <h3 className="font-product text-2xl">أضيفي عميلة إلى لائحة الانتظار</h3>
             <input placeholder="الاسم" value={waitForm.name} onChange={(e) => setWaitForm({ ...waitForm, name: e.target.value })} className={field} />
             <input placeholder="الهاتف" value={waitForm.phone} onChange={(e) => setWaitForm({ ...waitForm, phone: e.target.value })} className={field} dir="ltr" />
             <select value={waitForm.serviceId} onChange={(e) => setWaitForm({ ...waitForm, serviceId: e.target.value })} className={field}>
@@ -319,7 +319,7 @@ const FillOps = () => {
               <option value="morning">صباح</option>
               <option value="afternoon">بعد الظهر</option>
             </select>
-            <button className="w-full py-3 rounded-xl bg-[#658B83] text-[#042f24] font-bold">إضافة للطابور</button>
+            <button className="w-full py-3 rounded-xl bg-[#658B83] text-[#042f24] font-bold">إضافة إلى لائحة الانتظار</button>
           </form>
           <div className="space-y-3">
             <h3 className="font-product text-xl">مواعيد متاحة للملء</h3>
@@ -336,11 +336,11 @@ const FillOps = () => {
             })}
             {!openVacancies.length && <div className="saas-card p-8 text-sm text-stone-500">لا مواعيد متاحة للعرض الآن. تظهر هنا فور إلغاء حجز.</div>}
             <div className="saas-card p-4">
-              <h4 className="text-xs font-bold text-stone-400 mb-2">الطابور</h4>
+              <h4 className="text-xs font-bold text-stone-400 mb-2">لائحة الانتظار</h4>
               {waitlist.map((w) => (
                 <div key={w.id} className="flex justify-between py-2 text-sm border-t border-[#eee8dc] first:border-0">
                   <span>{w.name} · {w.service || '—'}</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#172B3A]/10 text-[#172B3A]">{w.status === 'waiting' ? 'بالطابور' : w.status === 'offered' ? 'عُرض عليها' : w.status === 'booked' ? 'حُجز' : w.status}</span>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#172B3A]/10 text-[#172B3A]">{w.status === 'waiting' ? 'في الانتظار' : w.status === 'offered' ? 'عُرض عليها' : w.status === 'booked' ? 'حُجز' : w.status}</span>
                 </div>
               ))}
             </div>

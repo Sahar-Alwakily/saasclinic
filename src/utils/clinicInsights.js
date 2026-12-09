@@ -186,7 +186,7 @@ export function interventionAlerts({
     list.push({
       id: 'wait',
       tone: 'mint',
-      title: `${waiting.length} بالطابور مقابل مواعيد متاحة اليوم`,
+      title: `${waiting.length} في الانتظار مقابل مواعيد متاحة اليوم`,
       detail: 'أول عميلة تقبل العرض تسكر الساعة.',
       to: '/appointments/waitlist',
     });
@@ -448,7 +448,7 @@ export function answerFromData(question, { health, tasks, appointments = [], ser
       ? `الذروة: ${pd?.name || '—'} / ${ph?.label || '—'} (${occupancy.sample} حجز). الأهدأ ${qd?.name || '—'}. امتلاء اليوم ${occupancy.todayFill == null ? '—' : `${occupancy.todayFill}%`}.`
       : 'لا حجوزات كافية في آخر 60 يوماً لحساب الازدحام.';
   } else if (kind === 'gap') {
-    answer = `مواعيد متاحة اليوم: ${t.gaps.length}. بالطابور: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
+    answer = `مواعيد متاحة اليوم: ${t.gaps.length}. في الانتظار: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
   } else if (kind === 'today') {
     answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد العميلة، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
   } else if (kind === 'book') {

@@ -216,7 +216,7 @@ const Dashboard = () => {
     .filter(Boolean)
     .sort((a, b) => a.minutes - b.minutes)[0];
 
-  // ----- الطابور والمتجر -----
+  // ----- لائحة الانتظار والمتجر -----
   const waiting = waitlist.filter((w) => w.status === 'waiting' || w.status === 'offered');
   const nextGap = (occupancy.lookahead || []).find((d) => d.gaps > 0);
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
@@ -505,7 +505,7 @@ const Dashboard = () => {
                     {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'فتحات' : 'فتحة'}` : 'لا فراغ في ٧ أيام'}
                   </span>
                 </div>
-                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض الطابور ←</Link>
+                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض لائحة الانتظار ←</Link>
               </div>
             </section>
           )}

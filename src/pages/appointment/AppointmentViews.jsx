@@ -25,7 +25,7 @@ const panel = 'rounded-xl border border-[#E4EAEE] bg-white';
 const seg = (on) => `rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors ${on ? 'bg-[#ECFEFF] text-[#0E7490]' : 'text-[#64748B] hover:text-[#334155]'}`;
 
 const WAIT_STATUS = {
-  waiting: { label: 'بالطابور', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
+  waiting: { label: 'في الانتظار', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
   offered: { label: 'عُرض عليها', accent: '#0FA3A3', soft: '#ECFEFF', softBorder: '#C6EEEE', ink: '#0E7490' },
   booked: { label: 'حُجز', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
 };
@@ -293,7 +293,7 @@ export function WaitlistView() {
   const staffName = (id) => d.staff.find((s) => s.id === id)?.name;
   const branchName = (id) => d.branches.find((b) => b.id === id)?.name;
   const filters = [
-    { id: 'waiting', label: 'بالطابور', n: waiting.length },
+    { id: 'waiting', label: 'في الانتظار', n: waiting.length },
     { id: 'offered', label: 'عُرض عليها', n: offered.length },
     { id: 'booked', label: 'حُجز', n: booked.length },
     { id: 'all', label: 'الكل', n: d.waitlist.length },
@@ -311,9 +311,9 @@ export function WaitlistView() {
 
       <StatStrip
         items={[
-          { label: 'بالطابور', value: waiting.length, note: 'بانتظار شاغر مناسب', accent: '#B45309' },
+          { label: 'في الانتظار', value: waiting.length, note: 'بانتظار شاغر مناسب', accent: '#B45309' },
           { label: 'عُرض عليها', value: offered.length, note: `مهلة العرض ${d.settings.waitlistOfferMinutes} د`, accent: '#0FA3A3' },
-          { label: 'حُجز من الطابور', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#059669' },
+          { label: 'حُجز من لائحة الانتظار', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#059669' },
           { label: 'شواغر مفتوحة', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#0E7490' },
         ]}
       />
@@ -352,7 +352,7 @@ export function WaitlistView() {
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={`${panel} overflow-hidden`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-[#E4EAEE] px-4 py-3">
-            <h2 className="me-auto text-[14px] font-extrabold">الطابور</h2>
+            <h2 className="me-auto text-[14px] font-extrabold">لائحة الانتظار</h2>
             <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
               {filters.map((f) => (
                 <button
@@ -411,7 +411,7 @@ export function WaitlistView() {
               );
             })}
             {!visible.length && (
-              <EmptyNote title="لا أحد في هذا التبويب" hint="أضيفي عميلة من البطاقة الجانبية حتى يظهر الطابور هنا." />
+              <EmptyNote title="لا أحد في هذا التبويب" hint="أضيفي عميلة من البطاقة الجانبية حتى تظهر لائحة الانتظار هنا." />
             )}
           </div>
         </section>
@@ -419,7 +419,7 @@ export function WaitlistView() {
         <form onSubmit={d.addWaitlist} className={`${panel} space-y-3 p-4 lg:sticky lg:top-24`}>
           <div className="flex items-center gap-2 border-b border-[#E4EAEE] pb-3">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#ECFEFF] text-[#0E7490]"><FaPlus className="text-[10px]" /></span>
-            <h2 className="text-[13px] font-extrabold">إضافة للطابور</h2>
+            <h2 className="text-[13px] font-extrabold">إضافة إلى لائحة الانتظار</h2>
           </div>
           <label className="block text-[10.5px] font-bold text-[#64748B]">الاسم
             <input value={d.waitForm.name} onChange={(e) => d.setWaitForm({ ...d.waitForm, name: e.target.value })} className={`${field} mt-1`} />
@@ -454,7 +454,7 @@ export function WaitlistView() {
               <option value="afternoon">بعد الظهر</option>
             </select>
           </label>
-          <button type="submit" className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">إضافة للطابور</button>
+          <button type="submit" className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">إضافة إلى لائحة الانتظار</button>
         </form>
       </div>
     </div>
@@ -516,7 +516,7 @@ export function GapsView() {
           { label: 'فراغ اليوم', value: d.gapsToday.length, note: 'ساعات فارغة قابلة للحجز', accent: '#0FA3A3' },
           { label: 'فراغ غداً', value: d.gapsTom.length, note: 'من دوام الفريق', accent: '#059669' },
           { label: 'بعد إلغاء', value: d.openVacancies.length, note: 'شواغر مفتوحة للعرض', accent: '#B45309' },
-          { label: 'بالطابور', value: waiting, note: 'ينتظرن شاغراً مناسباً', accent: '#0E7490' },
+          { label: 'في الانتظار', value: waiting, note: 'ينتظرن شاغراً مناسباً', accent: '#0E7490' },
         ]}
       />
 
@@ -549,7 +549,7 @@ export function GapsView() {
                 <div className="ps-1.5">
                   <p className="text-[13px] font-bold text-[#0F172A]">{v.service || 'ساعة شاغرة'}</p>
                   <p className="mt-1 text-[11px] tabular-nums text-[#64748B]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
-                  <p className="mt-1.5 text-[10.5px] text-[#94A3B8]">{n} عميلة في الطابور تناسب هذا الموعد</p>
+                  <p className="mt-1.5 text-[10.5px] text-[#94A3B8]">{n} عميلة في الانتظار تناسب هذا الموعد</p>
                   <button
                     type="button"
                     onClick={() => d.sendOffers(v)}
@@ -564,7 +564,7 @@ export function GapsView() {
           })}
           {!vacancies.length && (
             <div className={`${panel} md:col-span-2 xl:col-span-3`}>
-              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على الطابور." />
+              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على لائحة الانتظار." />
             </div>
           )}
         </section>
@@ -599,7 +599,7 @@ export function GapsView() {
                     >
                       <p className="text-[12px] font-bold tabular-nums text-[#0F172A]">{slot.time}</p>
                       <p className={`mt-0.5 text-[10.5px] ${n ? 'font-bold text-[#0E7490]' : 'text-[#94A3B8]'}`}>
-                        {n ? `${n} بالطابور` : 'بدون تطابق'}
+                        {n ? `${n} في الانتظار` : 'بدون تطابق'}
                       </p>
                     </button>
                   );
