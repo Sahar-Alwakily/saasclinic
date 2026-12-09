@@ -289,7 +289,7 @@ const AppointmentsCalendar = () => {
           <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> سجل الحضور
         </Link>
         <Link to="/appointments/schedule" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" /> جدول المناوبات
+          <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" /> جدول الموظفات
         </Link>
       </nav>
 
