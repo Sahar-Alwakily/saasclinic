@@ -282,7 +282,7 @@ const AppointmentsCalendar = () => {
       <nav aria-label="اختصارات المواعيد" className="flex flex-wrap items-center gap-2">
         {hasCap('ops') && (
           <Link to="/appointments/gaps" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> سد الفراغات
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> ملء المواعيد الشاغرة
           </Link>
         )}
         <Link to="/appointments/attendance" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
@@ -382,7 +382,7 @@ const AppointmentsCalendar = () => {
                 <p className="mt-0.5 text-[11px] text-[#64748B]">{visibleApts.length} موعد · {timelineHours.length} ساعة معروضة</p>
               </div>
               {hasCap('ops') && (
-                <Link to="/appointments/gaps" className="text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">فتح الفراغات ←</Link>
+                <Link to="/appointments/gaps" className="text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">ملء المواعيد الشاغرة ←</Link>
               )}
             </div>
             {timelineHours.length === 0 && (
@@ -400,7 +400,7 @@ const AppointmentsCalendar = () => {
                     {row.length === 0 ? (
                       <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-[#E4EAEE] bg-[#FAFCFC] px-3 py-2">
                         <span className="text-[11px] text-[#94A3B8]">شاغر في هذا الوقت</span>
-                        {hasCap('ops') && <Link to="/appointments/gaps" className="text-[10.5px] font-bold text-[#0E7490] hover:text-[#059669]">فتح الفراغات ←</Link>}
+                        {hasCap('ops') && <Link to="/appointments/gaps" className="text-[10.5px] font-bold text-[#0E7490] hover:text-[#059669]">ملء المواعيد الشاغرة ←</Link>}
                       </div>
                     ) : (
                       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">

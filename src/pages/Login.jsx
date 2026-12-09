@@ -84,7 +84,7 @@ const Login = () => {
             </div>
             <h1 className="text-4xl xl:text-5xl font-extrabold text-white leading-[1.25] tracking-tight mb-6 whitespace-pre-line">{t('login.h1')}</h1>
             <p className="text-white/70 text-base leading-relaxed mb-10 max-w-lg">
-              {arabic ? 'كونسول موحّد يجمع المواعيد المجدولة، قائمة الانتظار الذكية لملء الفراغات، واسترجاع العميلات مع السجل  الرقمي.' : t('login.lead')}
+              {arabic ? 'كونسول موحّد يجمع المواعيد المجدولة، قائمة الانتظار الذكية لملء المواعيد الشاغرة، واسترجاع العميلات مع السجل  الرقمي.' : t('login.lead')}
             </p>
             <div className="grid grid-cols-3 gap-3.5">
               <Feature icon="calendar_month" title={arabic ? 'إدارة المواعيد' : 'Schedule'} body={arabic ? 'جدولة الغرف وتأكيد العربون' : 'Rooms and deposits'} />
