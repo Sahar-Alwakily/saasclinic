@@ -198,7 +198,7 @@ const TreatmentTracker = () => {
   );
 
   const treatKpis = [
-    { label: 'خطط نشطة', value: String(phaseCounts.all), note: `${phaseCounts.sessions} جلسة مسجّلة`, accent: '#059669' },
+    { label: 'جلسات قيد المتابعة', value: String(phaseCounts.all), note: `${phaseCounts.sessions} جلسة مسجّلة`, accent: '#059669' },
     { label: 'أثناء العلاج', value: String(phaseCounts.during), note: 'جلسات جارية', accent: '#0FA3A3' },
     { label: 'ما بعد الإجراء', value: String(phaseCounts.after), note: 'تحت المتابعة', accent: '#B45309' },
     { label: 'إرشادات واتساب', value: `${phaseCounts.waPct}%`, note: `${phaseCounts.wa} خطة برقم`, accent: '#059669' },
