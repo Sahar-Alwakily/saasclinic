@@ -262,9 +262,24 @@ const AppointmentsCalendar = () => {
   const bookUrl = `${window.location.origin}/book/${clinicId}`;
 
   return (
-    <div className="max-w-[1360px] mx-auto space-y-3 sm:space-y-5 text-[#0F172A]">
+    <div className="max-w-[1360px] mx-auto space-y-2.5 sm:space-y-5 text-[#0F172A]">
       <ToastContainer position="top-left" rtl />
-      <header className="flex items-center justify-end gap-2">
+      <header className="flex items-center gap-2">
+        <nav aria-label="اختصارات المواعيد" className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5 sm:gap-2">
+          {hasCap('ops') && (
+            <Link to="/appointments/gaps" className={shortcut}>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0FA3A3]" />
+              <span className="sm:hidden">ملء الشاغرة</span>
+              <span className="hidden sm:inline">ملء المواعيد الشاغرة</span>
+            </Link>
+          )}
+          <Link to="/appointments/attendance" className={shortcut}>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" /> سجل الحضور
+          </Link>
+          <Link to="/appointments/schedule" className={shortcut}>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#94A3B8]" /> جدول الموظفات
+          </Link>
+        </nav>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
@@ -284,37 +299,23 @@ const AppointmentsCalendar = () => {
         </div>
       </header>
 
-      <nav aria-label="اختصارات المواعيد" className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 sm:gap-2 sm:pb-1">
-        {hasCap('ops') && (
-          <Link to="/appointments/gaps" className={shortcut}>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" />
-            <span className="sm:hidden">ملء الشاغرة</span>
-            <span className="hidden sm:inline">ملء المواعيد الشاغرة</span>
-          </Link>
-        )}
-        <Link to="/appointments/attendance" className={shortcut}>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> سجل الحضور
-        </Link>
-        <Link to="/appointments/schedule" className={shortcut}>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" /> جدول الموظفات
-        </Link>
-      </nav>
-
-      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-4 gap-1.5 sm:gap-4">
         {[
-          { label: 'مواعيد اليوم', value: String(todayLive.length), note: `${pendingN} معلّق · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
-          { label: 'نسبة التأكيد', value: todayLive.length ? `${confirmRate}%` : '—', note: 'من مواعيد اليوم غير الملغاة', accent: '#0FA3A3', width: `${confirmRate}%` },
-          { label: 'معلّقة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
-          { label: 'حضرت', value: String(attendedN), note: `من ${todayLive.length} موعد غير ملغى`, accent: '#059669', width: todayLive.length ? `${Math.round((attendedN / todayLive.length) * 100)}%` : '0%' },
+          { label: 'مواعيد اليوم', short: 'اليوم', value: String(todayLive.length), note: `${pendingN} معلّق · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
+          { label: 'نسبة التأكيد', short: 'التأكيد', value: todayLive.length ? `${confirmRate}%` : '—', note: 'من مواعيد اليوم غير الملغاة', accent: '#0FA3A3', width: `${confirmRate}%` },
+          { label: 'معلّقة', short: 'معلّقة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
+          { label: 'حضرت', short: 'حضرت', value: String(attendedN), note: `من ${todayLive.length} موعد غير ملغى`, accent: '#059669', width: todayLive.length ? `${Math.round((attendedN / todayLive.length) * 100)}%` : '0%' },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[#DCEBE2] bg-white p-3 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-5">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#4B5D6E] sm:gap-2 sm:text-[12px]">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#ECFDF5] sm:h-7 sm:w-7"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
-              {item.label}
+          <div key={item.label} className="min-w-0 rounded-xl border border-[#DCEBE2] bg-white px-2 py-2 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-5">
+            <p className="flex items-center gap-1 text-[10px] font-bold leading-tight text-[#4B5D6E] sm:gap-2 sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full sm:hidden" style={{ background: item.accent }} />
+              <span className="hidden h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ECFDF5] sm:grid"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
+              <span className="truncate sm:hidden">{item.short}</span>
+              <span className="hidden sm:inline">{item.label}</span>
             </p>
-            <p className="mt-2 text-[24px] font-extrabold leading-none tabular-nums sm:mt-3 sm:text-[32px]" style={{ color: item.accent }}>{item.value}</p>
-            <p className="mt-1.5 text-[11px] leading-snug text-[#5F6F7E] sm:mt-2 sm:text-[11.5px] sm:leading-relaxed">{item.note}</p>
-            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#E7F2EB] sm:mt-3 sm:h-1.5" dir="ltr">
+            <p className="mt-1 text-[19px] font-extrabold leading-none tabular-nums sm:mt-3 sm:text-[32px]" style={{ color: item.accent }}>{item.value}</p>
+            <p className="mt-2 hidden text-[11.5px] leading-relaxed text-[#5F6F7E] sm:block">{item.note}</p>
+            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#E7F2EB] sm:mt-3 sm:h-1.5" dir="ltr">
               <div className="h-full rounded-full" style={{ width: item.width, background: item.accent }} />
             </div>
           </div>
