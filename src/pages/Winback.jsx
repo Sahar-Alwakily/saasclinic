@@ -10,8 +10,7 @@ import {
 } from 'react-icons/fa';
 import {
   mergeSettings, DEFAULT_WINBACK_SETTINGS, clinicCategories, buildJourneys, rankOpportunities,
-  groupLapsed, buildMessage, firstOpenSlots, waDigits, suggestSegments, campaignMetrics,
-  channelInsights, monthlyReport, normalizePhone,
+  buildMessage, firstOpenSlots, waDigits, campaignMetrics, normalizePhone,
 } from '../utils/winback';
 import { deliverUtilityNotice } from '../utils/sendClinicWaReminder';
 import { canUseWaMeFallback } from '../utils/waFallback';
@@ -37,7 +36,6 @@ const MAIN_TABS = [
 const ADVANCED_SECTIONS = [
   { id: 'offers', label: 'العروض' },
   { id: 'auto', label: 'يبعت لحاله' },
-  { id: 'advanced', label: 'مجموعات وأدوات' },
 ];
 
 function starsForChance(pct) {
@@ -141,9 +139,7 @@ const Winback = () => {
   );
   const lapsed = journeys.filter((j) => j.lapsed);
   const ranked = rankOpportunities(journeys);
-  const groups = groupLapsed(journeys);
   const slots = useMemo(() => firstOpenSlots(schedules, 3), [schedules]);
-  const segments = suggestSegments(journeys);
 
   useEffect(() => {
     if (!clinicPath || !campaigns.length) return;
@@ -378,14 +374,6 @@ const Winback = () => {
       await update(ref(database, clinicPath(`customers/${journey.customerId}`)), { winbackOptOut: true, doNotContact: true, optOutAt: Date.now() });
     }
     toast.success('وقفنا رسائلها');
-  };
-
-  const applySegment = (seg) => {
-    const next = {};
-    ranked.filter((j) => seg.phones.includes(j.phoneKey)).forEach((j) => { next[j.phoneKey] = true; });
-    setSelected(next);
-    setTab('who');
-    toast.info('جهزت المجموعة، شوفيها');
   };
 
   if (loading) {
@@ -678,12 +666,6 @@ const Winback = () => {
           setSelected={setSelected}
           setTab={setTab}
           setAdvancedOpen={setAdvancedOpen}
-          segments={segments}
-          applySegment={applySegment}
-          groups={groups}
-          messages={messages}
-          appointments={appointments}
-          journeys={journeys}
         />
       )}
     </div>
@@ -744,7 +726,6 @@ function MessageRow({
 function AdvancedModal({
   onClose, advancedTab, setAdvancedTab, offerForm, setOfferForm, saveOffer, offers, campaigns, services,
   settingsForm, setSettingsForm, saveSettings, settings, ranked, setSelected, setTab, setAdvancedOpen,
-  segments, applySegment, groups, messages, appointments, journeys,
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" dir="rtl" role="dialog" aria-modal="true" onClick={onClose}>
@@ -756,7 +737,7 @@ function AdvancedModal({
           <div>
             <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">زبونات غابوا</p>
             <h2 className="mt-1 text-[20px] font-extrabold tracking-tight text-[#0F172A]">إعدادات</h2>
-            <p className="mt-1 text-[12px] text-[#64748B]">العروض، الإرسال لحاله، والمجموعات الجاهزة.</p>
+            <p className="mt-1 text-[12px] text-[#64748B]">العروض وقواعد الإرسال.</p>
           </div>
           <button type="button" onClick={onClose} className={ghost}>إغلاق</button>
         </header>
@@ -860,39 +841,6 @@ function AdvancedModal({
           </div>
         )}
 
-        {advancedTab === 'advanced' && (
-          <div className="space-y-4">
-            <div className={`${card} p-4`}>
-              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">مجموعات جاهزة</h3>
-              {segments.map((s) => (
-                <div key={s.id} className="flex items-center justify-between py-2 text-sm">
-                  <span>{s.title} ({s.count})</span>
-                  <button type="button" onClick={() => { applySegment(s); setAdvancedOpen(false); }} className="text-[12px] font-bold text-[#047857] hover:underline">خديها</button>
-                </div>
-              ))}
-              {!segments.length && <p className="text-sm text-[#94A3B8]">ما في مجموعات بعد.</p>}
-            </div>
-            <div className={`${card} p-4`}>
-              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">غابوا حسب الخدمة</h3>
-              {Object.entries(groups.byService).map(([k, n]) => (
-                <p key={k} className="flex justify-between border-b border-[#EDF1F4] py-2 text-[13px] last:border-0">
-                  <span className="text-[#64748B]">{k}</span>
-                  <span className="font-bold tabular-nums">{n}</span>
-                </p>
-              ))}
-              {!Object.keys(groups.byService).length && <p className="text-sm text-[#94A3B8]">ما في شي بعد</p>}
-            </div>
-            <div className={`${card} p-4`}>
-              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">شو أنجح طريقة؟</h3>
-              {channelInsights(messages).map((c) => (
-                <p key={c.channel} className="text-sm">{channelLabel(c.channel)}: أرسلنا {c.sent} · ردّوا {c.replyRate}%</p>
-              ))}
-              {!messages.length && <p className="text-sm text-[#94A3B8]">بعد أول حملة بيبينوا هون.</p>}
-              <p className="mt-2 text-xs text-[#94A3B8]">جربي رسالتين والنظام بيختار الأحسن. أكثر رسائل بالشهر بيحمي الزبونات من الإزعاج.</p>
-            </div>
-            <MonthlyPanel campaigns={campaigns} messages={messages} appointments={appointments} journeys={journeys} offers={offers} />
-          </div>
-        )}
         </div>
       </div>
     </div>
@@ -943,17 +891,6 @@ function ResultsPanel({ campaigns, messages, appointments, journeys, offers }) {
           </article>
         );
       })}
-    </div>
-  );
-}
-
-function MonthlyPanel({ campaigns, messages, appointments, journeys, offers }) {
-  const list = campaigns.map((c) => campaignMetrics(c, messages.filter((x) => x.campaignId === c.id), appointments, journeys, offers.find((o) => o.id === c.offerId)));
-  const r = monthlyReport(campaigns, list);
-  return (
-    <div className={`${card} p-4`}>
-      <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">ملخص الشهر</h3>
-      <p className="text-[13px] text-[#64748B]">حملات هالشهر: <span className="font-bold tabular-nums text-[#0F172A]">{r.campaigns}</span></p>
     </div>
   );
 }

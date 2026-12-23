@@ -136,9 +136,9 @@ const Marketing = () => {
         onDelete={(id) => remove(ref(database, clinicPath(`groupOffers/${id}`)))}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <BloggerTracking />
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <SmartTargeting enabled={smartTargeting} onChange={setTargeting} />
           <AbTesting
             templateA={templateA}

@@ -1,7 +1,7 @@
 import React from 'react';
 
 const SmartTargeting = ({ enabled, onChange }) => (
-  <section className="h-full rounded-3xl border border-[#E7F5EE] bg-white p-4 shadow-[0_2px_12px_rgba(5,150,105,0.06)]">
+  <section className="rounded-3xl border border-[#E7F5EE] bg-white p-4 shadow-[0_2px_12px_rgba(5,150,105,0.06)]">
     <div className="flex items-start justify-between gap-4">
       <div>
         <h2 className="text-[15px] font-bold">زبونات ما اشترت من زمان</h2>
