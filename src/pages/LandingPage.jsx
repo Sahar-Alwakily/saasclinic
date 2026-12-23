@@ -25,7 +25,7 @@ const PLAN_COPY = {
     lead: 'للعيادات التي تسعى لملء الشواغر وأتمتة الواتساب وتوثيق الإقرارات.',
     features: [
       'جميع ميزات باقة تشغيل بالكامل',
-      'قائمة الانتظار الذكية وملء الشواغر الفوري',
+      'زبونات بدون موعد وملء الأوقات الفاضية فوراً',
       'نظام العربون الإلكتروني وقواعد الإلغاء',
       'جلسات بتوقيع رقمي للمريضة وإقرارات إلكترونية',
       'إشعارات ما قبل/بعد الجلسة عبر واتساب العيادة',
@@ -51,7 +51,7 @@ const OUTCOMES = [
   {
     icon: CalendarDays,
     title: 'إدارة المواعيد',
-    body: 'تنظيم المواعيد وإدارتها، وقائمة انتظار ذكية لاستغلال الأوقات الشاغرة وتعويض الإلغاءات بسهولة.',
+    body: 'تنظيم المواعيد وإدارتها، وزبونات بدون موعد لاستغلال الأوقات الفاضية وتعويض الإلغاءات بسهولة.',
   },
   {
     icon: MessageCircle,
@@ -84,14 +84,14 @@ const MODULES = [
 
 const MODULE_POINTS = [
   { title: 'جدولة متعددة الغرف والأطباء', body: 'توزيع المواعيد تلقائياً حسب نوع الإجراء وتوفر الأجهزة وغرف العلاج.' },
-  { title: 'قائمة الانتظار اللحظية (Smart Waitlist)', body: 'إرسال شاغر الإلغاء فورياً لأول عميلة مسجلة بضغطة زر واحدة.' },
+  { title: 'زبونات بدون موعد (Smart Waitlist)', body: 'إرسال شاغر الإلغاء فورياً لأول عميلة مسجلة بضغطة زر واحدة.' },
   { title: 'تأكيد العربون وسياسة الإلغاء', body: 'تثبيت الجدية برابط دفع إلكتروني مباشر وتوثيق شروط عدم الحضور.' },
   { title: 'تكامل WhatsApp Business API', body: 'إرسال الموقع الجغرافي وتعليمات قبل الجلسة تلقائياً للمريضة.' },
 ];
 
 const FAQS = [
   { q: 'هل يحتاج وَرَفَ إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَفَ نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
-  { q: 'كيف تعمل ميزة تعويض الشواغر التلقائية؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للمريضات بقائمة الانتظار لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
+  { q: 'كيف تعمل ميزة تعويض الشواغر التلقائية؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزبونات بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
   { q: 'هل تظل بياناتي ومواعيدي آمنة بعد انتهاء الـ 14 يوماً؟', a: 'نعم، بياناتك وملفات مريضاتك مشفرة ومحفوظة تماماً. يمكنك تفعيل الاشتراك بالباقة التي تناسبك في أي وقت لمتابعة العمل دون انقطاع.' },
 ];
 
@@ -212,7 +212,7 @@ const LandingPage = () => {
                       </span>
                     </div>
                     <DemoNav icon="calendar_today" label="جدول المواعيد" badge="14 اليوم" active />
-                    <DemoNav icon="hourglass_empty" label="قائمة الانتظار" badge="3 شواغر" />
+                    <DemoNav icon="hourglass_empty" label="زبونات بدون موعد" badge="3 شواغر" />
                     <DemoNav icon="description" label="ملفات العملاء" />
                     <DemoNav icon="chat_bubble" label="إشعارات WhatsApp" />
                     <DemoNav icon="insights" label="تقارير الإشغال" />
@@ -220,7 +220,7 @@ const LandingPage = () => {
                       <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-[11px] mb-1">
                         <Icon name="check_circle" className="!text-sm text-emerald-600" /> تم تعويض موعد شاغر!
                       </div>
-                      <p className="text-[10px] text-slate-600 leading-tight">اعتذار في 03:00 م — تم تأكيد الحجز للمريضة المسجلة بقائمة الانتظار بنجاح.</p>
+                      <p className="text-[10px] text-slate-600 leading-tight">اعتذار في 03:00 م — تم تأكيد الحجز للزبونة المسجلة بدون موعد بنجاح.</p>
                     </div>
                   </aside>
                   <div className="lg:col-span-9 space-y-4">
@@ -246,7 +246,7 @@ const LandingPage = () => {
                             <span className="mono text-slate-400 bg-slate-200/60 px-2 py-1 rounded">01:15 م</span>
                             <span>
                               <span className="block font-semibold text-slate-700">هند مراد — اعتذار مسبق</span>
-                              <span className="block text-[11px] text-emerald-600 font-medium">عرض فوري على قائمة الانتظار (2 بالانتظار)</span>
+                              <span className="block text-[11px] text-emerald-600 font-medium">عرض فوري على زبونات بدون موعد (2 بالانتظار)</span>
                             </span>
                           </div>
                           <span className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 text-[11px] font-medium">ملء الشاغر</span>
@@ -481,7 +481,7 @@ const LandingPage = () => {
                 <span>منصة سحابية لتشغيل العيادة</span>
               </div>
             </div>
-            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'قائمة الانتظار الذكية'], ['#features', 'الملف السيري (EMR)'], ['#features', 'أتمتة WhatsApp']]} />
+            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'زبونات بدون موعد'], ['#features', 'الملف السيري (EMR)'], ['#features', 'أتمتة WhatsApp']]} />
             <div className="space-y-2.5">
               <h2 className="font-semibold text-slate-900 text-xs">التخصصات</h2>
               <ul className="space-y-1.5">

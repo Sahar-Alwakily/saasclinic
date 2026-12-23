@@ -15,7 +15,7 @@ import { deliverAppointmentReminder } from '../utils/sendClinicWaReminder';
 
 const TABS = [
   { id: 'desk', label: 'تقرير سريع', color: '#172B3A' },
-  { id: 'wait', label: 'قائمة الانتظار', color: '#658B83' },
+  { id: 'wait', label: 'زبونات بدون موعد', color: '#658B83' },
   { id: 'risk', label: 'غياب بدون إشعار', color: '#B4534A' },
   { id: 'tests', label: 'الرسائل', color: '#658B83' },
   { id: 'reports', label: 'التقارير', color: '#172B3A' },
@@ -109,13 +109,13 @@ const FillOps = () => {
       status: 'waiting',
       createdAt: Date.now(),
     });
-    toast.success('أُضيفت لقائمة الانتظار');
+    toast.success('أُضيفت لزبونات بدون موعد');
     setWaitForm({ name: '', phone: '', serviceId: '', branchId: '', specialistId: '', preferredTimes: 'any' });
   };
 
   const sendOffers = async (vacancy) => {
     const ranked = rankWaitlist(waitlist, vacancy).slice(0, 5);
-    if (!ranked.length) return toast.info('لا تطابق في قائمة الانتظار');
+    if (!ranked.length) return toast.info('لا تطابق بين زبونات بدون موعد');
     const expiresAt = Date.now() + Number(settings.waitlistOfferMinutes || 30) * 60000;
     await Promise.all(ranked.map(async (entry) => {
       const token = makeToken();
@@ -206,7 +206,7 @@ const FillOps = () => {
         <div className="absolute right-10 bottom-0 w-40 h-40 rounded-full bg-[#B4534A]/25 blur-3xl" />
         <p className="relative text-[11px] tracking-[0.28em] uppercase text-[#658B83]">ملء المواعيد الفارغة</p>
         <h1 className="relative font-product text-3xl md:text-4xl mt-1">إنقاذ المواعيد الضائعة</h1>
-        <p className="relative text-white/65 text-sm mt-2 max-w-xl">ملخص سريع: مواعيد بحاجة لتأكيد، فترات هادئة، وقائمة انتظار جاهزة للحجز — بضغطة زر.</p>
+        <p className="relative text-white/65 text-sm mt-2 max-w-xl">ملخص سريع: مواعيد بحاجة لتأكيد، فترات هادئة، وزبونات بدون موعد جاهزات للحجز — بضغطة زر.</p>
       </section>
 
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -237,7 +237,7 @@ const FillOps = () => {
               <h2 className="font-product text-2xl mt-1 mb-3">ملخص العيادة</h2>
               <p className="text-white/70 text-sm leading-relaxed">
                 لديكِ اليوم <b className="text-white">{todayApts.length}</b> مواعيد (منها <b className="text-[#A67C2D]">{todayApts.filter((a) => a.status === 'pending').length}</b> بحاجة لتأكيد العميلة)،
-                و <b className="text-[#658B83]">{gapsTom.length}</b> فترة فارغة غداً يمكن تعبئتها من قائمة الانتظار.
+                و <b className="text-[#658B83]">{gapsTom.length}</b> فترة فارغة غداً يمكن تعبئتها من زبونات بدون موعد.
               </p>
               <div className="flex flex-wrap gap-2 mt-5">
                 <button className="px-4 py-2 rounded-full bg-[#172B3A] text-sm font-bold" onClick={() => requestApproval('إرسال تذكيرات للعميلات', { type: 'remind-unconfirmed', ids: unconfirmed.map((a) => a.id) })}>إرسال تذكيرات للعميلات</button>
@@ -257,7 +257,7 @@ const FillOps = () => {
                   )}
                 </div>
               ))}
-              {!pendingApprovals.length && <p className="text-sm text-stone-400">قائمة الانتظار فارغة.</p>}
+              {!pendingApprovals.length && <p className="text-sm text-stone-400">ما في زبونات بدون موعد.</p>}
               <p className="text-[11px] text-stone-400 mt-4">سجل: {audit.slice(-4).reverse().map((a) => a.action).join(' · ') || '—'}</p>
             </div>
           </div>
@@ -296,8 +296,8 @@ const FillOps = () => {
       {tab === 'wait' && (
         <div className="grid lg:grid-cols-2 gap-5">
           <form onSubmit={addWaitlist} className="saas-card p-6 space-y-3">
-            <p className="text-[11px] tracking-widest uppercase text-[#658B83]">قائمة الانتظار</p>
-            <h3 className="font-product text-2xl">أضيفي عميلة إلى قائمة الانتظار</h3>
+            <p className="text-[11px] tracking-widest uppercase text-[#658B83]">زبونات بدون موعد</p>
+            <h3 className="font-product text-2xl">أضيفي زبونة بدون موعد</h3>
             <input placeholder="الاسم" value={waitForm.name} onChange={(e) => setWaitForm({ ...waitForm, name: e.target.value })} className={field} />
             <input placeholder="الهاتف" value={waitForm.phone} onChange={(e) => setWaitForm({ ...waitForm, phone: e.target.value })} className={field} dir="ltr" />
             <select value={waitForm.serviceId} onChange={(e) => setWaitForm({ ...waitForm, serviceId: e.target.value })} className={field}>
@@ -319,7 +319,7 @@ const FillOps = () => {
               <option value="morning">صباح</option>
               <option value="afternoon">بعد الظهر</option>
             </select>
-            <button className="w-full py-3 rounded-xl bg-[#658B83] text-[#042f24] font-bold">إضافة إلى قائمة الانتظار</button>
+            <button className="w-full py-3 rounded-xl bg-[#658B83] text-[#042f24] font-bold">إضافة زبونة بدون موعد</button>
           </form>
           <div className="space-y-3">
             <h3 className="font-product text-xl">مواعيد متاحة للملء</h3>
@@ -336,7 +336,7 @@ const FillOps = () => {
             })}
             {!openVacancies.length && <div className="saas-card p-8 text-sm text-stone-500">لا مواعيد متاحة للعرض الآن. تظهر هنا فور إلغاء حجز.</div>}
             <div className="saas-card p-4">
-              <h4 className="text-xs font-bold text-stone-400 mb-2">قائمة الانتظار</h4>
+              <h4 className="text-xs font-bold text-stone-400 mb-2">زبونات بدون موعد</h4>
               {waitlist.map((w) => (
                 <div key={w.id} className="flex justify-between py-2 text-sm border-t border-[#eee8dc] first:border-0">
                   <span>{w.name} · {w.service || '—'}</span>

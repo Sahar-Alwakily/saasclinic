@@ -216,7 +216,7 @@ const Dashboard = () => {
     .filter(Boolean)
     .sort((a, b) => a.minutes - b.minutes)[0];
 
-  // ----- قائمة الانتظار والمتجر -----
+  // ----- زبونات بدون موعد والمتجر -----
   const waiting = waitlist.filter((w) => w.status === 'waiting' || w.status === 'offered');
   const nextGap = (occupancy.lookahead || []).find((d) => d.gaps > 0);
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
@@ -486,11 +486,11 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* قائمة الانتظار */}
+          {/* زبونات بدون موعد */}
           {hasCap('ops') && (
             <section className={panel}>
               <div className="flex items-center justify-between border-b border-[#E4EAEE] px-5 py-3.5">
-                <h2 className="text-[14px] font-extrabold">قائمة الانتظار</h2>
+                <h2 className="text-[14px] font-extrabold">زبونات بدون موعد</h2>
                 <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${waiting.length ? 'border-[#F3E2C2] bg-[#FFFBEB] text-[#B45309]' : 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]'}`}>
                   {waiting.length}
                 </span>
@@ -506,7 +506,7 @@ const Dashboard = () => {
                     {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'فتحات' : 'فتحة'}` : 'لا فراغ في ٧ أيام'}
                   </span>
                 </div>
-                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض قائمة الانتظار ←</Link>
+                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض زبونات بدون موعد ←</Link>
               </div>
             </section>
           )}

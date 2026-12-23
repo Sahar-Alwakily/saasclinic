@@ -143,7 +143,7 @@ const AppointmentsCalendar = () => {
       eventId: 'cancel',
       hoursKey: 'cancelled',
     });
-    toast.success('سُجّل الإلغاء وأُتيح الموعد لقائمة الانتظار — بلا عقوبة آلية');
+    toast.success('سُجّل الإلغاء وأُتيح الموعد لزبونات بدون موعد — بلا عقوبة آلية');
     setCancelFor(null);
     setReason('');
     setSelected(null);

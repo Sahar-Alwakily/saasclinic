@@ -177,7 +177,7 @@ export function interventionAlerts({
       id: 'gaps',
       tone: 'azure',
       title: `${tasks.gaps.length} موعد متاح اليوم`,
-      detail: 'فترات لم تُحجز — يمكن عرضها على قائمة الانتظار.',
+      detail: 'فترات لم تُحجز — يمكن عرضها على زبونات بدون موعد.',
       to: '/appointments/gaps',
     });
   }
@@ -327,7 +327,7 @@ export function occupancyInsights({ appointments = [], schedules = {}, branches 
     tips.push(`${peakDay.name} أعلى يوم حجزاً في آخر 60 يوماً (${peakDay.count}) — لا تخفّضي الدوام فيه دون مراجعة.`);
   }
   if (sample.length >= 5 && quietDay && quietDay.count < (peakDay?.count || 0)) {
-    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض المواعيد المتاحة على قائمة الانتظار أو لحملة عودة.`);
+    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض المواعيد المتاحة على زبونات بدون موعد أو لحملة عودة.`);
   }
   if (peakHour?.count) {
     tips.push(`ساعة ${peakHour.label} الأكثر ازدحاماً (${peakHour.count} حجز) — ثبّتي تأكيداً مبكراً قبلها.`);

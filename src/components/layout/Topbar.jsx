@@ -8,7 +8,7 @@ import { useShellNav } from './shellNav';
 import { FaBars } from 'react-icons/fa';
 
 const TITLES = [
-  ['/appointments/waitlist', 'قائمة الانتظار'],
+  ['/appointments/waitlist', 'زبونات بدون موعد'],
   ['/appointments/gaps', 'المواعيد المتاحة'],
   ['/appointments/reminders', 'التذكيرات والقواعد'],
   ['/appointments/schedule', 'دوام الموظفات'],

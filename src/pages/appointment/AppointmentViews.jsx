@@ -25,9 +25,9 @@ const panel = 'rounded-xl border border-[#E4EAEE] bg-white';
 const seg = (on) => `rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors ${on ? 'bg-[#ECFEFF] text-[#0E7490]' : 'text-[#64748B] hover:text-[#334155]'}`;
 
 const WAIT_STATUS = {
-  waiting: { label: 'في الانتظار', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
-  offered: { label: 'عُرض عليها', accent: '#0FA3A3', soft: '#ECFEFF', softBorder: '#C6EEEE', ink: '#0E7490' },
-  booked: { label: 'حُجز', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
+  waiting: { label: 'لسا ناطرة', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
+  offered: { label: 'وصلها عرض', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
+  booked: { label: 'أخذت موعد', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
 };
 
 function StatStrip({ items }) {
@@ -139,13 +139,13 @@ function useAptDesk() {
       status: 'waiting',
       createdAt: Date.now(),
     });
-    toast.success('أُضيفت لقائمة الانتظار');
+    toast.success('أُضيفت لزبونات بدون موعد');
     setWaitForm({ name: '', phone: '', serviceId: '', branchId: '', specialistId: '', preferredTimes: 'any' });
   };
 
   const sendOffers = async (vacancy) => {
     const ranked = rankWaitlist(waitlist, vacancy).slice(0, 5);
-    if (!ranked.length) return toast.info('لا تطابق في قائمة الانتظار');
+    if (!ranked.length) return toast.info('لا تطابق بين زبونات بدون موعد');
     const expiresAt = Date.now() + Number(settings.waitlistOfferMinutes || 30) * 60000;
     let manualFallbacks = 0;
     let blockedNotices = 0;
@@ -202,7 +202,7 @@ function useAptDesk() {
   };
 
   const offerFromGap = async (gap) => {
-    if (!rankWaitlist(waitlist, gap).length) return toast.info('لا تطابق في قائمة الانتظار');
+    if (!rankWaitlist(waitlist, gap).length) return toast.info('لا تطابق بين زبونات بدون موعد');
     const rec = {
       open: true,
       date: gap.date,
@@ -284,6 +284,7 @@ function useAptDesk() {
 export function WaitlistView() {
   const d = useAptDesk();
   const [filter, setFilter] = useState('all');
+  const [showAdd, setShowAdd] = useState(false);
   const waiting = d.waitlist.filter((w) => w.status === 'waiting');
   const offered = d.waitlist.filter((w) => w.status === 'offered');
   const booked = d.waitlist.filter((w) => w.status === 'booked');
@@ -293,54 +294,71 @@ export function WaitlistView() {
   const staffName = (id) => d.staff.find((s) => s.id === id)?.name;
   const branchName = (id) => d.branches.find((b) => b.id === id)?.name;
   const filters = [
-    { id: 'waiting', label: 'في الانتظار', n: waiting.length },
-    { id: 'offered', label: 'عُرض عليها', n: offered.length },
-    { id: 'booked', label: 'حُجز', n: booked.length },
+    { id: 'waiting', label: 'لسا ناطرة', n: waiting.length },
+    { id: 'offered', label: 'وصلها عرض', n: offered.length },
+    { id: 'booked', label: 'أخذت موعد', n: booked.length },
     { id: 'all', label: 'الكل', n: d.waitlist.length },
+  ];
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const softField = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white';
+  const stats = [
+    { label: 'لسا ناطرة', value: waiting.length, note: 'بانتظار وقت مناسب', accent: '#B45309' },
+    { label: 'وصلها عرض', value: offered.length, note: `وقت الرد ${d.settings.waitlistOfferMinutes} د`, accent: '#059669' },
+    { label: 'أخذت موعد', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#047857' },
+    { label: 'أوقات فاضية', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#059669' },
   ];
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-        </div>
-        <Link to="/appointments/gaps" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">المواعيد المتاحة</Link>
+      <header className="flex items-center gap-2">
+        <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
+        <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">أوقات فاضية اليوم</Link>
+        <button
+          type="button"
+          onClick={() => setShowAdd((v) => !v)}
+          className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] lg:hidden"
+        >
+          <FaPlus className="text-[10px]" /> زبونة
+        </button>
       </header>
 
-      <StatStrip
-        items={[
-          { label: 'في الانتظار', value: waiting.length, note: 'بانتظار شاغر مناسب', accent: '#B45309' },
-          { label: 'عُرض عليها', value: offered.length, note: `مهلة العرض ${d.settings.waitlistOfferMinutes} د`, accent: '#0FA3A3' },
-          { label: 'حُجز من قائمة الانتظار', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#059669' },
-          { label: 'شواغر مفتوحة', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#0E7490' },
-        ]}
-      />
+      <section aria-label="مؤشرات زبونات بدون موعد" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {stats.map((it) => (
+          <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
+              {it.label}
+            </p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: it.accent }}>{it.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{it.note}</p>
+          </div>
+        ))}
+      </section>
 
       {d.openVacancies.length > 0 && (
-        <section className={panel}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4EAEE] px-5 py-3.5">
-            <h2 className="text-[14px] font-extrabold">شواغر جاهزة للعرض</h2>
-            <span className="text-[10.5px] text-[#94A3B8]">أعلى 5 تطابقاً · مهلة {d.settings.waitlistOfferMinutes} د</span>
+        <section className={`${card} overflow-hidden`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3EFE7] px-4 py-3">
+            <h2 className="text-[14px] font-extrabold">أوقات فاضية جاهزة للعرض</h2>
+            <span className="text-[11px] text-[#5F6F7E]">وقت الرد {d.settings.waitlistOfferMinutes} دقيقة</span>
           </div>
-          <div className="grid gap-2 p-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-2 p-3 md:grid-cols-2 xl:grid-cols-3">
             {d.openVacancies.slice(0, 6).map((v) => {
               const matches = rankWaitlist(d.waitlist, v);
               return (
-                <div key={v.id} className="rounded-lg border border-[#E4EAEE] bg-white p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-[12.5px] font-bold text-[#0F172A]">{v.service || 'ساعة شاغرة'}</p>
-                    <span className="shrink-0 rounded-full border border-[#C6EEEE] bg-[#ECFEFF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0E7490]">{matches.length} تطابق</span>
+                <div key={v.id} className="flex items-center gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-bold text-[#0F172A]">{v.service || 'وقت فاضي'}</p>
+                    <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
+                    <p className="mt-0.5 text-[11px] font-bold text-[#047857]">{matches.length} زبونة يناسبها</p>
                   </div>
-                  <p className="mt-1 text-[11px] tabular-nums text-[#64748B]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
                   <button
                     type="button"
                     onClick={() => d.sendOffers(v)}
                     disabled={!matches.length}
-                    className="mt-2.5 w-full rounded-lg bg-[#059669] py-1.5 text-[11.5px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-40"
+                    className="shrink-0 rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40"
                   >
-                    إرسال عروض
+                    اعرضي الوقت عليهن
                   </button>
                 </div>
               );
@@ -349,41 +367,44 @@ export function WaitlistView() {
         </section>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
-        <section className={`${panel} overflow-hidden`}>
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#E4EAEE] px-4 py-3">
-            <h2 className="me-auto text-[14px] font-extrabold">قائمة الانتظار</h2>
-            <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[1fr_20rem]">
+        <section className={`${card} min-w-0 overflow-hidden`}>
+          <div className="border-b border-[#E3EFE7] px-4 py-3">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[15px] font-extrabold">زبونات بدون موعد</h2>
+              <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{d.waitlist.length}</span>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-1 rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1">
               {filters.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setFilter(f.id)}
-                  className={seg(filter === f.id)}
+                  className={`min-w-0 truncate rounded-full px-1 py-1.5 text-[11px] font-bold transition sm:px-2 sm:text-[12px] ${filter === f.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}
                 >
                   {f.label} <span className="tabular-nums">{f.n}</span>
                 </button>
               ))}
             </div>
           </div>
-          <div className="divide-y divide-[#EDF1F4]">
+          <div className="space-y-2 p-3">
             {visible.map((w, i) => {
               const st = WAIT_STATUS[w.status] || WAIT_STATUS.waiting;
               const matches = d.openVacancies.filter((v) => rankWaitlist([w], v).length).length;
               return (
-                <article key={w.id} className="relative overflow-hidden px-4 py-3">
+                <article key={w.id} className="relative overflow-hidden rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
                   <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: st.accent }} />
-                  <div className="flex items-start gap-3 ps-1.5">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#F4F7F8] text-[11.5px] font-bold text-[#475569]">
+                  <div className="flex items-start gap-3 ps-1">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#047857]">
                       {w.status === 'waiting' ? i + 1 : (w.name || 'ع').trim().charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="truncate text-[13px] font-bold text-[#0F172A]">{w.name || 'عميلة'}</p>
-                        <span className="rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold" style={{ background: st.soft, color: st.ink, borderColor: st.softBorder }}>{st.label}</span>
+                        <p className="min-w-0 truncate text-[13.5px] font-extrabold text-[#0F172A]">{w.name || 'عميلة'}</p>
+                        <span className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold" style={{ background: st.soft, color: st.ink, borderColor: st.softBorder }}>{st.label}</span>
                       </div>
-                      <p className="mt-0.5 text-[11.5px] text-[#64748B]">{w.service || 'بدون خدمة'}{w.duration ? ` · ${w.duration}` : ''}</p>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-[#94A3B8]">
+                      <p className="mt-0.5 truncate text-[12px] text-[#4B5D6E]">{w.service || 'بدون خدمة'}{w.duration ? ` · ${w.duration}` : ''}</p>
+                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#5F6F7E]">
                         {w.phone && <span dir="ltr" className="tabular-nums">{w.phone}</span>}
                         {branchName(w.branchId) && <span>{branchName(w.branchId)}</span>}
                         {staffName(w.specialistId) && <span>{staffName(w.specialistId)}</span>}
@@ -393,14 +414,14 @@ export function WaitlistView() {
                         )}
                       </div>
                       {matches > 0 && w.status !== 'booked' && (
-                        <p className="mt-1 text-[10.5px] font-bold text-[#0E7490]">{matches} شاغر يناسبها الآن</p>
+                        <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{matches} وقت فاضي يناسبها الآن</p>
                       )}
                     </div>
                     {w.phone && (
                       <button
                         type="button"
                         onClick={() => window.open(`https://wa.me/${waDigits(w.phone)}`, '_blank')}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#C9EEE0] bg-[#ECFDF5] text-[#059669] transition-colors hover:border-[#059669]"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#C9EEE0] bg-white text-[#059669] transition hover:bg-[#ECFDF5]"
                         aria-label="واتساب"
                       >
                         <FaWhatsapp />
@@ -411,50 +432,53 @@ export function WaitlistView() {
               );
             })}
             {!visible.length && (
-              <EmptyNote title="لا أحد في هذا التبويب" hint="أضيفي عميلة من البطاقة الجانبية حتى تظهر قائمة الانتظار هنا." />
+              <div className="px-4 py-8 text-center">
+                <p className="text-[13px] font-bold text-[#334155]">ما في زبونات هون بعد</p>
+                <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أضيفي زبونة من زر «+ زبونة» حتى تظهر هنا.</p>
+              </div>
             )}
           </div>
         </section>
 
-        <form onSubmit={d.addWaitlist} className={`${panel} space-y-3 p-4 lg:sticky lg:top-24`}>
-          <div className="flex items-center gap-2 border-b border-[#E4EAEE] pb-3">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#ECFEFF] text-[#0E7490]"><FaPlus className="text-[10px]" /></span>
-            <h2 className="text-[13px] font-extrabold">إضافة إلى قائمة الانتظار</h2>
+        <form onSubmit={d.addWaitlist} className={`${card} space-y-3 p-4 lg:sticky lg:top-24 ${showAdd ? 'block' : 'hidden'} lg:block`}>
+          <div className="flex items-center gap-2 border-b border-[#E3EFE7] pb-3">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF5] text-[#047857]"><FaPlus className="text-[11px]" /></span>
+            <h2 className="text-[14px] font-extrabold">إضافة زبونة بدون موعد</h2>
           </div>
-          <label className="block text-[10.5px] font-bold text-[#64748B]">الاسم
-            <input value={d.waitForm.name} onChange={(e) => d.setWaitForm({ ...d.waitForm, name: e.target.value })} className={`${field} mt-1`} />
+          <label className="block text-[11px] font-bold text-[#4B5D6E]">الاسم
+            <input value={d.waitForm.name} onChange={(e) => d.setWaitForm({ ...d.waitForm, name: e.target.value })} className={`${softField} mt-1`} />
           </label>
-          <label className="block text-[10.5px] font-bold text-[#64748B]">الهاتف
-            <input value={d.waitForm.phone} onChange={(e) => d.setWaitForm({ ...d.waitForm, phone: e.target.value })} className={`${field} mt-1`} dir="ltr" />
+          <label className="block text-[11px] font-bold text-[#4B5D6E]">الهاتف
+            <input value={d.waitForm.phone} onChange={(e) => d.setWaitForm({ ...d.waitForm, phone: e.target.value })} className={`${softField} mt-1`} dir="ltr" />
           </label>
-          <label className="block text-[10.5px] font-bold text-[#64748B]">الخدمة
-            <select value={d.waitForm.serviceId} onChange={(e) => d.setWaitForm({ ...d.waitForm, serviceId: e.target.value })} className={`${field} mt-1`}>
+          <label className="block text-[11px] font-bold text-[#4B5D6E]">الخدمة
+            <select value={d.waitForm.serviceId} onChange={(e) => d.setWaitForm({ ...d.waitForm, serviceId: e.target.value })} className={`${softField} mt-1`}>
               <option value="">اختاري الخدمة</option>
               {d.services.map((s) => <option key={s.id} value={s.id}>{s.title} {s.duration ? `· ${s.duration}` : ''}</option>)}
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="block text-[10.5px] font-bold text-[#64748B]">الفرع
-              <select value={d.waitForm.branchId} onChange={(e) => d.setWaitForm({ ...d.waitForm, branchId: e.target.value })} className={`${field} mt-1`}>
+            <label className="block min-w-0 text-[11px] font-bold text-[#4B5D6E]">الفرع
+              <select value={d.waitForm.branchId} onChange={(e) => d.setWaitForm({ ...d.waitForm, branchId: e.target.value })} className={`${softField} mt-1`}>
                 <option value="">أي فرع</option>
                 {d.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </label>
-            <label className="block text-[10.5px] font-bold text-[#64748B]">المختصة
-              <select value={d.waitForm.specialistId} onChange={(e) => d.setWaitForm({ ...d.waitForm, specialistId: e.target.value })} className={`${field} mt-1`}>
+            <label className="block min-w-0 text-[11px] font-bold text-[#4B5D6E]">المختصة
+              <select value={d.waitForm.specialistId} onChange={(e) => d.setWaitForm({ ...d.waitForm, specialistId: e.target.value })} className={`${softField} mt-1`}>
                 <option value="">أي مختصة</option>
                 {d.staff.filter((s) => s.role !== 'admin').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
           </div>
-          <label className="block text-[10.5px] font-bold text-[#64748B]">الوقت المفضّل
-            <select value={d.waitForm.preferredTimes} onChange={(e) => d.setWaitForm({ ...d.waitForm, preferredTimes: e.target.value })} className={`${field} mt-1`}>
+          <label className="block text-[11px] font-bold text-[#4B5D6E]">الوقت المفضّل
+            <select value={d.waitForm.preferredTimes} onChange={(e) => d.setWaitForm({ ...d.waitForm, preferredTimes: e.target.value })} className={`${softField} mt-1`}>
               <option value="any">أي وقت</option>
               <option value="morning">صباح</option>
               <option value="afternoon">بعد الظهر</option>
             </select>
           </label>
-          <button type="submit" className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">إضافة إلى قائمة الانتظار</button>
+          <button type="submit" className="w-full rounded-full bg-[#059669] py-3 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">إضافة زبونة بدون موعد</button>
         </form>
       </div>
     </div>
@@ -508,7 +532,7 @@ export function GapsView() {
         <div>
           <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
         </div>
-        <Link to="/appointments/waitlist" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">قائمة الانتظار</Link>
+        <Link to="/appointments/waitlist" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">زبونات بدون موعد</Link>
       </header>
 
       <StatStrip
@@ -564,7 +588,7 @@ export function GapsView() {
           })}
           {!vacancies.length && (
             <div className={`${panel} md:col-span-2 xl:col-span-3`}>
-              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على قائمة الانتظار." />
+              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على زبونات بدون موعد." />
             </div>
           )}
         </section>

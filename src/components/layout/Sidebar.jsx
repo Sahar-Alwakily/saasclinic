@@ -31,7 +31,7 @@ const NAV = [
     icon: FaCalendarAlt,
     children: [
       { to: '/appointments', label: 'كل المواعيد' },
-      { to: '/appointments/waitlist', label: 'قائمة الانتظار', cap: 'ops' },
+      { to: '/appointments/waitlist', label: 'زبونات بدون موعد', cap: 'ops' },
       { to: '/appointments/gaps', label: 'المواعيد المتاحة', cap: 'ops' },
       { to: '/appointments/reminders', label: 'التذكيرات والقواعد', cap: 'ops' },
       { to: '/appointments/attendance', label: 'الحضور' },
