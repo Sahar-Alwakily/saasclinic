@@ -9,7 +9,7 @@ import {
 import { APT_STATUSES } from '../utils/statuses';
 import { parseTime } from '../utils/timeParse';
 
-// لوحة سريرية باردة: أخضر + تركواز + أحمر، بلا بيج أو تدرجات دافئة.
+// نفس ألوان سحر المعتمدة (الأخضر) لكن أنعم: بطاقات بيضاء، مساحات، وظل خفيف.
 const GREEN = '#059669';
 const GREEN_SOFT = '#10B981';
 const TEAL = '#0FA3A3';
@@ -38,7 +38,7 @@ const APT_ACCENT = {
   rescheduled: TEAL,
 };
 
-const panel = 'rounded-xl border border-[#E4EAEE] bg-white';
+const panel = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 const linkTone = 'font-bold text-[#0FA3A3] hover:text-[#059669]';
 
 const Dashboard = () => {
@@ -186,10 +186,8 @@ const Dashboard = () => {
     (hourMap[h] = hourMap[h] || []).push(a);
   });
   const busyHours = Object.keys(hourMap).map(Number).sort((a, b) => a - b);
-  const tlStart = busyHours.length ? Math.min(9, busyHours[0]) : 9;
-  const tlEnd = busyHours.length ? Math.max(17, busyHours[busyHours.length - 1]) : 17;
-  const tlHours = [];
-  for (let h = tlStart; h <= tlEnd; h += 1) tlHours.push(h);
+  // الساعات اللي فيها مواعيد بس — صفوف فاضية من 9 لـ5 كانت تزحم الشاشة
+  const tlHours = busyHours;
   const hourLabel = (h) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? 'ص' : 'م'}`;
 
   // ----- النبض: الموعد الجاري والقادم -----
@@ -270,46 +268,45 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="max-w-[1360px] mx-auto space-y-6 text-[#0F172A]">
+    <div className="max-w-[1360px] mx-auto space-y-5 sm:space-y-7 text-[#0F172A]">
       {/* ---------- ترويسة ---------- */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-[25px] font-extrabold tracking-tight">{greet}، {who}</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/appointments?new=1"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#047857]"
-          >
-            + موعد جديد
-          </Link>
-          <Link
-            to="/appointments"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-4 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0FA3A3]"
-          >
-            جدول اليوم
-          </Link>
+      <header className="overflow-hidden rounded-[28px] border border-[#C9EEE0] bg-gradient-to-l from-[#ECFDF5] via-white to-white px-5 py-6 shadow-[0_16px_40px_-28px_rgba(5,150,105,0.45)] sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-[24px] font-extrabold leading-snug sm:text-[28px]">{greet}، {who}</h1>
+            <p className="mt-1 text-[13px] text-[#4B5D6E]">نظرة سريعة على عيادتك اليوم — كل شي مهم بمكان واحد.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/appointments?new=1"
+              className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]"
+            >
+              + موعد جديد
+            </Link>
+            <Link
+              to="/appointments"
+              className="inline-flex items-center gap-2 rounded-full border border-[#C9EEE0] bg-white px-5 py-2.5 text-[13.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]"
+            >
+              جدول اليوم
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* ---------- شريط المؤشرات ---------- */}
-      <section aria-label="مؤشرات العيادة" className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-4">
-        {kpis.map((k, i) => (
+      <section aria-label="مؤشرات العيادة" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {kpis.map((k) => (
           <div
             key={k.id}
-            className={[
-              'px-5 py-4',
-              i % 2 === 1 ? 'border-s border-[#E4EAEE]' : '',
-              i > 1 ? 'border-t border-[#E4EAEE]' : '',
-              'lg:border-t-0',
-              i > 0 ? 'lg:border-s lg:border-[#E4EAEE]' : '',
-            ].join(' ')}
+            className="rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5"
           >
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />
+            <p className="flex items-center gap-2 text-[12px] font-bold text-[#4B5D6E]">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ECFDF5]">
+                <span className="h-2 w-2 rounded-full" style={{ background: k.accent }} />
+              </span>
               {k.label}
             </p>
-            <p className="mt-2 text-[32px] font-light leading-none tabular-nums tracking-tight">{k.value}</p>
+            <p className="mt-3 text-[34px] font-extrabold leading-none tabular-nums">{k.value}</p>
             {k.id === 'month' ? (
               editingTarget ? (
                 <div className="mt-1.5 flex items-center gap-1">
@@ -337,14 +334,14 @@ const Dashboard = () => {
                     setTargetError('');
                     setEditingTarget(true);
                   }}
-                  className="mt-1.5 block w-full truncate text-start text-[10.5px] text-[#7C8A99] hover:text-[#0E7490]"
+                  className="mt-2 block w-full text-start text-[11.5px] leading-relaxed text-[#5F6F7E] hover:text-[#047857]"
                   title="تعديل هدف الشهر"
                 >
                   {k.note}
                 </button>
               )
             ) : (
-              <p className="mt-1.5 truncate text-[10.5px] text-[#7C8A99]">{k.note}</p>
+              <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{k.note}</p>
             )}
             {k.id === 'month' && monthlyTarget > 0 && !editingTarget && (
               <div className="mt-1.5 flex h-0.5 w-full justify-end overflow-hidden rounded-full bg-[#E4EAEE]" dir="ltr">
@@ -357,7 +354,7 @@ const Dashboard = () => {
       </section>
 
       {/* ---------- جدول اليوم + عمود المتابعة ---------- */}
-      <div className="grid gap-5 xl:grid-cols-[1.6fr_0.8fr]">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[1.6fr_0.8fr]">
         <section className={panel}>
           <div className="border-b border-[#E4EAEE] px-5 py-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -416,7 +413,7 @@ const Dashboard = () => {
                   return (
                     <div key={h} className="grid grid-cols-[54px_1fr] gap-3">
                       <span className="pt-1.5 text-[10.5px] tabular-nums text-[#94A3B8]">{hourLabel(h)}</span>
-                      <div className="min-h-[44px] space-y-1.5 border-t border-[#EDF1F4] py-1.5">
+                      <div className="space-y-2 py-1.5">
                         {items.length === 0 && <p className="pt-1 text-[10.5px] text-[#CBD5E1]">—</p>}
                         {items.map((a) => {
                           const st = APT_STATUS[a.status] || { label: a.status || '—', cls: 'bg-slate-50 text-slate-500 border-slate-200' };
@@ -424,7 +421,7 @@ const Dashboard = () => {
                             <Link
                               key={a.id}
                               to="/appointments"
-                              className="block rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 transition-colors hover:border-[#CBD5E1]"
+                              className="block rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-4 py-3 transition hover:border-[#A7F3D0] hover:bg-[#ECFDF5]"
                               style={{
                                 borderInlineStartWidth: 3,
                                 borderInlineStartColor: APT_ACCENT[a.status] || '#94A3B8',

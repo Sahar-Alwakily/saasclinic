@@ -251,9 +251,9 @@ const AppointmentsCalendar = () => {
     if (apt.date) pickDate(new Date(`${apt.date}T12:00:00`));
   };
 
-  const card = 'rounded-xl border border-[#E4EAEE] bg-white';
-  const ghost = 'inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]';
-  const seg = (on) => `rounded-md px-3 py-1.5 text-[11.5px] font-bold transition-colors ${on ? 'bg-[#ECFEFF] text-[#0E7490]' : 'text-[#64748B] hover:text-[#334155]'}`;
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const ghost = 'hidden shrink-0 sm:inline-flex items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2.5 text-[13px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
+  const seg = (on) => `shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition ${on ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`;
   const bookedHours = [...new Set(visibleApts.map((a) => parseHourFromLabel(a.time)).filter((h) => h != null))].sort((a, b) => a - b);
   const timelineHours = bookedHours.length
     ? Array.from({ length: bookedHours[bookedHours.length - 1] - bookedHours[0] + 1 }, (_, i) => bookedHours[0] + i)
@@ -261,10 +261,14 @@ const AppointmentsCalendar = () => {
   const bookUrl = `${window.location.origin}/book/${clinicId}`;
 
   return (
-    <div className="max-w-[1360px] mx-auto space-y-5 text-[#0F172A]">
+    <div className="max-w-[1360px] mx-auto space-y-4 sm:space-y-5 text-[#0F172A]">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-end gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[20px] font-extrabold sm:text-[22px]">مواعيد العيادة</h2>
+          <p className="mt-0.5 text-[12.5px] text-[#5F6F7E]">تابعي اليوم، أكّدي المعلّقة، واملئي الفراغات.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => navigator.clipboard.writeText(bookUrl).then(() => toast.success('تم نسخ الرابط'))}
@@ -273,58 +277,52 @@ const AppointmentsCalendar = () => {
             نسخ رابط الحجز
           </button>
           {hasCap('ops') && (
-            <Link to="/appointments/reminders" className="inline-flex items-center gap-2 rounded-lg border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-2 text-[13px] font-bold text-[#0E7490] transition-colors hover:border-[#0FA3A3]">
+            <Link to="/appointments/reminders" className="hidden shrink-0 items-center gap-2 rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-4 py-2.5 text-[13px] font-bold text-[#047857] transition hover:bg-[#D1FAE5] sm:inline-flex">
               تذكيرات الغد
             </Link>
           )}
-          <button type="button" onClick={openCreate} className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#047857]">
+          <button type="button" onClick={openCreate} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#059669] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">
             + موعد جديد
           </button>
         </div>
       </header>
 
-      <nav aria-label="اختصارات المواعيد" className="flex flex-wrap items-center gap-2">
+      <nav aria-label="اختصارات المواعيد" className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
         {hasCap('ops') && (
-          <Link to="/appointments/gaps" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
+          <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> ملء المواعيد الشاغرة
           </Link>
         )}
-        <Link to="/appointments/attendance" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
+        <Link to="/appointments/attendance" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> سجل الحضور
         </Link>
-        <Link to="/appointments/schedule" className="inline-flex items-center gap-1.5 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
+        <Link to="/appointments/schedule" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" /> جدول الموظفات
         </Link>
       </nav>
 
-      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-4">
+      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           { label: 'مواعيد اليوم', value: String(todayLive.length), note: `${pendingN} معلّق · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
           { label: 'نسبة التأكيد', value: todayLive.length ? `${confirmRate}%` : '—', note: 'من مواعيد اليوم غير الملغاة', accent: '#0FA3A3', width: `${confirmRate}%` },
           { label: 'معلّقة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
           { label: 'حضرت', value: String(attendedN), note: `من ${todayLive.length} موعد غير ملغى`, accent: '#059669', width: todayLive.length ? `${Math.round((attendedN / todayLive.length) * 100)}%` : '0%' },
-        ].map((item, i) => (
-          <div
-            key={item.label}
-            className={[
-              'px-5 py-4',
-              i % 2 === 1 ? 'border-s border-[#E4EAEE]' : '',
-              i > 1 ? 'border-t border-[#E4EAEE]' : '',
-              'lg:border-t-0',
-              i > 0 ? 'lg:border-s lg:border-[#E4EAEE]' : '',
-            ].join(' ')}
-          >
-            <p className="text-[11px] text-[#64748B]">{item.label}</p>
-            <p className="mt-1.5 text-[30px] font-light leading-none tabular-nums tracking-tight" style={{ color: item.accent }}>{item.value}</p>
-            <p className="mt-1.5 truncate text-[10.5px] text-[#7C8A99]">{item.note}</p>
-            <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-[#E4EAEE]" dir="ltr">
+        ].map((item) => (
+          <div key={item.label} className="rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5">
+            <p className="flex items-center gap-2 text-[12px] font-bold text-[#4B5D6E]">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ECFDF5]"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
+              {item.label}
+            </p>
+            <p className="mt-3 text-[32px] font-extrabold leading-none tabular-nums" style={{ color: item.accent }}>{item.value}</p>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{item.note}</p>
+            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E7F2EB]" dir="ltr">
               <div className="h-full rounded-full" style={{ width: item.width, background: item.accent }} />
             </div>
           </div>
         ))}
       </section>
 
-      <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-3 py-2.5`}>
+      <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-4 py-3.5`}>
         <div className="flex items-center gap-1.5">
           <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, -7)) : setDayAnchor(addDays(dayAnchor, -1)))} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="السابق"><FaChevronRight className="text-[11px]" /></button>
           <span className="min-w-[13rem] px-1 text-center text-[12.5px] font-bold tabular-nums">{range === 'week' ? weekLabel : dayLabel}</span>
@@ -337,7 +335,7 @@ const AppointmentsCalendar = () => {
             {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             {dayApts.some((a) => !a.specialistId) && <option value="none">بدون تعيين</option>}
           </select>
-          <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
+          <div className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1">
             <button type="button" onClick={() => { setTab('calendar'); setRange('day'); }} className={seg(tab === 'calendar' && range === 'day')}>يومي</button>
             <button type="button" onClick={() => { setTab('calendar'); setRange('week'); }} className={seg(tab === 'calendar' && range === 'week')}>أسبوعي</button>
             <button type="button" onClick={() => setTab('log')} className={seg(tab === 'log')}>قائمة تفصيلية</button>
@@ -415,7 +413,7 @@ const AppointmentsCalendar = () => {
                               key={a.id}
                               type="button"
                               onClick={() => pick(a)}
-                              className="relative overflow-hidden rounded-lg border bg-white px-3 py-2.5 text-start transition-colors hover:border-[#CBD5E1]"
+                              className="relative overflow-hidden rounded-2xl border bg-[#F7FBF8] px-4 py-3 text-start transition hover:bg-[#ECFDF5]"
                               style={{ borderColor: selected?.id === a.id ? c.accent : '#E4EAEE', boxShadow: selected?.id === a.id ? `0 0 0 1px ${c.accent}` : 'none' }}
                             >
                               <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: c.accent }} />

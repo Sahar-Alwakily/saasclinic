@@ -482,3 +482,50 @@
   background: #fff;
   color: var(--nura-ink);
 }
+
+/* ── Soft redesign, same approved green (owner: cold & crowded) ──
+   Every admin page inherits this: mint-tinted canvas instead of cold grey,
+   white rounded cards with a soft green shadow, pill buttons, airier tables.
+   Colour identity unchanged: #059669 / #10b981. */
+html:not(.dark) .saas-canvas {
+  background: linear-gradient(180deg, #eef7f1 0%, #f6faf7 220px, #f6faf7 100%);
+}
+html:not(.dark) .saas-topbar {
+  background: rgba(246, 250, 247, 0.88);
+  border-bottom: 1px solid #e2efe7;
+}
+html:not(.dark) .saas-rail { background: #fbfdfc; }
+
+.saas-card {
+  border-radius: 24px;
+  border-color: #dcebe2;
+  box-shadow: 0 12px 32px -24px rgba(5, 150, 105, 0.35);
+}
+
+/* Inline panels across pages share these utilities — soften them all at once */
+html:not(.dark) .saas-app .border-\[\#E4EAEE\] { border-color: #dcebe2; }
+html:not(.dark) .saas-app .border-\[\#EDF1F4\] { border-color: #e7f2eb; }
+html:not(.dark) .saas-app .divide-\[\#EDF1F4\] > :not([hidden]) ~ :not([hidden]) { border-color: #e7f2eb; }
+html:not(.dark) .saas-app :is(.bg-\[\#F4F7F8\], .bg-\[\#F8FBFC\], .bg-\[\#FAFCFC\]) { background-color: #f7fbf8; }
+html:not(.dark) .saas-app .hover\:bg-\[\#F4F7F8\]:hover { background-color: #eef7f1; }
+.saas-app .rounded-xl { border-radius: 20px; }
+.saas-app .rounded-lg { border-radius: 14px; }
+
+/* Buttons feel tappable, not cramped */
+.saas-app button { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
+.saas-app button:not(:disabled):active { transform: scale(0.98); }
+
+/* Airier tables + inputs */
+.saas-app th { background: #f2f8f4; padding: 0.85rem 1rem; }
+.dark .saas-app th { background: #1a2830; }
+.saas-app td { padding: 1rem; }
+.saas-app :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+  border-radius: 16px;
+  min-height: 2.75rem;
+}
+.saas-app :is(input, select):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+  padding-inline: 0.9rem;
+}
+
+/* Section headings get a little air */
+.saas-app h2 { letter-spacing: 0; }
