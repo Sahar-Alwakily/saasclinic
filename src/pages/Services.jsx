@@ -17,17 +17,18 @@ const emptyServiceForm = {
   faqs: [{ q: '', a: '' }],
 };
 
-const field = 'w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
+const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
 
 function durationLabel(value) {
   const text = String(value || '').trim();
-  if (!text) return 'غير محددة';
+  if (!text) return 'ما انكتبت';
   if (/دقيقة|ساعة/.test(text)) return text;
   if (/^\d+$/.test(text)) return `${text} دقيقة`;
   return text;
 }
 
 function categoryName(id) {
+  if (id === 'cosmetica') return 'كوسميتيكا';
   return SERVICE_CATEGORIES.find((c) => c.id === id)?.name || 'عام';
 }
 
@@ -96,7 +97,7 @@ const Services = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.title) return toast.error('الرجاء تعبئة الاسم');
+    if (!form.title) return toast.error('اكتبي اسم الخدمة');
     const basePath = clinicPath('services');
     if (!basePath) return;
 
@@ -120,24 +121,24 @@ const Services = () => {
         const newRef = push(ref(database, basePath));
         await set(newRef, { ...payload, createdAt: Date.now() });
       }
-      toast.success(editingId ? 'تم التحديث' : 'تم إضافة الخدمة');
+      toast.success(editingId ? 'تسجلت' : 'انضافت الخدمة');
       setShowModal(false);
       setEditingId(null);
       setForm(emptyServiceForm);
     } catch {
-      toast.error('حدث خطأ');
+      toast.error('ما انحفظت، جربي مرة ثانية');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذه الخدمة؟')) return;
+    if (!window.confirm('تحذفي هالخدمة؟')) return;
     const pathToDelete = clinicPath(`services/${id}`);
     if (!pathToDelete) return;
     try {
       await remove(ref(database, pathToDelete));
-      toast.success('تم الحذف');
+      toast.success('انحذفت');
     } catch {
-      toast.error('حدث خطأ');
+      toast.error('ما انحفظت، جربي مرة ثانية');
     }
   };
 
@@ -152,47 +153,48 @@ const Services = () => {
   const withPrice = services.filter((s) => s.price !== undefined && s.price !== null && String(s.price).trim() !== '').length;
 
   const kpis = [
-    { label: 'الخدمات', value: String(services.length), note: 'تظهر في الحجز', accent: '#059669' },
-    { label: 'بمختصة', value: String(withSpecialist), note: withSpecialist === services.length ? 'كلها مربوطة بمختصة' : `${services.length - withSpecialist} بدون مختصة`, accent: '#0FA3A3' },
-    { label: 'بمدة محددة', value: String(withDuration), note: withDuration === services.length ? 'المدة مكتوبة على كل خدمة' : `${services.length - withDuration} بدون مدة`, accent: '#B45309' },
-    { label: 'بالسعر', value: String(withPrice), note: withPrice === services.length ? 'كلها بسعر واضح' : `${services.length - withPrice} بدون سعر`, accent: '#4F46E5' },
+    { label: 'الخدمات', value: String(services.length), note: 'بتطلع بالحجز', accent: '#059669' },
+    { label: 'معها مختصة', value: String(withSpecialist), note: withSpecialist === services.length ? 'كل خدمة معها مختصة' : `${services.length - withSpecialist} بدون مختصة`, accent: '#047857' },
+    { label: 'مدتها مكتوبة', value: String(withDuration), note: withDuration === services.length ? 'المدة مكتوبة على كل خدمة' : `${services.length - withDuration} بدون مدة`, accent: '#B45309' },
+    { label: 'سعرها مكتوب', value: String(withPrice), note: withPrice === services.length ? 'كلها بسعر واضح' : `${services.length - withPrice} بدون سعر`, accent: '#059669' },
   ];
-  const primary = 'inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#047857]';
+  const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]';
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center"><div className="h-10 w-10 animate-spin rounded-full border-2 border-[#E4EAEE] border-t-[#059669]" /></div>;
+    return <div className="flex h-64 items-center justify-center"><div className="h-10 w-10 animate-spin rounded-full border-2 border-[#DCEBE2] border-t-[#059669]" /></div>;
   }
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
 
-      <header className="flex flex-wrap justify-end">
-        <button type="button" onClick={openAdd} className={primary}>+ خدمة جديدة</button>
+      <header className="flex flex-nowrap items-center gap-2">
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">كل الخدمات</span>
+        <button type="button" onClick={openAdd} className={`${primary} ms-auto`}>+ خدمة جديدة</button>
       </header>
 
-      <section aria-label="مؤشرات الخدمات" className="grid grid-cols-2 border-y border-[#E4EAEE] md:grid-cols-4">
-        {kpis.map((k, i) => (
-          <div key={k.label} className={`px-5 py-4 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />{k.label}</p>
-            <p className="mt-2 text-[32px] font-light leading-none tabular-nums tracking-tight">{k.value}</p>
-            <p className="mt-2 text-[11px] text-[#94A3B8]">{k.note}</p>
-            <span className="mt-2 block h-[2px] w-10 rounded-full" style={{ background: k.accent }} />
+      <section aria-label="مؤشرات الخدمات" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {kpis.map((k) => (
+          <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: k.accent }}>{k.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{k.note}</p>
           </div>
         ))}
       </section>
 
-      <div className="flex gap-1.5 overflow-x-auto">
-        <button type="button" onClick={() => setCat('all')} className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${cat === 'all' ? 'border-[#C6EEEE] bg-[#ECFEFF] text-[#0E7490]' : 'border-[#E4EAEE] bg-white text-[#334155]'}`}>الكل {services.length}</button>
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" onClick={() => setCat('all')} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>الكل {services.length}</button>
         {SERVICE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${cat === c.id ? 'border-[#C6EEEE] bg-[#ECFEFF] text-[#0E7490]' : 'border-[#E4EAEE] bg-white text-[#334155]'}`}>{c.name} {services.filter((s) => s.category === c.id).length}</button>
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>{categoryName(c.id)} {services.filter((s) => s.category === c.id).length}</button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-[#E4EAEE] bg-white px-4 py-16 text-center">
-          <h3 className="text-[15px] font-bold">لا خدمات في هذا القسم</h3>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">أضيفي جلسة لتظهر في الحجز وملف العميلة.</p>
+        <div className={`${card} px-4 py-12 text-center`}>
+          <h3 className="text-[15px] font-extrabold">ما في خدمات هون بعد</h3>
+          <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيفي خدمة وبتطلع بالحجز وبملف الزبونة.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -200,29 +202,32 @@ const Services = () => {
             const linked = users.find((s) => s.id === item.specialistId);
             const specialist = item.specialistName || linked?.name || '';
             const facts = [
-              ['القسم', categoryName(item.category)],
+              ['النوع', categoryName(item.category)],
               ['المدة', durationLabel(item.duration)],
-              ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'يُحدد عند العيادة'],
-              ['المختصة', specialist || (item.specialistId ? 'مربوطة بدون اسم' : 'غير معيّنة')],
+              ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'السعر بالعيادة'],
+              ['مين بتعملها', specialist || (item.specialistId ? 'معها مختصة' : 'لسا ما تعينت')],
             ];
             return (
-              <article key={item.id} className="flex flex-col rounded-lg border border-[#E4EAEE] bg-white p-4">
+              <article key={item.id} className={`${card} flex min-w-0 flex-col p-4`}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-extrabold">{item.title || 'خدمة بلا اسم'}</h3>
-                    <p className="mt-1 text-[11.5px] text-[#64748B]">{item.description || 'بدون وصف'}</p>
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[14px] font-extrabold text-[#047857]">{(item.title || 'خ').trim().charAt(0) || 'خ'}</span>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[15px] font-extrabold">{item.title || 'خدمة بدون اسم'}</h3>
+                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{item.description || 'ما في وصف'}</p>
+                    </div>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <button type="button" onClick={() => openEditService(item)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] bg-white text-[#0E7490]" aria-label="تعديل الخدمة"><FaPen className="text-[11px]" /></button>
-                    <button type="button" onClick={() => handleDelete(item.id)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="حذف الخدمة"><FaTrash className="text-[11px]" /></button>
+                    <button type="button" onClick={() => openEditService(item)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#A7F3D0]" aria-label="عدلي الخدمة"><FaPen className="text-[11px]" /></button>
+                    <button type="button" onClick={() => handleDelete(item.id)} className="grid h-8 w-8 place-items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="احذفي الخدمة"><FaTrash className="text-[11px]" /></button>
                   </div>
                 </div>
-                {item.imageUrl && <img src={item.imageUrl} alt={item.title || ''} className="mt-3 h-28 w-full rounded-lg border border-[#E4EAEE] object-cover" />}
-                <dl className="mt-3 space-y-1.5 border-t border-[#EDF1F4] pt-3">
+                {item.imageUrl && <img src={item.imageUrl} alt={item.title || ''} className="mt-3 h-28 w-full rounded-2xl border border-[#DCEBE2] object-cover" />}
+                <dl className="mt-3 grid grid-cols-2 gap-1.5">
                   {facts.map(([label, value]) => (
-                    <div key={label} className="flex items-center justify-between gap-3 text-[12.5px]">
-                      <dt className="text-[#94A3B8]">{label}</dt>
-                      <dd className={`font-bold ${value === 'غير محددة' || value === 'غير معيّنة' || value === 'مربوطة بدون اسم' ? 'text-[#B45309]' : 'text-[#0F172A]'}`}>{value}</dd>
+                    <div key={label} className="min-w-0 rounded-2xl bg-[#F2FAF6] px-3 py-2">
+                      <dt className="text-[10.5px] font-bold text-[#5F6F7E]">{label}</dt>
+                      <dd className={`mt-0.5 truncate text-[12.5px] font-extrabold ${value === 'ما انكتبت' || value === 'لسا ما تعينت' ? 'text-[#B45309]' : 'text-[#0F172A]'}`}>{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -234,54 +239,54 @@ const Services = () => {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#E4EAEE] bg-white" dir="rtl">
-            <div className="flex shrink-0 items-center justify-between border-b border-[#E4EAEE] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]" dir="rtl">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#DCEBE2] px-5 py-4">
               <h3 className="text-[16px] font-extrabold">{editingId ? 'تعديل خدمة' : 'خدمة جديدة'}</h3>
-              <button type="button" onClick={() => setShowModal(false)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#64748B]" aria-label="إغلاق"><FaTimes className="text-[11px]" /></button>
+              <button type="button" onClick={() => setShowModal(false)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#5F6F7E]" aria-label="سكّري"><FaTimes className="text-[11px]" /></button>
             </div>
 
             <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">اسم الجلسة</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">اسم الخدمة</label>
                 <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className={field} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">القسم</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">النوع</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={field}>
-                  {SERVICE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {SERVICE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{categoryName(c.id)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">مدة الجلسة</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مدة الجلسة</label>
                 <input type="text" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="مثال: 45 دقيقة" className={field} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">السعر (₪)</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">السعر (₪)</label>
                 <input type="number" min="0" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="مثال: 500" className={field} dir="ltr" />
-                <p className="text-xs text-[#8a9199] mt-1">اتركه فارغًا لو السعر يتحدد في العيادة.</p>
+                <p className="mt-1 text-[11px] text-[#5F6F7E]">خليه فاضي إذا السعر بينقال بالعيادة.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">المختصة</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مين بتعملها</label>
                 <select value={form.specialistId} onChange={(e) => setForm({ ...form, specialistId: e.target.value })} className={field}>
-                  <option value="">بدون تعيين</option>
+                  <option value="">لسا ما تعينت</option>
                   {[...staff, ...users.filter((u) => u.id === form.specialistId && !staff.some((s) => s.id === u.id))].map((s) => (
                     <option key={s.id} value={s.id}>{s.name}{s.category ? ` · ${SERVICE_CATEGORIES.find((c) => c.id === s.category)?.name || s.category}` : ''}</option>
                   ))}
                 </select>
-                <p className="text-xs text-[#8a9199] mt-1">يُربط الحجز بجدول دوام هذه المختصة.</p>
+                <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامها.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">وصف الخدمة</label>
-                <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className={`${field} resize-none`} placeholder="ما يحدث في الجلسة، بدون نتائج مضمونة" />
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">وصف الخدمة</label>
+                <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className={`${field} resize-none`} placeholder="شو بيصير بالجلسة" />
               </div>
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-sm font-medium text-[#111827]">أسئلة شائعة</label>
+                  <label className="block text-sm font-medium text-[#111827]">أسئلة الزبونات</label>
                   <button type="button" onClick={() => setForm({ ...form, faqs: [...(form.faqs || []), { q: '', a: '' }] })} className="text-xs text-emerald-700 font-bold">+ سؤال</button>
                 </div>
                 <div className="space-y-2">
                   {(form.faqs || []).map((faq, idx) => (
-                    <div key={idx} className="border border-[#e4eee8] rounded-xl p-2 space-y-1">
+                    <div key={idx} className="space-y-1.5 rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] p-2">
                       <input
                         value={faq.q}
                         onChange={(e) => {
@@ -290,7 +295,7 @@ const Services = () => {
                           setForm({ ...form, faqs });
                         }}
                         placeholder="السؤال"
-                        className="w-full p-2 text-sm bg-[#f8faf9] rounded-lg outline-none"
+                        className="w-full rounded-2xl border border-[#DCEBE2] bg-white px-3 py-2 text-[13px] outline-none transition focus:border-[#059669]"
                       />
                       <textarea
                         value={faq.a}
@@ -301,17 +306,17 @@ const Services = () => {
                         }}
                         placeholder="الإجابة"
                         rows={2}
-                        className="w-full p-2 text-sm bg-[#f8faf9] rounded-lg outline-none resize-none"
+                        className="w-full resize-none rounded-2xl border border-[#DCEBE2] bg-white px-3 py-2 text-[13px] outline-none transition focus:border-[#059669]"
                       />
                     </div>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">رابط صورة</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">رابط الصورة</label>
                 <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." className={field} dir="ltr" />
               </div>
-              <button type="submit" className={primary}>حفظ</button>
+              <button type="submit" className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">احفظي الخدمة</button>
             </form>
           </div>
         </div>
