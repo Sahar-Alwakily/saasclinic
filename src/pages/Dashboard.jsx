@@ -39,6 +39,8 @@ const APT_ACCENT = {
 };
 
 const panel = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+// أسماء قصيرة لأعمدة خريطة الازدحام على التلفون (الأحد=0)
+const DAY_SHORT = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 const linkTone = 'font-bold text-[#0FA3A3] hover:text-[#059669]';
 
 const Dashboard = () => {
@@ -159,7 +161,7 @@ const Dashboard = () => {
       id: 'month',
       label: 'مواعيد هذا الشهر',
       value: monthTotal,
-      note: monthlyTarget ? `الهدف ${monthlyTarget} · ${targetPct}%` : 'بلا هدف بعد — حدّدي هدف الشهر',
+      note: monthlyTarget ? `الهدف ${monthlyTarget} · ${targetPct}%` : '',
       accent: TEAL,
     },
     {
@@ -326,7 +328,7 @@ const Dashboard = () => {
                   <button type="button" onClick={saveTarget} className="text-[10.5px] font-bold text-[#059669]">حفظ</button>
                   <button type="button" onClick={() => { setEditingTarget(false); setTargetError(''); }} className="text-[10.5px] text-[#94A3B8]">إلغاء</button>
                 </div>
-              ) : (
+              ) : k.note ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -339,7 +341,7 @@ const Dashboard = () => {
                 >
                   {k.note}
                 </button>
-              )
+              ) : null
             ) : (
               <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{k.note}</p>
             )}
@@ -600,98 +602,114 @@ const Dashboard = () => {
       </section>
 
       {/* ---------- خريطة الازدحام + ملاحظات ---------- */}
-      <div className="grid gap-5 xl:grid-cols-[1.3fr_0.7fr]">
-        <section className={panel}>
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4EAEE] px-5 py-4">
-            <div>
+      {/* min-w-0 مهم: بدونه عرض الخريطة بيكسر الشبكة وبيزحلق الصفحة عالتلفون */}
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[1.3fr_0.7fr]">
+        <section className={`${panel} min-w-0 overflow-hidden`}>
+          <div className="flex flex-col gap-2 border-b border-[#E4EAEE] px-4 py-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-3 sm:px-5">
+            <div className="min-w-0">
               <h2 className="text-[15px] font-extrabold">خريطة الازدحام الأسبوعية</h2>
-              <p className="mt-0.5 text-[11px] text-[#64748B]">آخر 60 يوماً · {heatSample.length} حجز · اليوم × الساعة</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-[#5F6F7E]">آخر 60 يوماً · {heatSample.length} موعد · اليوم × الساعة</p>
             </div>
-            <div className="flex items-center gap-1 text-[9.5px] text-[#94A3B8]">
+            <div className="flex shrink-0 items-center gap-1 text-[11px] text-[#5F6F7E]" aria-label="مفتاح الألوان: الأغمق يعني ازدحاماً أكثر">
               أقل
               {[0.15, 0.35, 0.55, 0.8].map((v) => (
-                <span key={v} className="h-3 w-3 rounded-sm" style={{ background: `rgba(15,163,163,${v})` }} />
+                <span key={v} className="h-3 w-3 rounded-[4px]" style={{ background: `rgba(5,150,105,${v})` }} />
               ))}
               أكثر
             </div>
           </div>
-          <div className="overflow-x-auto px-5 pb-4 pt-5">
-            <div className="min-w-[540px]">
-              <div className="grid gap-1" style={{ gridTemplateColumns: '44px repeat(7, minmax(0, 1fr))' }}>
-                <span />
-                {occupancy.byDay.map((d) => (
-                  <span key={d.i} className="pb-1 text-center text-[10px] font-bold text-[#64748B]">{d.name}</span>
-                ))}
-                {heatHours.map((h, hi) => (
-                  <React.Fragment key={h}>
-                    <span className="flex items-center justify-end pe-1 text-[9.5px] tabular-nums text-[#94A3B8]">{hourLabel(h)}</span>
-                    {occupancy.byDay.map((d) => {
-                      const c = heatMatrix[d.i]?.[hi] || 0;
-                      const ratio = c / heatMax;
-                      return (
-                        <div
-                          key={`${d.i}-${h}`}
-                          title={`${d.name} ${hourLabel(h)}: ${c}`}
-                          className="grid h-6 place-items-center rounded-sm text-[9.5px] tabular-nums"
-                          style={{
-                            background: c ? `rgba(15,163,163,${(0.1 + ratio * 0.75).toFixed(2)})` : '#F4F7F8',
-                            color: ratio > 0.55 ? '#FFFFFF' : '#475569',
-                          }}
-                        >
-                          {c || ''}
-                        </div>
-                      );
-                    })}
-                  </React.Fragment>
-                ))}
-              </div>
-              <p className="mt-3 text-[10px] leading-relaxed text-[#94A3B8]">
-                الرقم داخل المربع = عدد المواعيد في تلك الساعة. السبت عادةً مغلق.
-              </p>
+          {/* بلا عرض أدنى وبلا تمرير أفقي: الأعمدة السبعة بتتقاسم عرض التلفون */}
+          <div className="px-3 pb-4 pt-4 sm:px-5 sm:pt-5">
+            <div
+              className="grid gap-1 sm:gap-1.5"
+              style={{ gridTemplateColumns: '32px repeat(7, minmax(0, 1fr))' }}
+              role="img"
+              aria-label={`خريطة ازدحام آخر 60 يوماً، ${heatSample.length} موعد موزعة على أيام الأسبوع والساعات`}
+            >
+              <span />
+              {occupancy.byDay.map((d) => (
+                <span key={d.i} className="min-w-0 pb-1 text-center text-[10px] font-bold leading-tight text-[#4B5D6E] sm:text-[11px]">
+                  <span className="sm:hidden">{DAY_SHORT[d.i] || d.name}</span>
+                  <span className="hidden sm:inline">{d.name}</span>
+                </span>
+              ))}
+              {heatHours.map((h, hi) => (
+                <React.Fragment key={h}>
+                  <span className="flex items-center justify-end pe-0.5 text-[10px] tabular-nums text-[#5F6F7E]">{hourLabel(h)}</span>
+                  {occupancy.byDay.map((d) => {
+                    const c = heatMatrix[d.i]?.[hi] || 0;
+                    const ratio = c / heatMax;
+                    return (
+                      <div
+                        key={`${d.i}-${h}`}
+                        title={`${d.name} ${hourLabel(h)}: ${c}`}
+                        className="grid h-7 min-w-0 place-items-center rounded-md text-[10px] font-semibold tabular-nums sm:h-6 sm:rounded-lg"
+                        style={{
+                          background: c ? `rgba(5,150,105,${(0.12 + ratio * 0.78).toFixed(2)})` : '#F1F7F3',
+                          color: ratio > 0.5 ? '#FFFFFF' : '#3F5548',
+                        }}
+                      >
+                        {c || ''}
+                      </div>
+                    );
+                  })}
+                </React.Fragment>
+              ))}
             </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-[#5F6F7E]">
+              الرقم داخل المربع = عدد المواعيد في تلك الساعة، والأخضر الأغمق يعني ازدحاماً أكثر. السبت عادةً مغلق.
+            </p>
           </div>
-          <div className="grid grid-cols-3 divide-x divide-[#E4EAEE] border-t border-[#E4EAEE] text-center">
-            <div className="py-2.5">
-              <p className="text-[10px] text-[#0E7490]">محجوز 7 أيام</p>
-              <p className="text-[15px] font-bold tabular-nums text-[#0E7490]">{weekBooked}</p>
+          <div className="grid grid-cols-3 divide-x divide-[#E4EAEE] border-t border-[#E4EAEE] text-center [direction:rtl]">
+            <div className="min-w-0 px-1 py-3">
+              <p className="text-[11px] leading-tight text-[#047857]">محجوز 7 أيام</p>
+              <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#047857]">{weekBooked}</p>
             </div>
-            <div className="py-2.5">
-              <p className="text-[10px] text-[#64748B]">شاغر 7 أيام</p>
-              <p className="text-[15px] font-bold tabular-nums text-[#64748B]">{weekGaps}</p>
+            <div className="min-w-0 px-1 py-3">
+              <p className="text-[11px] leading-tight text-[#5F6F7E]">شاغر 7 أيام</p>
+              <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#4B5D6E]">{weekGaps}</p>
             </div>
-            <div className="py-2.5">
-              <p className="text-[10px] text-[#64748B]">امتلاء اليوم</p>
-              <p className="text-[15px] font-bold tabular-nums">{occupancy.todayFill == null ? '—' : `${occupancy.todayFill}%`}</p>
+            <div className="min-w-0 px-1 py-3">
+              <p className="text-[11px] leading-tight text-[#5F6F7E]">امتلاء اليوم</p>
+              <p className="mt-0.5 text-[16px] font-bold tabular-nums">{occupancy.todayFill == null ? '—' : `${occupancy.todayFill}%`}</p>
             </div>
           </div>
         </section>
 
-        <section className={panel}>
-          <div className="border-b border-[#E4EAEE] px-5 py-4">
+        <section className={`${panel} min-w-0 overflow-hidden`}>
+          <div className="border-b border-[#E4EAEE] px-4 py-4 sm:px-5">
             <h2 className="text-[15px] font-extrabold">ملاحظات ذكية</h2>
+            <p className="mt-0.5 text-[12px] text-[#5F6F7E]">من مواعيد آخر 60 يوماً</p>
           </div>
-          <ul className="space-y-2.5 px-5 py-4">
+          <ul className="space-y-2.5 px-4 py-4 sm:px-5">
             {(occupancy.tips || []).map((tip) => (
-              <li key={tip} className="flex gap-2 text-[12px] leading-relaxed text-[#334155]">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0FA3A3]" />
-                <span>{tip}</span>
+              <li key={tip} className="flex min-w-0 gap-2.5 rounded-2xl bg-[#F0F9F4] px-3.5 py-3 text-[13px] leading-relaxed text-[#243B31]">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{tip}</span>
               </li>
             ))}
             {health.curr?.attendRate != null && (
-              <li className="flex gap-2 text-[12px] leading-relaxed text-[#047857]">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
-                <span>نسبة الحضور هذا الشهر {health.curr.attendRate}%.</span>
+              <li className="flex min-w-0 gap-2.5 rounded-2xl bg-[#ECFDF5] px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-[#047857]">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">نسبة الحضور هذا الشهر {health.curr.attendRate}%.</span>
+              </li>
+            )}
+            {(occupancy.tips || []).length === 0 && health.curr?.attendRate == null && (
+              <li className="rounded-2xl bg-[#F0F9F4] px-3.5 py-3 text-[13px] leading-relaxed text-[#4B5D6E]">
+                لسا ما في ملاحظات — بتظهر هون بس تتجمع مواعيد أكثر.
               </li>
             )}
             {(occupancy.services || []).length > 0 && (
-              <li className="rounded-lg border border-[#E4EAEE] px-3 py-2">
-                <p className="mb-1 text-[10.5px] font-bold text-[#64748B]">أكثر الخدمات حجزاً</p>
-                {occupancy.services.map((s) => (
-                  <p key={s.name} className="flex justify-between gap-2 text-[11.5px]">
-                    <span className="truncate">{s.name}</span>
-                    <span className="font-bold tabular-nums">{s.count}</span>
-                  </p>
-                ))}
+              <li className="min-w-0 rounded-2xl border border-[#DCEBE2] px-3.5 py-3">
+                <p className="mb-2 text-[12px] font-bold text-[#4B5D6E]">أكثر الخدمات حجزاً</p>
+                <div className="space-y-1.5">
+                  {occupancy.services.map((s) => (
+                    <p key={s.name} className="flex min-w-0 items-baseline justify-between gap-3 text-[13px]">
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{s.name}</span>
+                      <span className="shrink-0 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[12px] font-bold tabular-nums text-[#047857]">{s.count}</span>
+                    </p>
+                  ))}
+                </div>
               </li>
             )}
           </ul>
