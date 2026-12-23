@@ -36,7 +36,7 @@ const TITLES = [
 ];
 
 function pageTitle(pathname, search) {
-  if (pathname.startsWith('/customers/')) return 'ملف العميلة';
+  if (pathname.startsWith('/customers/')) return 'ملف الزبونة';
   const tab = new URLSearchParams(search).get('tab');
   if (pathname === '/settings' && tab === 'integrations') return 'التكاملات';
   if (pathname === '/website' && tab === 'policies') return 'سياسات الموقع';
