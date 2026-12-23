@@ -4,12 +4,11 @@ import { httpsCallable } from 'firebase/functions';
 import { database, functions } from '../../APIFirebase/firebase';
 import { useClinic } from '../../context/ClinicContext';
 
-const field = 'mt-1 w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
-const primary = 'inline-flex items-center justify-center rounded-lg bg-[#059669] px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#047857] disabled:opacity-50';
+const field = 'mt-1 w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
+const primary = 'inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-4 py-2.5 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] disabled:opacity-60 sm:w-auto';
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-bold text-[#047857]';
 const chipGold = 'rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[10px] font-bold text-[#B45309]';
-const chipSky = 'rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1]';
-const chipMuted = 'rounded-full border border-[#E4EAEE] bg-[#F4F7F8] px-2.5 py-0.5 text-[10px] font-bold text-[#64748B]';
+const chipMuted = 'rounded-full border border-[#DCEBE2] bg-[#F2FAF6] px-2.5 py-0.5 text-[10px] font-bold text-[#5F6F7E]';
 
 function loadFacebookSdk(appId, version) {
   return new Promise((resolve, reject) => {
@@ -39,10 +38,10 @@ function viewStatus(onboarding, otpRequired) {
 }
 
 const STATUS_AR = {
-  connected: { label: 'متصل', chip: chipMint },
-  pending: { label: 'قيد الربط', chip: chipGold },
-  otp: { label: 'يلزم رمز التحقق', chip: chipSky },
-  idle: { label: 'غير مربوط', chip: chipMuted },
+  connected: { label: 'مربوط', chip: chipMint },
+  pending: { label: 'عم ينربط', chip: chipGold },
+  otp: { label: 'بدها رمز', chip: chipGold },
+  idle: { label: 'ما انربط بعد', chip: chipMuted },
 };
 
 const WhatsAppConnectPanel = () => {
@@ -88,7 +87,7 @@ const WhatsAppConnectPanel = () => {
   const connect = async () => {
     setError('');
     if (!isAdmin) {
-      setError('فقط مالكة العيادة يمكنها ربط واتساب.');
+      setError('بس صاحبة العيادة بتقدر تربط واتساب.');
       return;
     }
     setBusy('connect');
@@ -126,7 +125,7 @@ const WhatsAppConnectPanel = () => {
               phoneNumberId: payload.data?.phone_number_id,
             });
           } else if (payload.event === 'CANCEL') {
-            setError('أُلغي الربط من ميتا.');
+            setError('انلغى الربط.');
           } else if (payload.event === 'ERROR') {
             setError(payload.data?.error_message || 'Meta returned an error.');
           }
@@ -154,7 +153,7 @@ const WhatsAppConnectPanel = () => {
   const submitOtp = async () => {
     setError('');
     if (!session) {
-      setError('أعيدي «ربط واتساب» قبل إدخال الرمز.');
+      setError('اربطي واتساب من جديد قبل ما تكتبي الرمز.');
       return;
     }
     setBusy('otp');
@@ -173,47 +172,46 @@ const WhatsAppConnectPanel = () => {
   };
 
   return (
-    <section className="relative max-w-lg overflow-hidden rounded-lg border border-[#E4EAEE] bg-white p-4">
-      <span className="absolute inset-y-0 start-0 w-[3px] bg-[#059669]" />
-      <div className="ps-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-bold text-[#0F172A]">ربط واتساب الرسمي</h2>
-          <span className={statusUi.chip}>{statusUi.label}</span>
+    <section className="max-w-lg rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
+      <div>
+        <div className="flex flex-nowrap items-center justify-between gap-2">
+          <h2 className="truncate text-[15px] font-extrabold text-[#0F172A]">اربطي واتساب</h2>
+          <span className={`${statusUi.chip} shrink-0`}>{statusUi.label}</span>
         </div>
-        <p className="mt-1 text-[12px] text-[#64748B]">ربط عبر ميتا لإرسال قوالب التذكير والمتابعة.</p>
+        <p className="mt-1 text-[12px] text-[#5F6F7E]">من هون بتربطي رقم العيادة حتى توصل رسائل التذكير والمتابعة للزبونات.</p>
         {statusKey === 'connected' && (
-          <div className="mt-3 rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] p-3 text-[13px]">
-            <p className="font-bold" dir="ltr">{onboarding?.displayNumber}</p>
-            <p className="mt-1 text-[11px] text-[#64748B]">الحالة: متصل</p>
+          <div className="mt-3 rounded-2xl bg-[#F2FAF6] px-3.5 py-3 text-[13px]">
+            <p className="font-extrabold" dir="ltr">{onboarding?.displayNumber}</p>
+            <p className="mt-1 text-[11px] font-bold text-[#047857]">مربوط وجاهز</p>
           </div>
         )}
         {error && (
-          <p className="mt-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">{error}</p>
+          <p className="mt-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[12px] font-bold text-[#B91C1C]">{error}</p>
         )}
         {statusKey !== 'connected' && (
-          <div className="mt-4 space-y-3">
-            <label className="block text-[12px] font-bold text-[#64748B]">
-              رقم الهاتف
+          <div className="mt-3 space-y-3">
+            <label className="block text-[12px] font-bold text-[#4B5D6E]">
+              رقم واتساب العيادة
               <input className={field} dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+9725..." />
             </label>
             <button type="button" disabled={!!busy} onClick={connect} className={primary}>
-              {busy === 'connect' ? 'جاري الربط...' : 'ربط واتساب'}
+              {busy === 'connect' ? 'عم ينربط...' : 'اربطي واتساب'}
             </button>
           </div>
         )}
         {statusKey === 'otp' && (
-          <div className="mt-4 space-y-2">
-            <label className="block text-[12px] font-bold text-[#64748B]">
-              رمز التحقق
+          <div className="mt-3 space-y-3">
+            <label className="block text-[12px] font-bold text-[#4B5D6E]">
+              الرمز اللي وصلك
               <input className={field} dir="ltr" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="123456" />
             </label>
             <button
               type="button"
               disabled={!!busy || !otp.trim()}
               onClick={submitOtp}
-              className="w-full rounded-lg bg-[#0F172A] px-4 py-2.5 text-[13px] font-bold text-white disabled:opacity-50"
+              className={primary}
             >
-              {busy === 'otp' ? 'جاري التحقق...' : 'إرسال الرمز'}
+              {busy === 'otp' ? 'عم يتحقق...' : 'ابعتي الرمز'}
             </button>
           </div>
         )}

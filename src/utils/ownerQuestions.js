@@ -43,7 +43,7 @@ const PLACES = [
   { keys: ['الموظفات', 'الفريق'], path: '/staff', label: 'الموظفات', trail: 'الفريق والفروع ← الموظفات', note: '' },
   { keys: ['الفروع'], path: '/branches', label: 'الفروع', trail: 'الفريق والفروع ← الفروع والجداول', note: '' },
   { keys: ['الاشتراك', 'المدفوعات', 'الباقه'], path: '/billing', label: 'المدفوعات', trail: 'المدفوعات', note: '' },
-  { keys: ['جيميناي', 'التكاملات'], path: '/settings?tab=integrations', label: 'التكاملات', trail: 'الإعدادات ← التكاملات', note: '' },
+  { keys: ['جيميناي', 'التكاملات', 'حسابات التواصل'], path: '/settings?tab=integrations', label: 'حسابات التواصل', trail: 'الإعدادات ← حسابات التواصل', note: '' },
   { keys: ['زبونات غابوا', 'غابوا', 'استرجاع العميلات', 'استرجاع الزبونات'], path: '/winback', label: 'زبونات غابوا', trail: 'زبونات غابوا', note: '' },
   { keys: ['موقع العياده', 'صفحه الحجز'], path: '/website', label: 'الموقع', trail: 'موقع العيادة ← معلومات الموقع', note: '' },
   { keys: ['الحجوزات', 'التقويم'], path: '/appointments', label: 'الحجوزات', trail: 'المواعيد ← الحجوزات', note: '' },

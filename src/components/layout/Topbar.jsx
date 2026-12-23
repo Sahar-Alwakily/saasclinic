@@ -38,10 +38,10 @@ const TITLES = [
 function pageTitle(pathname, search) {
   if (pathname.startsWith('/customers/')) return 'ملف الزبونة';
   const tab = new URLSearchParams(search).get('tab');
-  if (pathname === '/settings' && tab === 'integrations') return 'التكاملات';
-  if (pathname === '/website' && tab === 'policies') return 'سياسات الموقع';
+  if (pathname === '/settings' && tab === 'integrations') return 'حسابات التواصل';
+  if (pathname === '/website' && tab === 'policies') return 'قوانين الموقع';
   if (pathname === '/orders' || (pathname === '/products' && tab === 'orders')) return 'طلبيات المنتجات';
-  if (pathname === '/website' && tab === 'blog') return 'مدونة الموقع';
+  if (pathname === '/website' && tab === 'blog') return 'مقالات الموقع';
   const hit = TITLES.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
   return hit ? hit[1] : 'مساحة العمل';
 }

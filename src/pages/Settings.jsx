@@ -7,12 +7,12 @@ import { toast, ToastContainer } from 'react-toastify';
 import { FaBuilding, FaSave, FaPlug, FaWhatsapp, FaPen, FaTimes } from 'react-icons/fa';
 import WhatsAppConnectPanel from '../components/settings/WhatsAppConnectPanel';
 
-const field = 'w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
-const card = 'rounded-lg border border-[#E4EAEE] bg-white';
-const primary = 'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#047857] disabled:opacity-60';
-const ghost = 'inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]';
-const pillActive = 'shrink-0 rounded-full border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-1.5 text-[11.5px] font-bold text-[#0E7490]';
-const pillIdle = 'shrink-0 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3]';
+const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
+const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+const primary = 'inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-4 py-2.5 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] disabled:opacity-60 sm:w-auto';
+const ghost = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11px] font-bold text-[#047857] transition hover:border-[#059669] sm:px-3.5 sm:text-[12.5px]';
+const pillActive = 'flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-2 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] sm:px-3.5 sm:text-[12.5px]';
+const pillIdle = 'flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-bold text-[#4B5D6E] transition hover:text-[#047857] sm:px-3.5 sm:text-[12.5px]';
 
 const SOCIAL_LABELS = { whatsapp: 'واتساب', facebook: 'فيسبوك', instagram: 'إنستغرام', tiktok: 'تيك توك' };
 
@@ -72,22 +72,32 @@ const Settings = () => {
 
   const kpis = [
     {
-      label: 'ملف العيادة',
-      value: profileComplete ? 'مكتمل' : 'ناقص',
+      label: 'بيانات العيادة',
+      short: 'العيادة',
+      value: profileComplete ? 'كاملة' : 'ناقصة',
       note: savedProfile.name || 'اسم العيادة',
       accent: profileComplete ? '#059669' : '#B45309',
     },
     {
       label: 'واتساب',
-      value: (social.whatsapp || clinicInfo?.whatsapp)?.trim() ? 'مربوط' : '—',
-      note: 'رقم أو ربط رسمي',
-      accent: '#0FA3A3',
+      short: 'واتساب',
+      value: (social.whatsapp || clinicInfo?.whatsapp)?.trim() ? 'مربوط' : 'ما انربط',
+      note: 'رقم واتساب العيادة',
+      accent: (social.whatsapp || clinicInfo?.whatsapp)?.trim() ? '#059669' : '#B45309',
     },
     {
-      label: 'قنوات التواصل',
+      label: 'حسابات التواصل',
+      short: 'حسابات',
       value: `${filledSocial}/4`,
-      note: 'محفوظة في ملف العيادة',
-      accent: '#64748B',
+      note: 'مكتوبة ببيانات العيادة',
+      accent: '#059669',
+    },
+    {
+      label: 'قوانين الموقع',
+      short: 'القوانين',
+      value: 'بالموقع',
+      note: 'من موقع العيادة',
+      accent: '#059669',
     },
   ];
 
@@ -103,7 +113,7 @@ const Settings = () => {
 
   const handleSaveProfile = async () => {
     if (!clinicPath) return;
-    if (!profileData.name.trim()) return toast.error('اسم العيادة مطلوب');
+    if (!profileData.name.trim()) return toast.error('اكتبي اسم العيادة');
     setLoading(true);
     try {
       await update(ref(database, clinicPath('info')), {
@@ -112,9 +122,9 @@ const Settings = () => {
         ownerEmail: profileData.ownerEmail.trim(),
       });
       setEditingProfile(false);
-      toast.success('تم حفظ بيانات العيادة بنجاح!');
+      toast.success('تسجلت بيانات العيادة');
     } catch {
-      toast.error('حدث خطأ أثناء الحفظ');
+      toast.error('ما تسجلت، جربي مرة ثانية');
     } finally {
       setLoading(false);
     }
@@ -125,9 +135,9 @@ const Settings = () => {
     setLoading(true);
     try {
       await update(ref(database, clinicPath('info')), social);
-      toast.success('تم حفظ التكاملات');
+      toast.success('تسجلت الحسابات');
     } catch {
-      toast.error('تعذّر الحفظ');
+      toast.error('ما تسجلت، جربي مرة ثانية');
     } finally {
       setLoading(false);
     }
@@ -136,53 +146,61 @@ const Settings = () => {
   if (searchParams.get('tab') === 'privacy') return <Navigate to="/website?tab=policies" replace />;
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 pb-10 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
 
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[12.5px] text-[#64748B]">
-            بيانات العيادة وواتساب والتكاملات. السياسات من{' '}
-            <Link to="/website?tab=policies" className="font-bold text-[#0E7490] hover:underline">موقع العيادة</Link>.
-          </p>
-        </div>
+      <header className="flex flex-nowrap items-center gap-2">
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">كل الإعدادات</span>
+        <Link to="/website?tab=policies" className={`${ghost} ms-auto`}>قوانين الموقع</Link>
       </header>
 
-      <section aria-label="ملخص الإعدادات" className="grid grid-cols-3 border-y border-[#E4EAEE]">
-        {kpis.map((k, i) => (
-          <div key={k.label} className={`px-5 py-4 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />
-              {k.label}
+      <section aria-label="مؤشرات الإعدادات" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4"
+          >
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />
+              <span className="truncate sm:hidden">{k.short}</span>
+              <span className="hidden truncate sm:inline">{k.label}</span>
             </p>
-            <p className="mt-2 text-[28px] font-light leading-none tracking-tight sm:text-[32px]">{k.value}</p>
-            <p className="mt-2 text-[11px] text-[#94A3B8]">{k.note}</p>
-            <span className="mt-2 block h-[2px] w-10 rounded-full" style={{ background: k.accent }} />
+            <p
+              className="mt-1.5 truncate text-[17px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[28px]"
+              style={{ color: k.accent }}
+            >
+              {k.value}
+            </p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{k.note}</p>
           </div>
         ))}
       </section>
 
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" onClick={() => goTab('profile')} className={`${activeTab === 'profile' ? pillActive : pillIdle} flex items-center gap-1.5`}>
-          <FaBuilding className="text-[11px]" /> بيانات العيادة
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
+        <button type="button" onClick={() => goTab('profile')} className={activeTab === 'profile' ? pillActive : pillIdle}>
+          <FaBuilding className="shrink-0 text-[11px]" />
+          <span className="truncate sm:hidden">العيادة</span>
+          <span className="hidden truncate sm:inline">بيانات العيادة</span>
         </button>
-        <button type="button" onClick={() => goTab('whatsapp')} className={`${activeTab === 'whatsapp' ? pillActive : pillIdle} flex items-center gap-1.5`}>
-          <FaWhatsapp className="text-[11px]" /> واتساب
+        <button type="button" onClick={() => goTab('whatsapp')} className={activeTab === 'whatsapp' ? pillActive : pillIdle}>
+          <FaWhatsapp className="shrink-0 text-[11px]" /> واتساب
         </button>
-        <button type="button" onClick={() => goTab('integrations')} className={`${activeTab === 'integrations' ? pillActive : pillIdle} flex items-center gap-1.5`}>
-          <FaPlug className="text-[11px]" /> التكاملات
+        <button type="button" onClick={() => goTab('integrations')} className={activeTab === 'integrations' ? pillActive : pillIdle}>
+          <FaPlug className="shrink-0 text-[11px]" />
+          <span className="truncate sm:hidden">الحسابات</span>
+          <span className="hidden truncate sm:inline">حسابات التواصل</span>
         </button>
       </div>
 
-      <div className="max-w-3xl space-y-5">
+      <div className="max-w-3xl space-y-3 sm:space-y-4">
         {activeTab === 'whatsapp' && <WhatsAppConnectPanel />}
 
         {activeTab === 'integrations' && (
-          <section className={`${card} space-y-4 p-4`}>
-            <h2 className="text-[15px] font-bold">التكاملات والقنوات</h2>
-            <p className="text-[12px] text-[#64748B]">أرقام وروابط القنوات المحفوظة في ملف العيادة.</p>
+          <section className={`${card} space-y-3 p-4`}>
+            <h2 className="text-[15px] font-extrabold">حسابات التواصل</h2>
+            <p className="text-[12px] text-[#5F6F7E]">اكتبي رقم واتساب وروابط حسابات العيادة.</p>
             {['whatsapp', 'facebook', 'instagram', 'tiktok'].map((key) => (
-              <label key={key} className="block text-[12px] font-bold text-[#64748B]">
+              <label key={key} className="block text-[12px] font-bold text-[#4B5D6E]">
                 {SOCIAL_LABELS[key]}
                 <input
                   value={social[key] || ''}
@@ -193,29 +211,32 @@ const Settings = () => {
               </label>
             ))}
             <button type="button" onClick={handleSaveSocial} disabled={loading} className={primary}>
-              حفظ التكاملات
+              {loading ? 'عم تحفظ...' : 'احفظي الحسابات'}
             </button>
           </section>
         )}
 
         {activeTab === 'profile' && !editingProfile && (
           <section className={`${card} p-4`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="text-[15px] font-bold">بيانات العيادة</h2>
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[14px] font-extrabold text-[#047857]">{(savedProfile.name || 'ع').trim().charAt(0) || 'ع'}</span>
+                <h2 className="truncate text-[15px] font-extrabold">بيانات العيادة</h2>
+              </div>
               <button type="button" onClick={startProfileEdit} className={ghost}>
-                <FaPen className="text-[10px]" /> تعديل البيانات
+                <FaPen className="text-[10px]" /> عدلي البيانات
               </button>
             </div>
-            <dl className="mt-4 space-y-4">
+            <dl className="mt-3 grid grid-cols-2 gap-2">
               {[
                 ['اسم العيادة', savedProfile.name],
-                ['رقم الهاتف', savedProfile.phone, true],
-                ['البريد الإلكتروني', savedProfile.ownerEmail, true],
-              ].map(([label, val, ltr]) => (
-                <div key={label} className="border-b border-[#EDF1F4] pb-3 last:border-0">
-                  <dt className="text-[11px] font-bold text-[#64748B]">{label}</dt>
-                  <dd className="mt-1 text-[15px] font-bold text-[#0F172A]">
-                    {ltr ? <span dir="ltr">{val || '—'}</span> : (val || '—')}
+                ['تلفون العيادة', savedProfile.phone, true],
+                ['إيميلك', savedProfile.ownerEmail, true],
+              ].map(([label, val, ltr], i) => (
+                <div key={label} className={`min-w-0 rounded-2xl bg-[#F2FAF6] px-3.5 py-3 ${i === 0 ? 'col-span-2' : ''}`}>
+                  <dt className="truncate text-[11px] font-bold text-[#4B5D6E]">{label}</dt>
+                  <dd className={`mt-1 truncate text-[14px] font-extrabold ${val ? 'text-[#0F172A]' : 'text-[#B45309]'}`}>
+                    {ltr ? <span dir="ltr">{val || 'ما انكتب'}</span> : (val || 'ما انكتب')}
                   </dd>
                 </div>
               ))}
@@ -224,27 +245,27 @@ const Settings = () => {
         )}
 
         {activeTab === 'profile' && editingProfile && (
-          <section className={`${card} space-y-4 p-4`}>
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-bold">تعديل بيانات العيادة</h2>
-              <button type="button" onClick={cancelProfileEdit} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#B91C1C]">
-                <FaTimes className="text-[10px]" /> إلغاء
+          <section className={`${card} space-y-3 p-4`}>
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <h2 className="truncate text-[15px] font-extrabold">عدلي بيانات العيادة</h2>
+              <button type="button" onClick={cancelProfileEdit} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-bold text-[#B91C1C]">
+                <FaTimes className="text-[10px]" /> الغي التعديل
               </button>
             </div>
-            <label className="block text-[12px] font-bold text-[#64748B]">
+            <label className="block text-[12px] font-bold text-[#4B5D6E]">
               اسم العيادة
               <input type="text" value={profileData.name} onChange={(e) => setProfileData({ ...profileData, name: e.target.value })} className={`${field} mt-1`} />
             </label>
-            <label className="block text-[12px] font-bold text-[#64748B]">
-              رقم الهاتف
+            <label className="block text-[12px] font-bold text-[#4B5D6E]">
+              تلفون العيادة
               <input type="tel" value={profileData.phone} onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })} className={`${field} mt-1`} dir="ltr" />
             </label>
-            <label className="block text-[12px] font-bold text-[#64748B]">
-              البريد الإلكتروني
+            <label className="block text-[12px] font-bold text-[#4B5D6E]">
+              إيميلك
               <input type="email" value={profileData.ownerEmail} onChange={(e) => setProfileData({ ...profileData, ownerEmail: e.target.value })} className={`${field} mt-1`} dir="ltr" />
             </label>
             <button type="button" onClick={handleSaveProfile} disabled={loading} className={primary}>
-              <FaSave /> {loading ? 'جاري الحفظ...' : 'حفظ بيانات العيادة'}
+              <FaSave /> {loading ? 'عم تحفظ...' : 'احفظي البيانات'}
             </button>
           </section>
         )}

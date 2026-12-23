@@ -103,7 +103,7 @@ const NAV = [
     children: [
       { to: '/settings', label: 'بيانات العيادة' },
       { to: '/settings?tab=whatsapp', label: 'واتساب' },
-      { to: '/settings?tab=integrations', label: 'التكاملات' },
+      { to: '/settings?tab=integrations', label: 'حسابات التواصل' },
     ],
   },
 ];
