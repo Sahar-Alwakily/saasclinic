@@ -207,10 +207,10 @@ const TreatmentTracker = () => {
     <div className="mx-auto max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-5" dir="rtl">
       <ToastContainer position="top-left" rtl />
       <header>
-        <div className="flex w-full items-center gap-2 sm:justify-end">
-          <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] hover:border-[#059669] hover:text-[#047857]">نزّلي القائمة</button>
-          <button type="button" onClick={() => setPanel(panel === 'instructions' ? 'track' : 'instructions')} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2 py-2.5 text-[12px] font-bold text-[#047857] sm:flex-none sm:px-4 sm:text-[13px]">تعليمات العلاج</button>
-          <button type="button" onClick={() => navigate('/customers')} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#059669] px-2 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#047857] sm:flex-none sm:px-4 sm:text-[13px]">+ علاج جديد</button>
+        <div className="flex w-full flex-nowrap items-center gap-1.5 sm:justify-end sm:gap-2">
+          <button type="button" onClick={exportCsv} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#E4EAEE] bg-white px-1.5 py-2 text-[9.5px] font-bold text-[#334155] hover:border-[#059669] hover:text-[#047857] sm:flex-none sm:px-3 sm:text-[13px]">نزّلي القائمة</button>
+          <button type="button" onClick={() => setPanel(panel === 'instructions' ? 'track' : 'instructions')} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-1.5 py-2 text-[9.5px] font-bold text-[#047857] sm:flex-none sm:px-4 sm:py-2.5 sm:text-[13px]">تعليمات العلاج</button>
+          <button type="button" onClick={() => navigate('/customers')} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#059669] px-1.5 py-2 text-[9.5px] font-bold text-white transition hover:bg-[#047857] sm:flex-none sm:px-4 sm:py-2.5 sm:text-[13px]">+ علاج جديد</button>
         </div>
       </header>
 

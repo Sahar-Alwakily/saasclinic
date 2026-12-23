@@ -7,7 +7,7 @@ import { useClinic } from '../../context/ClinicContext';
 import { toast } from 'react-toastify';
 import {
   WA_REMINDER_EVENTS, SAMPLE_TEMPLATE_VARS, STATUS_LABELS_AR,
-  bodyHasRequiredVars, mergeTemplateRecord, previewTemplateBody, policyBindingForEvent,
+  mergeTemplateRecord, previewTemplateBody, policyBindingForEvent,
   parseReminderHours,
 } from '../../utils/waReminderTemplates';
 
@@ -62,35 +62,6 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
       }
     } catch (err) {
       toast.error(err.message || 'ما قدرنا نحفظ الرسالة');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const submit = async (eventId, body) => {
-    if (!bodyHasRequiredVars(body)) return toast.error('الرسالة مو جاهزة للإرسال');
-    setBusy(eventId);
-    try {
-      const fn = httpsCallable(functions, 'submitWaReminderTemplate');
-      const res = await fn({ clinicId, eventId, body });
-      if (res.data?.ok) toast.success('انبعتت لموافقة المنصة');
-      else toast.info(res.data?.error || 'المنصة لسا ما وافقت');
-    } catch (err) {
-      toast.error(err.message || 'ما قدرنا نبعتها، الخادم لسا مو جاهز');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const sync = async (eventId) => {
-    setBusy(`sync-${eventId}`);
-    try {
-      const fn = httpsCallable(functions, 'syncWaReminderTemplate');
-      const res = await fn({ clinicId, eventId });
-      if (!res.data?.ok) toast.info(res.data?.error || 'ما قدرنا نحدث الحالة');
-      else toast.success('تحدثت حالة الموافقة');
-    } catch (err) {
-      toast.error(err.message || 'تحديث الحالة بده الخادم');
     } finally {
       setBusy('');
     }
@@ -152,16 +123,8 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
               {preview}
             </div>
             {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">ناطرة موافقة المنصة، ما بتنبعت قبل ما توافق عليها.</p>}
-            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}. ابعتيها مرة ثانية.</p>}
-            {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب أو حدّثي الحالة لموافقة المنصة.</p>}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={!!busy || !connected} onClick={() => submit(ev.id, rec.body)} className="rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40">
-                {busy === ev.id ? 'عم تنبعت…' : rec.contentSid ? 'ابعتيها لموافقة المنصة مرة ثانية' : 'ابعتيها لموافقة المنصة'}
-              </button>
-              <button type="button" disabled={!!busy || !rec.contentSid} onClick={() => sync(ev.id)} className="rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] disabled:opacity-40">
-                حدّثي الحالة لموافقة المنصة
-              </button>
-            </div>
+            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}.</p>}
+            {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب.</p>}
           </article>
         );
       })}

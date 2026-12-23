@@ -307,6 +307,8 @@ const CustomerProfile = () => {
   const ghost = 'inline-flex items-center justify-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
   const primary = 'inline-flex items-center justify-center gap-2 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]';
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const actionGhost = 'inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-1.5 py-2 text-[9.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] sm:flex-none sm:px-3.5 sm:text-[12.5px]';
+  const actionPrimary = 'inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#059669] px-1.5 py-2 text-[9.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:flex-none sm:px-4 sm:text-[12.5px]';
 
   if (loading) return <div className="flex justify-center py-20"><div className="h-10 w-10 animate-spin rounded-full border-2 border-[#DCEBE2] border-t-[#059669]" /></div>;
   if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">ما لقينا هالزبونة</div>;
@@ -339,11 +341,11 @@ const CustomerProfile = () => {
         {flags.length > 0 && (
           <p className="mt-3 inline-flex rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-bold text-[#DC2626]">انتبهي: {flags.join(' · ')}</p>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-nowrap items-center gap-1.5 sm:gap-2">
           {careEnabled && (
-            <button type="button" onClick={() => setShowSessionModal(true)} className={`${primary} flex-1 sm:flex-none`}>+ جلسة جديدة</button>
+            <button type="button" onClick={() => setShowSessionModal(true)} className={actionPrimary}>+ جلسة جديدة</button>
           )}
-          <button type="button" onClick={() => setShowEditForm(true)} className={`${ghost} flex-1 sm:flex-none`}>عدلي بياناتها</button>
+          <button type="button" onClick={() => setShowEditForm(true)} className={actionGhost}>عدلي بياناتها</button>
           <button
             type="button"
             onClick={async () => {
@@ -356,7 +358,7 @@ const CustomerProfile = () => {
                 toast.error('ما انحفظ، جربي مرة ثانية');
               }
             }}
-            className={`${customer.doNotContact || customer.winbackOptOut ? 'inline-flex items-center justify-center gap-2 rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3.5 py-2 text-[12.5px] font-bold text-[#DC2626]' : ghost} flex-1 sm:flex-none ${hasCap('winback') ? '' : 'hidden'}`}
+            className={`${customer.doNotContact || customer.winbackOptOut ? 'inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-1.5 py-2 text-[9.5px] font-bold text-[#DC2626] sm:flex-none sm:px-3.5 sm:text-[12.5px]' : actionGhost} ${hasCap('winback') ? '' : 'hidden'}`}
           >
             {customer.doNotContact || customer.winbackOptOut ? 'رجعي عروضها' : 'وقفي عروضها'}
           </button>
