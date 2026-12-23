@@ -51,8 +51,15 @@ const RegisterClinic = () => {
       await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
       navigate('/dashboard');
     } catch (err) {
-      const code = err.code || err.details?.code;
-      setError(code === 'already-exists' || code === 'auth/email-already-in-use' ? t('register.emailUsed') : err.message);
+      const code = String(err.code || err.details?.code || '').replace(/^functions\//, '');
+      // خطأ وصول للسيرفر (دالة مو منشورة/شبكة) بيبين internal — ما نعرضه خام لصاحبة المحل
+      const unreachable = ['internal', 'unavailable', 'unknown', 'deadline-exceeded'].includes(code)
+        || /internal|failed to fetch|network/i.test(String(err.message || ''));
+      setError(
+        code === 'already-exists' || code === 'auth/email-already-in-use'
+          ? t('register.emailUsed')
+          : unreachable ? t('register.serverError') : err.message,
+      );
     } finally {
       setLoading(false);
     }

@@ -84,6 +84,7 @@ const ar = {
     shortPass: 'كلمة المرور لازم 6 أحرف على الأقل',
     required: 'اسم العيادة والمالك مطلوبان',
     emailUsed: 'هذا الإيميل مستخدم مسبقاً',
+    serverError: 'ما وصلنا للسيرفر، جرّبي كمان مرة بعد شوي',
   },
   book: {
     preparing: 'جاري تحضير محلك',
@@ -225,6 +226,7 @@ const he = {
     shortPass: 'הסיסמה חייבת לפחות 6 תווים',
     required: 'שם הקליניקה והבעלים נדרשים',
     emailUsed: 'האימייל כבר בשימוש',
+    serverError: 'לא הגענו לשרת, נסו שוב בעוד רגע',
   },
   book: {
     preparing: 'מכינים את הקליניקה',
@@ -366,6 +368,7 @@ const en = {
     shortPass: 'Password must be at least 6 characters',
     required: 'Clinic and owner names are required',
     emailUsed: 'This email is already in use',
+    serverError: 'We could not reach the server, please try again in a moment',
   },
   book: {
     preparing: 'Preparing your clinic',
@@ -507,6 +510,7 @@ const ru = {
     shortPass: 'Пароль не короче 6 символов',
     required: 'Нужны название клиники и имя владельца',
     emailUsed: 'Эта почта уже используется',
+    serverError: 'Не удалось связаться с сервером, попробуйте ещё раз через минуту',
   },
   book: {
     preparing: 'Готовим клинику',

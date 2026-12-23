@@ -51,7 +51,9 @@ async function rollbackNewUser(uid, clinicId) {
  * Creates the Auth user, clinic identity and tenant data in one trusted boundary.
  * The client never supplies clinicId, role or trial timestamps.
  */
-export const registerClinic = onCall(async (request) => {
+// التسجيل بينادى من المتصفح قبل ما يكون في حساب، فالـCORS والوصول العام صريحين
+// حتى الـpreflight ما يوقف إذا تغيّرت إعدادات المشروع الافتراضية.
+export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (request) => {
   const data = request.data || {};
   const email = cleanText(data.email, 160).toLowerCase();
   const password = String(data.password || '');
