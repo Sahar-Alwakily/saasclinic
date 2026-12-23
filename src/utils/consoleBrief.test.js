@@ -114,7 +114,7 @@ describe('spokenLocal booking count', () => {
     expect(spokenLocal(live, 'شو بتقدر تعملي؟').answer).toContain('دوري على اسم العميلة');
     const templates = spokenLocal(live, 'وين بروح اشوف قوالب الواتس؟');
     expect(templates.answer).toContain('التذكيرات والقواعد');
-    expect(templates.answer).toContain('قوالب تذكير واتساب');
+    expect(templates.answer).toContain('رسائل الواتساب الجاهزة');
     expect(templates.links[0].path).toBe('/appointments/reminders');
     const connect = spokenLocal(live, 'وين اربط الواتساب؟');
     expect(connect.answer).toContain('الإعدادات ← واتساب');

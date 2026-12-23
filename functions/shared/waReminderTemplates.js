@@ -33,17 +33,17 @@ export const WA_REMINDER_EVENTS = [
   },
   {
     id: 'reschedule',
-    label: 'إعادة جدولة الموعد',
+    label: 'تغيير الموعد',
     event: 'appointment.rescheduled',
     approvalNameSuffix: 'reschedule',
     defaultBody: 'مرحباً {{1}}، تم تغيير موعدك في {{2}} ليصبح بتاريخ {{3}} الساعة {{4}}. نتطلع إلى رؤيتك.',
   },
   {
     id: 'waitlist',
-    label: 'عرض قائمة الانتظار',
+    label: 'عرض وقت فاضي',
     event: 'waitlist.offer',
     approvalNameSuffix: 'waitlist',
-    defaultBody: 'مرحباً {{1}}، توفر شاغر في {{2}} بتاريخ {{3}}. للقبول خلال المهلة: {{4}}',
+    defaultBody: 'مرحباً {{1}}، فضي وقت في {{2}} بتاريخ {{3}}. إذا بناسبك وافقي من هون: {{4}}',
   },
   {
     id: 'followup',
@@ -62,11 +62,11 @@ export const SAMPLE_TEMPLATE_VARS = {
 };
 
 export const STATUS_LABELS_AR = {
-  draft: 'مسودة',
-  pending: 'بانتظار الاعتماد',
-  approved: 'معتمد',
-  rejected: 'مرفوض',
-  unavailable: 'غير متاح',
+  draft: 'جديدة',
+  pending: 'ناطرة موافقة',
+  approved: 'موافق عليها',
+  rejected: 'مرفوضة',
+  unavailable: 'مو شغالة',
 };
 
 export function clinicAccessAllowed(userClinicId, requestedClinicId) {
@@ -144,37 +144,37 @@ export function policyBindingForEvent(eventId, settings) {
     return {
       bound: true,
       rule: settings?.autoConfirm
-        ? 'مربوط بقاعدة التأكيد التلقائي: يُرسل عند تأكيد الموعد.'
-        : 'مربوط بقاعدة التأكيد: يُرسل عند تأكيد الموعد من التقويم.',
+        ? 'بتنبعت لحالها أول ما يتأكد الموعد.'
+        : 'بتنبعت أول ما تأكدي الموعد من المواعيد.',
     };
   }
   if (eventId === 'reminder_24h') {
     return {
       bound: early.length > 0,
       rule: early.length
-        ? `مربوط بقاعدة التذكيرات: ${hoursClause(early)}.`
-        : 'غير مربوط — أضيفي 24 (أو أي قيمة ≥ 18) في قواعد التذكير.',
+        ? `بتنبعت ${hoursClause(early)} الموعد.`
+        : 'مو شغالة، ضيفي 24 بقواعد التذكير فوق.',
     };
   }
   if (eventId === 'reminder_day') {
     return {
       bound: sameDay.length > 0,
       rule: sameDay.length
-        ? `مربوط بقاعدة التذكيرات: ${hoursClause(sameDay)} يوم الموعد.`
-        : 'غير مربوط — أضيفي 3 (أو أي قيمة أقل من 18) في قواعد التذكير.',
+        ? `بتنبعت ${hoursClause(sameDay)} الموعد، بنفس اليوم.`
+        : 'مو شغالة، ضيفي 3 بقواعد التذكير فوق.',
     };
   }
   if (eventId === 'cancel') {
-    return { bound: true, rule: 'مربوط بقاعدة الإلغاء: يُرسل عند إلغاء الموعد.' };
+    return { bound: true, rule: 'بتنبعت أول ما يلتغي الموعد.' };
   }
   if (eventId === 'reschedule') {
-    return { bound: true, rule: 'مربوط بقاعدة إعادة الجدولة: يُرسل عند تغيير التاريخ أو الساعة.' };
+    return { bound: true, rule: 'بتنبعت أول ما يتغير تاريخ الموعد أو ساعته.' };
   }
   if (eventId === 'waitlist') {
-    return { bound: true, rule: 'مربوط بعرض قائمة الانتظار: يُرسل عند عرض شاغر، بعد اعتماد القالب.' };
+    return { bound: true, rule: 'بتنبعت للزبونة بدون موعد لما يفضى وقت، بعد موافقة واتساب.' };
   }
   if (eventId === 'followup') {
-    return { bound: true, rule: 'مربوط بمتابعة العودة: يُرسل قالباً معتمداً، والنص الحر يبقى على واتساب اليدوي إن لم يُعتمد القالب.' };
+    return { bound: true, rule: 'بتنبعت بعد الزيارة، وإذا واتساب ما وافقت عليها بتنبعت يدوي.' };
   }
   return { bound: false, rule: '' };
 }

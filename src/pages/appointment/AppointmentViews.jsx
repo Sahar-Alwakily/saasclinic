@@ -220,18 +220,18 @@ function useAptDesk() {
 
   const sendReminder = async (apt, hoursKey) => {
     const count = Object.keys(apt.remindersSent || {}).length;
-    if (count >= Number(settings.reminderCap || 3)) return toast.info('بلغ سقف التواصل لهذا الموعد');
+    if (count >= Number(settings.reminderCap || 3)) return toast.info('وصلت لأكثر عدد رسائل لهالموعد');
     const result = await deliverAppointmentReminder({
       clinicId,
       clinicName: clinicInfo?.name,
       apt,
       hoursKey,
     });
-    if (result.skipped === 'opt_out') return toast.info('العميلة أوقفت التواصل');
+    if (result.skipped === 'opt_out') return toast.info('الزبونة وقفت الرسائل');
     if (result.skipped === 'duplicate') return toast.info('أُرسل هذا التذكير مسبقاً');
-    if (result.skipped === 'template_not_approved') return toast.info('القالب بانتظار الاعتماد — لا يمكن إرساله بعد');
-    if (result.channel === 'twilio') toast.success('أُرسل القالب المعتمد عبر Twilio');
-    else if (result.channel === 'wa.me') toast.info('فُتح واتساب اليدوي لأن الإرسال عبر Twilio غير جاهز');
+    if (result.skipped === 'template_not_approved') return toast.info('الرسالة ناطرة موافقة واتساب، ما بتنبعت هسا');
+    if (result.channel === 'twilio') toast.success('انبعتت الرسالة واتساب');
+    else if (result.channel === 'wa.me') toast.info('فتحنا واتساب يدوي، الإرسال لحاله مو جاهز');
     await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
       remindersSent: { ...(apt.remindersSent || {}), [String(hoursKey)]: Date.now() },
       messageCount: (apt.messageCount || 0) + 1,
@@ -261,9 +261,9 @@ function useAptDesk() {
     try {
       await set(ref(database, clinicPath('appointmentSettings')), { ...rest, reminderHours });
       setForm((prev) => ({ ...prev, reminderHours, reminderHoursText: undefined }));
-      toast.success('حُفظت قواعد المواعيد');
+      toast.success('انحفظت القواعد');
     } catch {
-      toast.error('تعذّر حفظ القواعد');
+      toast.error('ما قدرنا نحفظ القواعد');
     }
   };
 
@@ -661,102 +661,115 @@ export function RemindersView() {
   const d = useAptDesk();
   const due = d.appointments.filter((a) => reminderDue(a, d.settings).length > 0);
   const pending = d.appointments.filter((a) => a.status === 'pending' && a.date >= d.todayStr);
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const softField = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white';
+  const stats = [
+    { label: 'تذكير هسا', value: due.length, note: 'جاهز ينبعت هسا', accent: '#059669' },
+    { label: 'لسا ما أكدت', value: pending.length, note: 'مواعيد جاية ناطرة تأكيد', accent: '#B45309' },
+    { label: 'رسائل للموعد', value: d.form.reminderCap, note: 'أكثر عدد للموعد الواحد', accent: '#047857' },
+    { label: 'وقت الرد', value: `${d.form.waitlistOfferMinutes} د`, note: 'للرد عالوقت الفاضي', accent: '#059669' },
+  ];
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-        </div>
-        <Link to="/appointments" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">التقويم</Link>
+      <header className="flex items-center gap-2">
+        <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
+        <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">أوقات فاضية</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زبونات بدون موعد</Link>
       </header>
 
-      <StatStrip
-        items={[
-          { label: 'تذكيرات مستحقة', value: due.length, note: 'داخل نافذة الإرسال', accent: '#0FA3A3' },
-          { label: 'تحتاج تأكيد', value: pending.length, note: 'مواعيد معلّقة قادمة', accent: '#B45309' },
-          { label: 'سقف الرسائل', value: d.form.reminderCap, note: 'لكل موعد', accent: '#64748B' },
-          { label: 'مهلة العرض', value: `${d.form.waitlistOfferMinutes} د`, note: 'لقبول شاغر الانتظار', accent: '#0E7490' },
-        ]}
-      />
+      <section aria-label="مؤشرات التذكيرات" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {stats.map((it) => (
+          <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
+              {it.label}
+            </p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: it.accent }}>{it.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{it.note}</p>
+          </div>
+        ))}
+      </section>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <div className="space-y-3">
-          <section className={`${panel} overflow-hidden`}>
-            <div className="flex items-center justify-between border-b border-[#E4EAEE] px-4 py-3">
-              <h2 className="text-[13px] font-extrabold">تذكيرات مستحقة</h2>
-              <span className="rounded-full border border-[#C6EEEE] bg-[#ECFEFF] px-2 py-0.5 text-[10px] font-bold text-[#0E7490]">{due.length}</span>
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
+          <section className={`${card} overflow-hidden`}>
+            <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
+              <h2 className="text-[14px] font-extrabold">تذكير هسا</h2>
+              <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{due.length}</span>
             </div>
-            <div className="divide-y divide-[#EDF1F4]">
+            <div className="grid gap-2 p-3">
               {due.map((a) => {
                 const hours = reminderDue(a, d.settings)[0];
                 return (
-                  <div key={a.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
+                  <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-bold text-[#0F172A]">{a.customerName}</p>
-                      <p className="mt-0.5 text-[10.5px] tabular-nums text-[#64748B]">{a.date} · {a.time} · {a.service}</p>
+                      <p className="truncate text-[13px] font-bold text-[#0F172A]">{a.customerName}</p>
+                      <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{a.date} · {a.time} · {a.service}</p>
                     </div>
-                    <button type="button" onClick={() => d.sendReminder(a, hours)} className="shrink-0 rounded-lg border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-1.5 text-[11px] font-bold text-[#047857] transition-colors hover:border-[#059669]">
-                      تذكير واتساب · {hours}س
+                    <button type="button" onClick={() => d.sendReminder(a, hours)} className="shrink-0 rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857]">
+                      ابعتي واتساب
                     </button>
                   </div>
                 );
               })}
-              {!due.length && <p className="px-4 py-6 text-[11.5px] text-[#94A3B8]">لا تذكير داخل النافذة الآن.</p>}
+              {!due.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في تذكير هسا.</p>}
             </div>
           </section>
 
-          <section className={`${panel} overflow-hidden`}>
-            <div className="flex items-center justify-between border-b border-[#E4EAEE] px-4 py-3">
-              <h2 className="text-[13px] font-extrabold">تحتاج تأكيد العميلة</h2>
-              <span className="rounded-full border border-[#F3E2C2] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#B45309]">{pending.length}</span>
+          <section className={`${card} overflow-hidden`}>
+            <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
+              <h2 className="text-[14px] font-extrabold">لسا ما أكدت</h2>
+              <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#B45309]">{pending.length}</span>
             </div>
-            <div className="divide-y divide-[#EDF1F4]">
+            <div className="grid gap-2 p-3">
               {pending.map((a) => (
-                <div key={a.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[11.5px]">
-                  <span className="truncate text-[#334155]">{a.customerName} · <span className="tabular-nums">{a.date} {a.time}</span></span>
-                  <button type="button" onClick={() => d.sendReminder(a, 'confirm')} className="shrink-0 text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">تذكير تأكيد</button>
+                <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
+                  <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-[#334155]">{a.customerName} · <span className="tabular-nums font-normal text-[#5F6F7E]">{a.date} {a.time}</span></p>
+                  <button type="button" onClick={() => d.sendReminder(a, 'confirm')} className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]">ذكّريها تأكد</button>
                 </div>
               ))}
-              {!pending.length && <p className="px-4 py-6 text-[11.5px] text-[#94A3B8]">لا مواعيد معلّقة قادمة.</p>}
+              {!pending.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في مواعيد ناطرة تأكيد.</p>}
             </div>
           </section>
         </div>
 
-        <section className={`${panel} space-y-3 p-5`}>
-          <div className="border-b border-[#E4EAEE] pb-3">
-            <h2 className="text-[14px] font-extrabold">قواعد العيادة</h2>
-            <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">هذه القواعد تشغّل قوالب واتساب بالأسفل: متى يُرسل التأكيد، والتذكير، والإلغاء.</p>
+        <section className={`${card} min-w-0 space-y-3 p-4 sm:p-5`}>
+          <div className="border-b border-[#E3EFE7] pb-3">
+            <h2 className="text-[15px] font-extrabold">قواعد التذكير</h2>
+            <p className="mt-0.5 text-[11.5px] text-[#5F6F7E]">هاي القواعد بتقرر متى تنبعت رسائل الواتساب تحت.</p>
           </div>
-          <label className="flex items-center gap-2 text-[12px] text-[#334155]">
-            <input type="checkbox" className="accent-[#059669]" checked={!!d.form.autoConfirm} onChange={(e) => d.setForm({ ...d.form, autoConfirm: e.target.checked })} />
-            تأكيد تلقائي بعد الحجز (قالب التأكيد)
+          <label className="flex items-center gap-2 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3 text-[12.5px] font-bold text-[#334155]">
+            <input type="checkbox" className="h-4 w-4 accent-[#059669]" checked={!!d.form.autoConfirm} onChange={(e) => d.setForm({ ...d.form, autoConfirm: e.target.checked })} />
+            ابعتي تأكيد لحاله بعد الحجز
           </label>
-          <label className="block text-[11.5px] text-[#334155]">تذكيرات واتساب — قبل الموعد بكم ساعة
+          <label className="block text-[12px] font-bold text-[#334155]">ذكّريها قبل الموعد بـ (ساعات)
             <input
               value={d.form.reminderHoursText ?? (d.form.reminderHours || []).join(',')}
               onChange={(e) => d.setForm({ ...d.form, reminderHoursText: e.target.value })}
-              className={`${field} mt-1`}
+              className={`${softField} mt-1.5`}
               placeholder="24, 3"
             />
+            <span className="mt-1 block text-[11px] font-normal text-[#5F6F7E]">مثال 24, 3 يعني قبل يوم وقبل 3 ساعات.</span>
           </label>
-          <p className="-mt-1 text-[10px] text-[#94A3B8]">18 ساعة فأكثر = قالب «قبل 24 ساعة». أقل من 18 = قالب «يوم الموعد».</p>
-          <label className="block text-[11.5px] text-[#334155]">سقف الرسائل لكل موعد (يمنع تكرار القالب)
-            <input type="number" value={d.form.reminderCap} onChange={(e) => d.setForm({ ...d.form, reminderCap: Number(e.target.value) })} className={`${field} mt-1`} />
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-[12px] font-bold text-[#334155]">أكثر عدد رسائل للموعد
+              <input type="number" value={d.form.reminderCap} onChange={(e) => d.setForm({ ...d.form, reminderCap: Number(e.target.value) })} className={`${softField} mt-1.5`} />
+            </label>
+            <label className="block text-[12px] font-bold text-[#334155]">وقت الرد عالوقت الفاضي (دقائق)
+              <input type="number" value={d.form.waitlistOfferMinutes} onChange={(e) => d.setForm({ ...d.form, waitlistOfferMinutes: Number(e.target.value) })} className={`${softField} mt-1.5`} />
+            </label>
+          </div>
+          <label className="block text-[12px] font-bold text-[#334155]">كلام الإلغاء للزبونة
+            <textarea value={d.form.cancellationPolicy} onChange={(e) => d.setForm({ ...d.form, cancellationPolicy: e.target.value })} className={`${softField} mt-1.5`} rows={3} />
+            <span className="mt-1 block text-[11px] font-normal text-[#5F6F7E]">بيبين بصفحة الحجز إذا ما في كلام إلغاء بموقع العيادة.</span>
           </label>
-          <label className="block text-[11.5px] text-[#334155]">نص الإلغاء للعميلة
-            <textarea value={d.form.cancellationPolicy} onChange={(e) => d.setForm({ ...d.form, cancellationPolicy: e.target.value })} className={`${field} mt-1`} rows={3} />
-            <span className="mt-1 block text-[10px] text-[#94A3B8]">يظهر في الحجز العام إذا سياسة الحجز على موقع العيادة فاضية.</span>
+          <label className="block text-[12px] font-bold text-[#334155]">توقيت العيادة
+            <input value={d.form.timezone} onChange={(e) => d.setForm({ ...d.form, timezone: e.target.value })} className={`${softField} mt-1.5`} />
           </label>
-          <label className="block text-[11.5px] text-[#334155]">مهلة قبول عرض الانتظار (بالدقائق)
-            <input type="number" value={d.form.waitlistOfferMinutes} onChange={(e) => d.setForm({ ...d.form, waitlistOfferMinutes: Number(e.target.value) })} className={`${field} mt-1`} />
-          </label>
-          <label className="block text-[11.5px] text-[#334155]">المنطقة الزمنية
-            <input value={d.form.timezone} onChange={(e) => d.setForm({ ...d.form, timezone: e.target.value })} className={`${field} mt-1`} />
-          </label>
-          <p className="text-[10.5px] text-[#94A3B8]">بيانات هذه العيادة فقط. لا عقوبات آلية.</p>
-          <button type="button" onClick={d.savePolicy} className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">حفظ القواعد</button>
+          <p className="text-[11px] text-[#5F6F7E]">هاي القواعد لعيادتك بس.</p>
+          <button type="button" onClick={d.savePolicy} className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">حفظ القواعد</button>
         </section>
       </div>
       <WhatsAppRemindersPanel

@@ -9,7 +9,7 @@ export const CONSOLE_PAGES = [
   { path: '/appointments', label: 'الحجوزات', about: 'تقويم أسبوعي، تأكيد، إلغاء، إعادة جدولة، حضور وغياب' },
   { path: '/appointments/waitlist', label: 'زبونات بدون موعد', about: 'زبونات بدون موعد وعروض أول من يقبل', cap: 'ops' },
   { path: '/appointments/gaps', label: 'أوقات فاضية', about: 'الأوقات الفاضية بالجدول والأوقات اللي فضيت بعد إلغاء', cap: 'ops' },
-  { path: '/appointments/reminders', label: 'التذكيرات والقواعد', about: 'تذكيرات مستحقة، قواعد العيادة، وقوالب واتساب الخمسة', cap: 'ops' },
+  { path: '/appointments/reminders', label: 'التذكيرات والقواعد', about: 'تذكير هسا، قواعد التذكير، ورسائل الواتساب الجاهزة', cap: 'ops' },
   { path: '/appointments/attendance', label: 'الحضور', about: 'حضور العميلات للعلاج وحضور العاملات للعمل' },
   { path: '/appointments/schedule', label: 'دوام الموظفين', about: 'أيام وساعات عمل كل موظفة حسب الفرع' },
   { path: '/customers', label: 'العميلات', about: 'الملفات الطبية، الجلسات، التوقيع' },
