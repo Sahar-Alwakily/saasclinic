@@ -13,24 +13,24 @@ const EditInstructionsModal = ({ show, onClose, serviceName, phase, initial, onS
   if (!show) return null;
   return (
     <div className="fixed inset-0 z-[90] bg-black/40 flex items-center justify-center p-4" dir="rtl">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 w-full max-w-md space-y-3">
-        <h4 className="font-bold">تعديل تعليمات {phase === 'during' ? 'أثناء' : 'بعد'} · {serviceName}</h4>
+      <div className="w-full max-w-md space-y-3 rounded-3xl bg-white p-5 dark:bg-slate-800">
+        <h4 className="font-bold">تعديل تعليمات {phase === 'during' ? 'وهي بالعلاج' : 'بعد العلاج'} · {serviceName}</h4>
         {rows.map((r, i) => (
           <div key={i} className="flex gap-2">
-            <input value={r} onChange={(e) => setRows(rows.map((x, j) => (j === i ? e.target.value : x)))} className="flex-1 p-2 border rounded-xl dark:bg-slate-700" />
+            <input value={r} onChange={(e) => setRows(rows.map((x, j) => (j === i ? e.target.value : x)))} className="h-11 min-w-0 flex-1 rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 outline-none focus:border-[#059669] dark:bg-slate-700" />
             <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="text-rose-500"><FaTrash /></button>
           </div>
         ))}
         <button type="button" className="text-xs font-bold text-emerald-700" onClick={() => setRows([...rows, ''])}>+ سطر</button>
         <div className="flex gap-2">
-          <button type="button" onClick={onClose} className="flex-1 py-2 bg-emerald-50 text-emerald-800 rounded-xl font-bold">إلغاء</button>
+          <button type="button" onClick={onClose} className="flex-1 rounded-full bg-[#ECFDF5] py-2.5 font-bold text-[#047857]">إلغاء</button>
           <button
             type="button"
-            className="flex-1 py-2 bg-[#10b981] text-white rounded-xl font-bold"
+            className="flex-1 rounded-full bg-[#059669] py-2.5 font-bold text-white transition hover:bg-[#047857]"
             onClick={async () => {
               const arr = rows.map((x) => x.trim()).filter(Boolean);
               await set(ref(database, clinicPath(`treatments/customInstructions/${serviceName}/${phase}`)), arr);
-              toast.success('حُفظت التعليمات');
+              toast.success('انحفظت التعليمات');
               onSaved?.();
               onClose();
             }}
@@ -72,19 +72,19 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
 
   const inner = (
     <div className="space-y-3" dir="rtl">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث في الخدمات..." className="w-full p-3 rounded-xl bg-[#f8faf9] border border-[#e4eee8] outline-none text-sm" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوري عالخدمة" className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-sm outline-none transition focus:border-[#059669]" />
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
-        <button type="button" onClick={() => setCat('all')} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === 'all' ? 'bg-[#10b981] text-white' : 'bg-emerald-50 text-emerald-800'}`}>الكل</button>
+        <button type="button" onClick={() => setCat('all')} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === 'all' ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>الكل</button>
         {SERVICE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#10b981] text-white' : 'bg-emerald-50 text-emerald-800'}`}>{c.name}</button>
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.id === 'cosmetica' ? 'كوسميتيكا' : c.name}</button>
         ))}
       </div>
-      {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">لا خدمات بعد — أضيفي الخدمة من قسم الخدمات.</p>}
+      {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">ما في خدمات بعد — ضيفي الخدمة من قسم الخدمات.</p>}
       {list.map((s) => {
         const ins = instructions[s.title] || {};
         const open = openId === s.id;
         return (
-          <div key={s.id} className="saas-card overflow-hidden">
+          <div key={s.id} className="overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
             <button type="button" onClick={() => setOpenId(open ? null : s.id)} className="w-full text-right p-4 flex justify-between items-center">
               <span className="font-bold text-[#111827]">{s.title}</span>
               <FaChevronDown className={`text-[#8a9199] transition ${open ? 'rotate-180' : ''}`} />
@@ -92,12 +92,12 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
             {open && (
               <div className="px-4 pb-4 space-y-3 text-sm">
                 {['during', 'after'].map((ph) => (
-                  <div key={ph} className={`rounded-xl p-3 ${ph === 'during' ? 'bg-sky-50' : 'bg-emerald-50'}`}>
+                  <div key={ph} className={`rounded-2xl border p-3 ${ph === 'during' ? 'border-[#C9EEE0] bg-[#ECFDF5]' : 'border-[#F3E2C2] bg-[#FFFBEB]'}`}>
                     <div className="flex justify-between mb-2">
-                      <span className="font-bold">{ph === 'during' ? 'أثناء العلاج' : 'بعد العلاج'}</span>
+                      <span className="font-bold">{ph === 'during' ? 'وهي بالعلاج' : 'بعد العلاج'}</span>
                       <button type="button" className="text-emerald-700" onClick={() => setEdit({ serviceName: s.title, phase: ph, initial: ins[ph] || [] })}><FaPen /></button>
                     </div>
-                    {(ins[ph] || []).length ? (ins[ph] || []).map((line, i) => <p key={i}>• {line}</p>) : <p className="text-[#8a9199]">لا تعليمات</p>}
+                    {(ins[ph] || []).length ? (ins[ph] || []).map((line, i) => <p key={i}>• {line}</p>) : <p className="text-[#8a9199]">ما في تعليمات بعد</p>}
                   </div>
                 ))}
               </div>

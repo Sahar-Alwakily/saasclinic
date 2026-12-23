@@ -11,7 +11,6 @@ import {
   parseReminderHours,
 } from '../../utils/waReminderTemplates';
 
-const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] leading-relaxed outline-none transition focus:border-[#059669] focus:bg-white';
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
 const SAMPLE_BY_EVENT = {
@@ -32,7 +31,6 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
   const [messaging, setMessaging] = useState(null);
   const [records, setRecords] = useState({});
   const [busy, setBusy] = useState('');
-  const [drafts, setDrafts] = useState({});
 
   useEffect(() => {
     if (!clinicPath) return undefined;
@@ -45,12 +43,8 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
   const sender = messaging?.twilio?.whatsappFrom || messaging?.displayNumber || '';
 
   const cards = useMemo(
-    () => WA_REMINDER_EVENTS.map((ev) => {
-      const rec = mergeTemplateRecord(ev.id, records[ev.id]);
-      const body = drafts[ev.id] != null ? drafts[ev.id] : rec.body;
-      return { ev, rec: { ...rec, body } };
-    }),
-    [records, drafts],
+    () => WA_REMINDER_EVENTS.map((ev) => ({ ev, rec: mergeTemplateRecord(ev.id, records[ev.id]) })),
+    [records],
   );
 
   const saveLocal = async (eventId, patch) => {
@@ -74,7 +68,7 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
   };
 
   const submit = async (eventId, body) => {
-    if (!bodyHasRequiredVars(body)) return toast.error('خلي {{1}} {{2}} {{3}} {{4}} بالنص، هي اللي بتتبدل لحالها');
+    if (!bodyHasRequiredVars(body)) return toast.error('الرسالة مو جاهزة للإرسال');
     setBusy(eventId);
     try {
       const fn = httpsCallable(functions, 'submitWaReminderTemplate');
@@ -153,20 +147,12 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
                 شغالة
               </label>
             </div>
-            <textarea
-              dir="rtl"
-              className={field}
-              rows={3}
-              value={rec.body}
-              onChange={(e) => setDrafts((d) => ({ ...d, [ev.id]: e.target.value }))}
-              onBlur={() => saveLocal(ev.id, { body: rec.body, enabled: rec.enabled !== false })}
-            />
             <div className="rounded-2xl border border-[#C9EEE0] bg-[#ECFDF5] p-3.5 text-[12.5px] leading-relaxed text-[#065F46]" dir="rtl">
               <p className="mb-1 text-[10.5px] font-extrabold text-[#047857]">هيك بتوصل الزبونة</p>
               {preview}
             </div>
             {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">ناطرة موافقة المنصة، ما بتنبعت قبل ما توافق عليها.</p>}
-            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}. عدّلي الكلام وابعتيها مرة ثانية.</p>}
+            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}. ابعتيها مرة ثانية.</p>}
             {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب أو حدّثي الحالة لموافقة المنصة.</p>}
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={!!busy || !connected} onClick={() => submit(ev.id, rec.body)} className="rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40">
