@@ -15,6 +15,7 @@ import {
 } from '../utils/winback';
 import { deliverUtilityNotice } from '../utils/sendClinicWaReminder';
 import { canUseWaMeFallback } from '../utils/waFallback';
+import { FollowupMessageCard } from '../components/settings/WhatsAppRemindersPanel';
 
 const field = 'w-full rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3.5 py-2.5 text-[13px] outline-none focus:border-[#059669]';
 const card = 'rounded-3xl border border-[#E7F5EE] bg-white shadow-[0_2px_12px_rgba(5,150,105,0.06)]';
@@ -431,6 +432,8 @@ const Winback = () => {
               </div>
             ))}
           </section>
+
+          <FollowupMessageCard />
 
           <div className="flex flex-nowrap gap-2">
             <button type="button" onClick={bulkWhatsAppReady} className={primaryBtn}>

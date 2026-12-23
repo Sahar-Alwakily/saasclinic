@@ -53,12 +53,6 @@ const Marketing = () => {
 
   const failedTotal = useMemo(() => messages.filter((x) => x.status === 'failed').length, [messages]);
 
-  const kpis = [
-    { label: 'الحملات', value: String(campaigns.length), note: 'من زبونات غابوا', accent: '#059669' },
-    { label: 'مقالات', value: String(blog.length), note: 'بموقع العيادة', accent: '#059669' },
-    { label: 'طلبيات', value: String(orders.length), note: 'طلبات منتجات', accent: '#B45309' },
-  ];
-
   const createGroupOffer = async (e) => {
     e.preventDefault();
     const title = draft.title.trim();
@@ -128,19 +122,6 @@ const Marketing = () => {
         <span className="rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">عروض {groupOffers.length + offers.length}</span>
         <span className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#64748B]">حملات {campaigns.length}</span>
       </header>
-
-      <section aria-label="عروض للزبونات" className="grid grid-cols-3 gap-2">
-        {kpis.map((k) => (
-          <div key={k.label} className={`${card} px-3 py-3`}>
-            <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold text-[#64748B]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />
-              {k.label}
-            </p>
-            <p className="mt-1.5 text-[22px] font-extrabold leading-none tabular-nums">{k.value}</p>
-            <p className="mt-1.5 hidden text-[11px] text-[#94A3B8] sm:block">{k.note}</p>
-          </div>
-        ))}
-      </section>
 
       <OverviewCards campaigns={campaigns.length} blog={blog.length} orders={orders.length} />
 
