@@ -11,12 +11,12 @@ import TeamStatStrip from '../team/TeamStatStrip';
 
 const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-const panel = 'rounded-xl border border-[#E4EAEE] bg-white';
-const field = 'h-8 w-full rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold tabular-nums text-[#334155] outline-none focus:border-[#0FA3A3]';
-const chip = (on) => `inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+const panel = 'rounded-3xl border border-[#E7F5EE] bg-white shadow-[0_2px_12px_rgba(5,150,105,0.06)]';
+const field = 'h-10 w-full min-w-0 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-2.5 text-[12.5px] font-bold tabular-nums text-[#334155] outline-none transition focus:border-[#059669]';
+const chip = (on) => `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
   on
-    ? 'border-[#C6EEEE] bg-[#ECFEFF] text-[#0E7490]'
-    : 'border-[#E4EAEE] bg-white text-[#475569] hover:border-[#CBD5E1] hover:text-[#334155]'
+    ? 'border-[#059669] bg-[#059669] text-white'
+    : 'border-[#E7F5EE] bg-white text-[#475569] hover:border-[#059669] hover:text-[#047857]'
 }`;
 
 function HolidayDatesEditor({ label, hint, dates, onChange }) {
@@ -39,15 +39,15 @@ function HolidayDatesEditor({ label, hint, dates, onChange }) {
           type="date"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="h-9 flex-1 rounded-lg border border-[#E4EAEE] bg-white px-2.5 text-[12px] text-[#334155] outline-none focus:border-[#0FA3A3]"
+          className="h-10 min-w-0 flex-1 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3 text-[12.5px] text-[#334155] outline-none transition focus:border-[#059669]"
           dir="ltr"
         />
         <button
           type="button"
           onClick={add}
-          className="rounded-lg border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]"
+          className="shrink-0 whitespace-nowrap rounded-full bg-[#059669] px-3.5 py-2 text-[11.5px] font-bold text-white transition-colors hover:bg-[#047857]"
         >
-          إضافة
+          + ضيفي
         </button>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -62,7 +62,7 @@ function HolidayDatesEditor({ label, hint, dates, onChange }) {
             {ymd} ×
           </button>
         ))}
-        {!list.length && <p className="text-[10.5px] text-[#94A3B8]">لا تواريخ بعد</p>}
+        {!list.length && <p className="text-[10.5px] text-[#94A3B8]">ما في تواريخ بعد</p>}
       </div>
     </div>
   );
@@ -164,9 +164,9 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
         ...schedule,
         holidays: parseHolidayDates(schedule.holidays).join(', '),
       });
-      toast.success('تم حفظ جدول وعطل الموظفة');
+      toast.success('تسجل دوامها وعطلها');
     } catch {
-      toast.error('حدث خطأ أثناء الحفظ');
+      toast.error('ما تسجل الدوام، جربي مرة ثانية');
     } finally {
       setIsSaving(false);
     }
@@ -180,9 +180,9 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
         holidays: parseHolidayDates(clinicHolidays).join(', '),
         updatedAt: Date.now(),
       });
-      toast.success('حُفظت عطلة العيادة لكل الموظفات');
+      toast.success('تسجلت عطلة العيادة للكل');
     } catch {
-      toast.error('تعذّر حفظ عطلة العيادة');
+      toast.error('ما تسجلت عطلة العيادة، جربي مرة ثانية');
     } finally {
       setSavingClinic(false);
     }
@@ -202,10 +202,10 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
     <div className="space-y-4">
       <TeamStatStrip
         items={[
-          { label: 'موظفات الفرع', value: staffList.length, note: 'حسب الفرع المحدد', accent: '#059669' },
-          { label: 'أيام الدوام', value: activeDays, note: selectedStaff?.name || 'اختاري موظفة', accent: '#0FA3A3' },
-          { label: 'عطل الموظفة', value: staffHolidays, note: 'إجازات فردية', accent: '#B45309' },
-          { label: 'عطلة العيادة', value: clinicHolidayCount, note: 'إغلاق شامل للفريق', accent: '#DC2626' },
+          { label: 'موظفات الفرع', short: 'موظفات', value: staffList.length, note: 'بهالفرع', accent: '#059669' },
+          { label: 'أيام دوامها', short: 'دوامها', value: activeDays, note: selectedStaff?.name || 'اختاري موظفة', accent: '#059669' },
+          { label: 'عطل الموظفة', short: 'عطلها', value: staffHolidays, note: 'عطلها لحالها', accent: '#B45309' },
+          { label: 'عطلة العيادة', short: 'العيادة', value: clinicHolidayCount, note: 'العيادة مسكرة', accent: '#DC2626' },
         ]}
       />
 
@@ -230,12 +230,12 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
               })}
             </div>
           ) : (
-            <p className="rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-2 text-[11.5px] font-bold text-[#DC2626]">
-              أضيفي فرعاً أولاً من قسم «الفروع».
+            <p className="rounded-2xl border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-2 text-[11.5px] font-bold text-[#DC2626]">
+              ضيفي فرع أول من «الفروع».
             </p>
           )}
         </div>
-        <div className="border-t border-[#EDF1F4] pt-3">
+        <div className="border-t border-[#E7F5EE] pt-3">
           <p className="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold text-[#64748B]"><FaUserTie className="text-[9px]" /> الموظفة</p>
           {staffList.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
@@ -248,8 +248,8 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
                     onClick={() => setSelectedStaffId(staff.id)}
                     className={chip(active)}
                   >
-                    <span className={`grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold ${
-                      active ? 'bg-white text-[#0E7490]' : 'bg-[#F4F7F8] text-[#475569]'
+                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold ${
+                      active ? 'bg-white text-[#047857]' : 'bg-[#ECFDF5] text-[#047857]'
                     }`}>
                       {(staff.name || 'م').trim().charAt(0)}
                     </span>
@@ -259,9 +259,9 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
               })}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#F3E2C2] bg-[#FFFBEB] px-3 py-2 text-[11.5px] text-[#B45309]">
-              لا موظفات في هذا الفرع.
-              <Link to="/staff" className="font-bold text-[#B45309] underline underline-offset-2">أضيفيهن من الموظفات</Link>.
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#F3E2C2] bg-[#FFFBEB] px-3 py-2 text-[11.5px] text-[#B45309]">
+              ما في موظفات بهالفرع.
+              <Link to="/staff" className="font-bold text-[#B45309] underline underline-offset-2">ضيفيهن من الموظفات</Link>.
             </div>
           )}
         </div>
@@ -269,8 +269,8 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
 
       <section className={`${panel} space-y-3 p-4`}>
         <HolidayDatesEditor
-          label="عطلة شاملة للعيادة"
-          hint="تاريخ واحد يُغلق الحجز لكل الموظفات دفعة واحدة."
+          label="العيادة مسكرة"
+          hint="بهاليوم ما في حجز لأي موظفة."
           dates={clinicHolidays}
           onChange={setClinicHolidays}
         />
@@ -278,38 +278,38 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
           type="button"
           onClick={saveClinicHolidays}
           disabled={savingClinic}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] transition-colors hover:border-[#059669] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[11.5px] font-bold text-[#047857] transition-colors hover:border-[#059669] disabled:opacity-50"
         >
-          {savingClinic ? 'جاري الحفظ...' : 'حفظ عطلة العيادة'}
+          {savingClinic ? 'عم تحفظ...' : 'احفظي عطلة العيادة'}
         </button>
       </section>
 
       {staffList.length > 0 && (
         <section className={`${panel} space-y-3 p-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4EAEE] pb-3">
+          <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-[#E7F5EE] pb-3">
             <div>
-              <h2 className="text-[13.5px] font-extrabold text-[#0F172A]">أسبوع {selectedStaff?.name || 'الموظفة'}</h2>
-              <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">فعّلي اليوم ثم حددي من أي ساعة إلى أي ساعة.</p>
+              <h2 className="truncate text-[13.5px] font-extrabold text-[#0F172A]">دوام {selectedStaff?.name || 'الموظفة'}</h2>
+              <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">شغّلي اليوم وحددي من أي ساعة لأي ساعة.</p>
             </div>
             <button
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-3.5 py-2 text-[12px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#059669] px-3.5 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-50 sm:text-[12px]"
             >
-              <FaSave className="text-[10px]" /> {isSaving ? 'جاري الحفظ...' : 'حفظ الجدول'}
+              <FaSave className="text-[10px]" /> {isSaving ? 'عم يحفظ...' : 'احفظي الدوام'}
             </button>
           </div>
 
           <HolidayDatesEditor
-            label="عطل هذه الموظفة"
-            hint="إجازة لهذه الموظفة فقط — الحجز يُغلق لها في هذه الأيام."
+            label="عطلها"
+            hint="عطلها لحالها، ما بينحجز عندها بهالأيام."
             dates={schedule.holidays}
             onChange={(holidays) => setSchedule((prev) => ({ ...prev, holidays }))}
           />
 
           {loading ? (
-            <p className="py-8 text-center text-[11.5px] text-[#94A3B8]">جاري تحميل الجدول...</p>
+            <p className="py-8 text-center text-[11.5px] text-[#94A3B8]">عم يتحمل الدوام...</p>
           ) : (
             <div className="space-y-2">
               {DAYS.map((day, idx) => {
@@ -317,8 +317,8 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
                 return (
                   <div
                     key={idx}
-                    className={`flex flex-col justify-between gap-3 rounded-lg border px-3 py-2.5 md:flex-row md:items-center ${
-                      dayData.active ? 'border-[#C9EEE0] bg-[#F6FEFB]' : 'border-[#E4EAEE] bg-white'
+                    className={`flex flex-col justify-between gap-3 rounded-2xl border px-3 py-2.5 md:flex-row md:items-center ${
+                      dayData.active ? 'border-[#C9EEE0] bg-[#F0FDF9]' : 'border-[#E7F5EE] bg-white'
                     }`}
                   >
                     <label className="flex min-w-[8.5rem] cursor-pointer items-center gap-2.5">
@@ -329,17 +329,18 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
                       <span className={`text-[12px] font-bold ${dayData.active ? 'text-[#047857]' : 'text-[#64748B]'}`}>{day}</span>
                     </label>
                     {dayData.active ? (
-                      <div className="flex flex-1 items-center gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <span className="shrink-0 text-[10.5px] font-bold text-[#94A3B8]">من</span>
                         <select value={dayData.start} onChange={(e) => handleTimeChange(idx, 'start', e.target.value)} className={field}>
                           {hourOptions()}
                         </select>
-                        <span className="text-[10.5px] font-bold text-[#94A3B8]">إلى</span>
+                        <span className="shrink-0 text-[10.5px] font-bold text-[#94A3B8]">لـ</span>
                         <select value={dayData.end} onChange={(e) => handleTimeChange(idx, 'end', e.target.value)} className={field}>
                           {hourOptions()}
                         </select>
                       </div>
                     ) : (
-                      <p className="flex-1 text-[11.5px] text-[#94A3B8]">إجازة</p>
+                      <p className="flex-1 text-[11.5px] text-[#94A3B8]">عطلة</p>
                     )}
                   </div>
                 );
@@ -351,7 +352,7 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
 
       {!embedded && onClose && (
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="rounded-lg border border-[#E4EAEE] bg-white px-4 py-2 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">
+          <button type="button" onClick={onClose} className="rounded-full border border-[#E7F5EE] bg-white px-4 py-2 text-[12px] font-bold text-[#334155] transition-colors hover:border-[#059669] hover:text-[#047857]">
             إغلاق
           </button>
         </div>
@@ -363,11 +364,15 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
     return (
       <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
         <ToastContainer position="top-left" rtl />
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الفريق</p>
-            <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">الدوام والعطل</h1>
-            <p className="mt-1 text-[12.5px] text-[#64748B]">أيام وساعات كل موظفة، عطلها، وعطلة العيادة للكل.</p>
+        <header className="space-y-2">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:text-[12.5px]">دوام وعطل كل موظفة</span>
+            <Link
+              to="/staff"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]"
+            >
+              الموظفات
+            </Link>
           </div>
           <TeamNav />
         </header>
@@ -378,7 +383,7 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4" dir="rtl">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#E4EAEE] bg-[#F4F7F8]">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#E7F5EE] bg-[#F0FDF9] p-3">
         {body}
       </div>
     </div>
