@@ -47,7 +47,7 @@ function activeTreatment(c) {
 function phaseLabel(phase) {
   if (phase === 'after') return 'بعد العلاج';
   if (phase === 'before') return 'قبل الجلسة';
-  if (phase === 'during') return 'جارية';
+  if (phase === 'during') return 'لسا بالعلاج';
   return '';
 }
 
@@ -95,7 +95,7 @@ const Customers = () => {
 
   const persist = async (form) => {
     if (!form.firstName || !form.phone) {
-      toast.error('الاسم الأول ورقم الهاتف مطلوبان');
+      toast.error('اكتبي الاسم ورقم التلفون');
       return;
     }
     const payload = {
@@ -112,7 +112,7 @@ const Customers = () => {
     try {
       if (editing?.id) {
         await update(ref(database, clinicPath(`customers/${editing.id}`)), payload);
-        toast.success('تم التعديل');
+        toast.success('تعدّلت الزبونة');
       } else {
         const newCustRef = push(ref(database, clinicPath('customers')));
         await set(newCustRef, {
@@ -121,23 +121,23 @@ const Customers = () => {
           sessions: [],
           treatments: {},
         });
-        toast.success('تم إضافة العميلة بنجاح!');
+        toast.success('انضافت الزبونة');
       }
       setShowModal(false);
       setEditing(null);
     } catch {
-      toast.error('حدث خطأ أثناء الحفظ');
+      toast.error('صار خطأ بالحفظ');
     }
   };
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
-    if (!window.confirm('هل أنت متأكد من حذف هذه العميلة؟')) return;
+    if (!window.confirm('متأكدة بدك تحذفي هالزبونة؟')) return;
     try {
       await remove(ref(database, clinicPath(`customers/${id}`)));
-      toast.success('تم الحذف بنجاح');
+      toast.success('انحذفت الزبونة');
     } catch {
-      toast.error('حدث خطأ أثناء الحذف');
+      toast.error('صار خطأ بالحذف');
     }
   };
 
@@ -233,7 +233,7 @@ const Customers = () => {
     return a && b ? `${a}${b}` : (a || '؟');
   };
   const exportCsv = () => {
-    const head = ['الاسم', 'الهاتف', 'العمر', 'التنبيه', 'العلاج', 'الجلسات'];
+    const head = ['الاسم', 'التلفون', 'العمر', 'انتبهي', 'العلاج', 'الجلسات'];
     const body = ordered.map((c) => {
       const treat = activeTreatment(c);
       return [
@@ -253,23 +253,22 @@ const Customers = () => {
   };
   const cautionLine = (c) => cautionOf(c).join(' · ');
 
-  const ghost = 'inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]';
+  const ghost = 'inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const kpis = [
-    { label: 'العميلات', value: String(customers.length), note: addedThisMonth > 0 ? `↑ ${addedThisMonth} هذا الشهر · ملفات مكتملة ${stats.completePct}%` : `ملفات مكتملة ${stats.completePct}%`, accent: '#059669' },
-    { label: 'خطط جارية', value: String(stats.activePlans), note: `${stats.sessions} جلسة`, accent: '#0FA3A3' },
-    { label: 'ملاحظة طبية', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
-    { label: 'الموافقات الموقّعة', value: `${stats.signedPct}%`, note: `${stats.signed} ختم من ${customers.length}`, accent: '#059669' },
+    { label: 'الزبونات', value: String(customers.length), note: addedThisMonth > 0 ? `+${addedThisMonth} هالشهر · ملفات كاملة ${stats.completePct}%` : `ملفات كاملة ${stats.completePct}%`, accent: '#059669' },
+    { label: 'علاجات شغالة', value: String(stats.activePlans), note: `${stats.sessions} جلسة`, accent: '#047857' },
+    { label: 'انتبهي', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
+    { label: 'وقّعت الموافقة', value: `${stats.signedPct}%`, note: `${stats.signed} وقّعت من أصل ${customers.length}`, accent: '#059669' },
   ];
 
   return (
-    <div className="max-w-[1360px] mx-auto space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-end gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => document.getElementById('customer-search')?.focus()} className={ghost}>تصفية</button>
-          <button type="button" onClick={exportCsv} className={ghost}>تصدير</button>
-          <button type="button" onClick={() => { setEditing(null); setShowModal(true); }} className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#047857]">+ عميلة جديدة</button>
-        </div>
+      <header className="flex items-center gap-2">
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857]">كل الزبونات</span>
+        <button type="button" onClick={exportCsv} className={`${ghost} ms-auto`}>نزّلي القائمة</button>
+        <button type="button" onClick={() => { setEditing(null); setShowModal(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">+ زبونة جديدة</button>
       </header>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -279,22 +278,22 @@ const Customers = () => {
             id="customer-search"
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-            placeholder="بحث بالاسم أو رقم الهاتف"
-            className="h-10 w-full rounded-lg border border-[#E4EAEE] bg-white pr-9 pl-3 text-[13px] outline-none focus:border-[#0FA3A3]"
+            placeholder="ابحثي بالاسم أو رقم التلفون"
+            className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white pr-9 pl-3 text-[13px] outline-none transition focus:border-[#059669]"
           />
         </div>
         <div className="flex items-center gap-2 overflow-x-auto">
           {[
             ['all', `الكل ${customers.length}`, '#94A3B8'],
-            ['treatments', `خطط نشطة ${stats.withTreatments}`, '#0FA3A3'],
-            ['after', `متابعة ${followCount}`, '#B45309'],
-            ['caution', `حذر ${stats.caution}`, '#DC2626'],
+            ['treatments', `عندها علاج ${stats.withTreatments}`, '#059669'],
+            ['after', `بعد العلاج ${followCount}`, '#B45309'],
+            ['caution', `انتبهي ${stats.caution}`, '#DC2626'],
           ].map(([id, label, dot]) => (
             <button
               key={id}
               type="button"
               onClick={() => { setChip(id); setPage(1); }}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors ${chip === id ? 'border-[#C6EEEE] bg-[#ECFEFF] text-[#0E7490]' : 'border-[#E4EAEE] bg-white text-[#334155] hover:border-[#0FA3A3]'}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${chip === id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
               {label}
@@ -303,13 +302,12 @@ const Customers = () => {
         </div>
       </div>
 
-      <section aria-label="مؤشرات العميلات" className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-4">
-        {kpis.map((k, i) => (
-          <div key={k.label} className={['px-5 py-4', i % 2 === 1 ? 'border-s border-[#E4EAEE]' : '', i > 1 ? 'border-t border-[#E4EAEE]' : '', 'lg:border-t-0', i > 0 ? 'lg:border-s lg:border-[#E4EAEE]' : ''].join(' ')}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />{k.label}</p>
-            <p className="mt-2 text-[32px] font-light leading-none tabular-nums tracking-tight">{k.value}</p>
-            <p className="mt-2 text-[11px] text-[#94A3B8]">{k.note}</p>
-            <span className="mt-2 block h-[2px] w-10 rounded-full" style={{ background: k.accent }} />
+      <section aria-label="مؤشرات الزبونات" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {kpis.map((k) => (
+          <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: k.accent }}>{k.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{k.note}</p>
           </div>
         ))}
       </section>
@@ -317,18 +315,18 @@ const Customers = () => {
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
           <div className="space-y-2 xl:col-span-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[13px] font-bold text-[#334155]">القائمة</p>
-              <label className="inline-flex items-center gap-2 text-[11.5px] text-[#64748B]">
-                فرز
-                <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className="rounded-lg border border-[#E4EAEE] bg-white px-2 py-1 text-[11.5px] font-bold text-[#334155]">
-                  <option value="session">أحدث جلسة علاجية</option>
-                  <option value="new">الأحدث</option>
+              <p className="flex items-center gap-2 text-[14px] font-extrabold">الزبونات <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{ordered.length}</span></p>
+              <label className="inline-flex items-center gap-2 text-[11.5px] font-bold text-[#5F6F7E]">
+                رتّبي
+                <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className="h-9 rounded-full border border-[#DCEBE2] bg-white px-2.5 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#059669]">
+                  <option value="session">آخر جلسة</option>
+                  <option value="new">الأجدد</option>
                   <option value="name">الاسم</option>
                 </select>
               </label>
             </div>
 
-            {visible.length === 0 && <div className="rounded-xl border border-[#E4EAEE] bg-white p-10 text-center text-[13px] text-[#64748B]">لا توجد عميلات مطابقة.</div>}
+            {visible.length === 0 && <div className={`${card} p-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في زبونة هيك.</div>}
 
             {visible.map((cust) => {
               const treat = activeTreatment(cust);
@@ -337,18 +335,18 @@ const Customers = () => {
               const upcoming = nextApt(cust);
               const age = ageOf(cust.birthDate);
               const on = selected?.id === cust.id;
-              const accent = flags ? '#DC2626' : treat ? '#0FA3A3' : '#94A3B8';
+              const accent = flags ? '#DC2626' : treat ? '#059669' : '#94A3B8';
               return (
                 <article
                   key={cust.id}
                   onClick={() => setSelectedId(cust.id)}
-                  className="relative cursor-pointer overflow-hidden rounded-lg border bg-white px-3 py-3 transition-colors hover:border-[#CBD5E1]"
-                  style={{ borderColor: on ? accent : '#E4EAEE', boxShadow: on ? `0 0 0 1px ${accent}` : 'none' }}
+                  className="relative cursor-pointer overflow-hidden rounded-3xl border bg-white px-4 py-3.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] transition hover:border-[#A7F3D0]"
+                  style={{ borderColor: on ? accent : '#DCEBE2', boxShadow: on ? `0 0 0 1px ${accent}` : undefined }}
                 >
                   <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: accent }} />
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3 ps-1.5">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#F4F7F8] text-[12px] font-extrabold text-[#0E7490]">{initials(cust)}</span>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#047857]">{initials(cust)}</span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-[13px] font-bold text-[#0F172A]">{cust.firstName} {cust.lastName}</h3>
@@ -356,36 +354,36 @@ const Customers = () => {
                         </div>
                         <p className="mt-0.5 text-[11px] text-[#64748B]" dir="ltr">{cust.phone || '—'}</p>
                         {flags ? (
-                          <p className="mt-1 inline-flex items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">تنبيه: {flags}</p>
+                          <p className="mt-1 inline-flex items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">انتبهي: {flags}</p>
                         ) : cust.adsStamp?.signature ? (
-                          <p className="mt-1 inline-flex items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#047857]">إقرار موقّع</p>
+                          <p className="mt-1 inline-flex items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#047857]">وقّعت الموافقة</p>
                         ) : (
-                          <p className="mt-1 inline-flex items-center rounded-full border border-[#E4EAEE] bg-[#F4F7F8] px-2 py-0.5 text-[10px] font-bold text-[#64748B]">لا توجد حساسية مسجّلة</p>
+                          <p className="mt-1 inline-flex items-center rounded-full border border-[#DCEBE2] bg-[#F7FBF8] px-2 py-0.5 text-[10px] font-bold text-[#5F6F7E]">ما في حساسية</p>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
                       {digits(cust.phone) && (
-                        <a href={`https://wa.me/${digits(cust.phone)}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-lg border border-[#E4EAEE] bg-white px-2.5 text-[11.5px] font-bold text-[#334155] hover:border-[#0FA3A3] hover:text-[#0E7490]">واتساب</a>
+                        <a href={`https://wa.me/${digits(cust.phone)}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-full border border-[#C9EEE0] bg-white px-3 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]">واتساب</a>
                       )}
-                      <button type="button" onClick={() => navigate(`/customers/${cust.id}`)} className="inline-flex h-8 items-center rounded-lg bg-[#059669] px-2.5 text-[11.5px] font-bold text-white hover:bg-[#047857]">الملف</button>
+                      <button type="button" onClick={() => navigate(`/customers/${cust.id}`)} className="inline-flex h-8 items-center rounded-full bg-[#059669] px-3 text-[11.5px] font-bold text-white transition hover:bg-[#047857]">افتحي ملفها</button>
                     </div>
                   </div>
-                  <div className="mt-3 grid gap-3 border-t border-[#EDF1F4] pt-3 sm:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#EDF5F0] pt-3">
                     <div className="ps-1.5">
-                      <p className="text-[11px] text-[#94A3B8]">البروتوكول الحالي</p>
-                      <p className="mt-1 text-[13px] font-bold text-[#334155]">{treat?.serviceName || 'لا علاج مسجّل'}</p>
-                      <p className="mt-1 text-[11px] text-[#64748B]">{sessions ? `${sessions} جلسة` : 'بدون جلسات'}{treat ? ` · ${phaseLabel(treat.currentPhase)}` : ''}</p>
+                      <p className="text-[11px] font-bold text-[#5F6F7E]">علاجها هسا</p>
+                      <p className="mt-1 text-[13px] font-bold text-[#334155]">{treat?.serviceName || 'ما عندها علاج'}</p>
+                      <p className="mt-1 text-[11px] text-[#64748B]">{sessions ? `${sessions} جلسة` : 'لسا ما عملت جلسة'}{treat ? ` · ${phaseLabel(treat.currentPhase)}` : ''}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-[#94A3B8]">الموعد القادم</p>
+                      <p className="text-[11px] font-bold text-[#5F6F7E]">موعدها الجاي</p>
                       {upcoming ? (
                         <>
                           <p className="mt-1 text-[13px] font-bold text-[#334155]">{upcoming.date}{upcoming.time ? ` · ${upcoming.time}` : ''}</p>
-                          <p className="mt-1 text-[11px] text-[#64748B]">{upcoming.service || upcoming.serviceName || 'موعد مسجّل'}</p>
+                          <p className="mt-1 text-[11px] text-[#64748B]">{upcoming.service || upcoming.serviceName || 'موعد'}</p>
                         </>
                       ) : (
-                        <p className="mt-1 text-[13px] text-[#94A3B8]">لا موعد قادم</p>
+                        <p className="mt-1 text-[13px] text-[#5F6F7E]">ما عندها موعد جاي</p>
                       )}
                     </div>
                   </div>
@@ -396,54 +394,54 @@ const Customers = () => {
             <div className="flex items-center justify-between pt-1 text-[11.5px] text-[#94A3B8]">
               <span>{visible.length} من {ordered.length}</span>
               <div className="flex items-center gap-1">
-                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] bg-white disabled:opacity-40"><Ms name="chevron_right" size={16} /></button>
+                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-white disabled:opacity-40"><Ms name="chevron_right" size={16} /></button>
                 {Array.from({ length: pages }, (_, i) => i + 1).slice(0, 5).map((n) => (
-                  <button key={n} type="button" onClick={() => setPage(n)} className={`h-8 w-8 rounded-lg text-[11.5px] font-bold ${n === safePage ? 'bg-[#059669] text-white' : 'border border-[#E4EAEE] bg-white text-[#334155]'}`}>{n}</button>
+                  <button key={n} type="button" onClick={() => setPage(n)} className={`h-8 w-8 rounded-full text-[11.5px] font-bold ${n === safePage ? 'bg-[#059669] text-white' : 'border border-[#DCEBE2] bg-white text-[#334155]'}`}>{n}</button>
                 ))}
-                <button type="button" disabled={safePage >= pages} onClick={() => setPage(safePage + 1)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] bg-white disabled:opacity-40"><Ms name="chevron_left" size={16} /></button>
+                <button type="button" disabled={safePage >= pages} onClick={() => setPage(safePage + 1)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-white disabled:opacity-40"><Ms name="chevron_left" size={16} /></button>
               </div>
             </div>
           </div>
 
           <div className="xl:col-span-4">
             {selected && (
-              <aside className="overflow-hidden rounded-xl border border-[#E4EAEE] bg-white xl:sticky xl:top-24" style={{ boxShadow: 'inset 0 2px 0 #0FA3A3' }}>
-                <div className="flex items-start justify-between gap-2 border-b border-[#E4EAEE] px-4 py-3">
+              <aside className={`${card} overflow-hidden xl:sticky xl:top-24`}>
+                <div className="flex items-start justify-between gap-2 border-b border-[#E3EFE7] px-4 py-3">
                   <div>
                     <p className="text-[14px] font-extrabold">{selected.firstName} {selected.lastName}</p>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">{ageOf(selected.birthDate) != null ? `${ageOf(selected.birthDate)} سنة` : 'بدون تاريخ ميلاد'} · <span dir="ltr">{selected.phone || '—'}</span></p>
+                    <p className="mt-0.5 text-[11px] text-[#64748B]">{ageOf(selected.birthDate) != null ? `${ageOf(selected.birthDate)} سنة` : 'ما في تاريخ ميلاد'} · <span dir="ltr">{selected.phone || '—'}</span></p>
                   </div>
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#F4F7F8] text-[12px] font-extrabold text-[#0E7490]">{initials(selected)}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#047857]">{initials(selected)}</span>
                 </div>
                 <div className="space-y-3 px-4 py-3">
                 {cautionLine(selected) && (
-                  <div className="rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] p-3 text-[12px] text-[#DC2626]">
-                    <p className="mb-1 font-bold">ملاحظة طبية</p>
+                  <div className="rounded-2xl border border-[#F7D3D3] bg-[#FEF2F2] p-3 text-[12px] text-[#DC2626]">
+                    <p className="mb-1 font-bold">تنبيه صحي</p>
                     <p>{cautionLine(selected)}</p>
                   </div>
                 )}
-                <div className="rounded-lg border border-[#C9EEE0] bg-[#ECFDF5] p-3">
-                  <p className="text-[12px] font-bold text-[#047857]">الإقرار</p>
+                <div className="rounded-2xl border border-[#C9EEE0] bg-[#ECFDF5] p-3">
+                  <p className="text-[12px] font-bold text-[#047857]">الموافقة</p>
                   {selected.adsStamp?.signature ? (
-                    <p className="mt-1 text-[11px] text-[#047857]">موقّع{selected.adsStamp.stampedAt ? ` · ${new Date(selected.adsStamp.stampedAt).toLocaleDateString('ar')}` : ''}{selected.adsStamp.stampedBy ? ` · ${selected.adsStamp.stampedBy}` : ''}</p>
+                    <p className="mt-1 text-[11px] text-[#047857]">وقّعت{selected.adsStamp.stampedAt ? ` · ${new Date(selected.adsStamp.stampedAt).toLocaleDateString('ar')}` : ''}{selected.adsStamp.stampedBy ? ` · ${selected.adsStamp.stampedBy}` : ''}</p>
                   ) : (
-                    <p className="mt-1 text-[11px] text-[#047857]">بدون ختم إقرار</p>
+                    <p className="mt-1 text-[11px] text-[#047857]">لسا ما وقّعت</p>
                   )}
                 </div>
                 <div>
-                  <p className="mb-2 text-[12px] font-bold text-[#334155]">آخر الزيارات</p>
-                  {(selected.sessions || []).length === 0 && <p className="text-[12px] text-[#94A3B8]">لا جلسات بعد.</p>}
+                  <p className="mb-2 text-[12px] font-bold text-[#334155]">آخر جلساتها</p>
+                  {(selected.sessions || []).length === 0 && <p className="text-[12px] text-[#5F6F7E]">لسا ما عملت جلسة.</p>}
                   {(selected.sessions || []).slice().sort((a, b) => new Date(b.recordedAt || 0) - new Date(a.recordedAt || 0)).slice(0, 4).map((s) => (
-                    <div key={s.id || s.recordedAt} className="border-b border-[#EDF1F4] py-2 last:border-0">
+                    <div key={s.id || s.recordedAt} className="border-b border-[#EDF5F0] py-2 last:border-0">
                       <p className="text-[13px] font-bold text-[#0F172A]">{s.serviceTitle || s.serviceName || 'جلسة'}</p>
                       <p className="text-[11px] text-[#64748B]">{String(s.recordedAt || s.date || '').slice(0, 10)}{s.note ? ` · ${s.note}` : ''}</p>
                     </div>
                   ))}
                 </div>
-                <button type="button" onClick={() => navigate(`/customers/${selected.id}`)} className="w-full rounded-lg bg-[#059669] py-2.5 text-[13px] font-bold text-white hover:bg-[#047857]">الملف</button>
+                <button type="button" onClick={() => navigate(`/customers/${selected.id}`)} className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">افتحي ملفها</button>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => { setEditing(selected); setShowModal(true); }} className="rounded-lg border border-[#E4EAEE] bg-white py-2 text-[11.5px] font-bold text-[#334155] hover:border-[#0FA3A3]">تعديل</button>
-                  <button type="button" onClick={(e) => handleDelete(selected.id, e)} className="rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] py-2 text-[11.5px] font-bold text-[#DC2626]">حذف</button>
+                  <button type="button" onClick={() => { setEditing(selected); setShowModal(true); }} className="rounded-full border border-[#DCEBE2] bg-white py-2 text-[11.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">تعديل</button>
+                  <button type="button" onClick={(e) => handleDelete(selected.id, e)} className="rounded-full border border-[#F7D3D3] bg-[#FEF2F2] py-2 text-[11.5px] font-bold text-[#DC2626]">حذف</button>
                 </div>
                 </div>
               </aside>
@@ -456,7 +454,7 @@ const Customers = () => {
         onClose={() => { setShowModal(false); setEditing(null); }}
         onSubmit={persist}
         initial={editing}
-        title={editing ? 'تعديل العميلة' : 'عميلة جديدة'}
+        title={editing ? 'تعديل الزبونة' : 'زبونة جديدة'}
       />
     </div>
   );

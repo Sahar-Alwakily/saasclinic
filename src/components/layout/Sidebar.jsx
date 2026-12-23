@@ -39,11 +39,11 @@ const NAV = [
   },
   {
     to: '/customers',
-    label: 'العميلات',
+    label: 'الزبونات',
     icon: FaUsers,
     admin: true,
     children: [
-      { to: '/customers', label: 'كل العميلات' },
+      { to: '/customers', label: 'كل الزبونات' },
       { to: '/treatments', label: 'متابعة العلاجات', cap: 'treatments' },
     ],
   },

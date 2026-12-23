@@ -14,11 +14,6 @@ import {
 const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] leading-relaxed outline-none transition focus:border-[#059669] focus:bg-white';
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
-const VAR_HINT = {
-  waitlist: '{{1}} الاسم · {{2}} العيادة · {{3}} التاريخ والساعة · {{4}} رابط الموافقة',
-  followup: '{{1}} الاسم · {{2}} العيادة · {{3}} آخر زيارة · {{4}} رابط الحجز',
-};
-
 const SAMPLE_BY_EVENT = {
   waitlist: { 3: '28/10/2026 10:00 ص', 4: 'رابط الموافقة' },
   followup: { 3: 'زيارة سابقة', 4: 'رابط الحجز' },
@@ -84,8 +79,8 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
     try {
       const fn = httpsCallable(functions, 'submitWaReminderTemplate');
       const res = await fn({ clinicId, eventId, body });
-      if (res.data?.ok) toast.success('انبعتت لموافقة واتساب');
-      else toast.info(res.data?.error || 'واتساب لسا ما وافقت');
+      if (res.data?.ok) toast.success('انبعتت لموافقة المنصة');
+      else toast.info(res.data?.error || 'المنصة لسا ما وافقت');
     } catch (err) {
       toast.error(err.message || 'ما قدرنا نبعتها، الخادم لسا مو جاهز');
     } finally {
@@ -166,20 +161,19 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
               onChange={(e) => setDrafts((d) => ({ ...d, [ev.id]: e.target.value }))}
               onBlur={() => saveLocal(ev.id, { body: rec.body, enabled: rec.enabled !== false })}
             />
-            <p className="text-[11px] text-[#5F6F7E]">الكلمات اللي بتتبدل لحالها: {VAR_HINT[ev.id] || '{{1}} الاسم · {{2}} العيادة · {{3}} التاريخ · {{4}} الساعة'}</p>
             <div className="rounded-2xl border border-[#C9EEE0] bg-[#ECFDF5] p-3.5 text-[12.5px] leading-relaxed text-[#065F46]" dir="rtl">
               <p className="mb-1 text-[10.5px] font-extrabold text-[#047857]">هيك بتوصل الزبونة</p>
               {preview}
             </div>
-            {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">ناطرة موافقة واتساب، ما بتنبعت قبل ما توافق عليها.</p>}
-            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">واتساب رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}. عدّلي الكلام وابعتيها مرة ثانية.</p>}
-            {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب أو حدّثي الحالة.</p>}
+            {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">ناطرة موافقة المنصة، ما بتنبعت قبل ما توافق عليها.</p>}
+            {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}. عدّلي الكلام وابعتيها مرة ثانية.</p>}
+            {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب أو حدّثي الحالة لموافقة المنصة.</p>}
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={!!busy || !connected} onClick={() => submit(ev.id, rec.body)} className="rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40">
-                {busy === ev.id ? 'عم تنبعت…' : rec.contentSid ? 'ابعتيها للموافقة مرة ثانية' : 'ابعتيها لموافقة واتساب'}
+                {busy === ev.id ? 'عم تنبعت…' : rec.contentSid ? 'ابعتيها لموافقة المنصة مرة ثانية' : 'ابعتيها لموافقة المنصة'}
               </button>
               <button type="button" disabled={!!busy || !rec.contentSid} onClick={() => sync(ev.id)} className="rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] disabled:opacity-40">
-                حدّثي الحالة
+                حدّثي الحالة لموافقة المنصة
               </button>
             </div>
           </article>

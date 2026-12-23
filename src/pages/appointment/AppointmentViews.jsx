@@ -20,47 +20,12 @@ import {
   formatDurationAr, formatHms, clockLabel, monthPrefixFromYmd, monthTitleAr,
 } from '../../utils/staffHours';
 
-const field = 'w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]';
-const panel = 'rounded-xl border border-[#E4EAEE] bg-white';
-const seg = (on) => `rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors ${on ? 'bg-[#ECFEFF] text-[#0E7490]' : 'text-[#64748B] hover:text-[#334155]'}`;
 
 const WAIT_STATUS = {
   waiting: { label: 'لسا ناطرة', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
   offered: { label: 'وصلها عرض', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
   booked: { label: 'أخذت موعد', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
 };
-
-function StatStrip({ items }) {
-  return (
-    <section className="grid grid-cols-2 border-y border-[#E4EAEE] lg:grid-cols-4">
-      {items.map((it, i) => (
-        <div
-          key={it.label}
-          className={[
-            'px-5 py-4',
-            i % 2 === 1 ? 'border-s border-[#E4EAEE]' : '',
-            i > 1 ? 'border-t border-[#E4EAEE]' : '',
-            'lg:border-t-0',
-            i > 0 ? 'lg:border-s lg:border-[#E4EAEE]' : '',
-          ].join(' ')}
-        >
-          <p className="text-[11px] text-[#64748B]">{it.label}</p>
-          <p className="mt-1.5 text-[30px] font-light leading-none tabular-nums tracking-tight" style={{ color: it.accent }}>{it.value}</p>
-          {it.note && <p className="mt-1.5 truncate text-[10.5px] text-[#7C8A99]">{it.note}</p>}
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function EmptyNote({ title, hint }) {
-  return (
-    <div className="px-5 py-10 text-center">
-      <p className="text-[12.5px] font-bold text-[#334155]">{title}</p>
-      {hint && <p className="mt-1 text-[11px] text-[#94A3B8]">{hint}</p>}
-    </div>
-  );
-}
 
 function waitAgo(ts) {
   if (!ts) return '';
@@ -788,6 +753,7 @@ export function AttendanceView() {
   const [byDate, setByDate] = useState({});
   const [now, setNow] = useState(() => Date.now());
   const [tab, setTab] = useState('clients');
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const todayApts = d.appointments.filter((a) => a.date === d.todayStr);
   const expected = todayApts
     .filter((a) => BOOKABLE_STATUSES.includes(a.status))
@@ -837,7 +803,7 @@ export function AttendanceView() {
     const row = attendance[person.id];
     const open = openShift(row);
     if (kind === 'start') {
-      if (open) return toast.info('العمل بدأ مسبقاً — أغلقي الوردية قبل بدء واحدة جديدة');
+      if (open) return toast.info('هي بالشغل أصلاً — خلّصي شغلها بالأول');
       await update(ref(database, dayPath), {
         userId: person.id,
         name: person.name || '',
@@ -845,111 +811,122 @@ export function AttendanceView() {
         category: person.category || '',
       });
       await push(ref(database, `${dayPath}/shifts`), { startAt: Date.now(), endAt: null });
-      toast.success(`بدأ العمل الساعة ${clockLabel(Date.now())}`);
+      toast.success(`بلّشت شغل الساعة ${clockLabel(Date.now())}`);
     } else {
       if (!open?.id || open.id === 'legacy') {
         if (row?.inAt && !row?.outAt) {
           await update(ref(database, dayPath), { outAt: Date.now() });
-          toast.success(`أُغلق العمل الساعة ${clockLabel(Date.now())}`);
+          toast.success(`خلّصت شغل الساعة ${clockLabel(Date.now())}`);
           return;
         }
-        return toast.info('ابدئي العمل أولاً حتى تُسجَّل ساعة الدخول');
+        return toast.info('بلّشي شغلها بالأول عشان تتسجّل ساعة الدخول');
       }
       await update(ref(database, `${dayPath}/shifts/${open.id}`), { endAt: Date.now() });
-      toast.success(`أُغلق العمل الساعة ${clockLabel(Date.now())}`);
+      toast.success(`خلّصت شغل الساعة ${clockLabel(Date.now())}`);
     }
   };
 
   const markClient = async (apt, status) => {
     await d.patchApt(apt, { status }, { action: 'status', from: apt.status, to: status });
-    toast.success(status === 'attended' ? 'سُجّل حضور العلاج' : 'سُجّل عدم الحضور');
+    toast.success(status === 'attended' ? 'تسجّلت إنها إجت' : 'تسجّلت إنها ما إجت');
   };
 
+  const stats = [
+    { label: 'ناطرة تجي', value: expected.length, note: 'مواعيد اليوم اللي لسا ما إجت', accent: '#B45309' },
+    { label: 'إجت', value: arrived.length, note: 'إجت اليوم', accent: '#059669' },
+    { label: 'ما إجت', value: missed.length, note: 'ما إجت لموعدها', accent: '#DC2626' },
+    { label: 'بالشغل هسا', value: workingCount, note: 'موظفات بالشغل هسا', accent: '#047857' },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-        </div>
-        <Link to="/appointments" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">التقويم</Link>
+      <header className="flex items-center gap-2">
+        <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
+        <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">أوقات فاضية</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زبونات بدون موعد</Link>
       </header>
 
-      <StatStrip
-        items={[
-          { label: 'بانتظار الحضور', value: expected.length, note: 'معلّق · مؤكد · معاد جدولته', accent: '#0FA3A3' },
-          { label: 'حضرت', value: arrived.length, note: 'سُجّل حضور العلاج', accent: '#059669' },
-          { label: 'لم تحضر', value: missed.length, note: 'غياب اليوم', accent: '#DC2626' },
-          { label: 'في العمل الآن', value: workingCount, note: 'ورديات مفتوحة', accent: '#B45309' },
-        ]}
-      />
+      <section aria-label="مؤشرات الحضور" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {stats.map((it) => (
+          <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
+              {it.label}
+            </p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: it.accent }}>{it.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{it.note}</p>
+          </div>
+        ))}
+      </section>
 
-      <div className={`${panel} flex flex-wrap items-center gap-2 px-3 py-2.5`}>
-        <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
+      <div className="flex items-center gap-2">
+        <div className="grid flex-1 grid-cols-2 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1">
           {[
-            { id: 'clients', label: 'العميلات', n: expected.length + arrived.length + missed.length },
-            { id: 'staff', label: 'الفريق', n: people.length },
+            { id: 'clients', label: 'الزبونات', n: expected.length + arrived.length + missed.length },
+            { id: 'staff', label: 'الموظفات', n: people.length },
           ].map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={seg(tab === t.id)}>
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`min-w-0 truncate rounded-full px-2 py-1.5 text-[12px] font-bold transition sm:text-[12.5px] ${tab === t.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}>
               {t.label} <span className="tabular-nums">{t.n}</span>
             </button>
           ))}
         </div>
-        <span className="ms-auto text-[10.5px] text-[#94A3B8]">{clockLabel(now)}</span>
+        <span className="shrink-0 rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11.5px] font-bold tabular-nums text-[#4B5D6E]">{clockLabel(now)}</span>
       </div>
 
       {tab === 'clients' && (
-        <div className="space-y-3">
-          {expected.map((a) => (
-            <article key={a.id} className="relative overflow-hidden rounded-xl border border-[#E4EAEE] bg-white px-4 py-3">
-              <span className="absolute inset-y-0 start-0 w-[3px] bg-[#0FA3A3]" />
-              <div className="flex flex-col gap-3 ps-1.5 sm:flex-row sm:items-center">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ECFEFF] text-[11.5px] font-bold text-[#0E7490]">
-                  {(a.customerName || 'ع').trim().charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold text-[#0F172A]">{a.customerName}</p>
-                  <p className="mt-0.5 text-[10.5px] tabular-nums text-[#64748B]">{a.time} · {a.service || '—'}{a.specialistName ? ` · ${a.specialistName}` : ''}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => markClient(a, 'attended')} className="rounded-lg bg-[#059669] px-3 py-1.5 text-[11.5px] font-bold text-white transition-colors hover:bg-[#047857]">حضرت</button>
-                  <button type="button" onClick={() => markClient(a, 'noshow')} className="rounded-lg border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1.5 text-[11.5px] font-bold text-[#DC2626] transition-colors hover:border-[#DC2626]">لم تحضر</button>
-                </div>
-              </div>
-            </article>
-          ))}
-          {!expected.length && (
-            <div className={panel}>
-              <EmptyNote title="لا مواعيد تنتظر الحضور اليوم" hint="المعلّق والمؤكد والمُعاد جدولته يظهر هنا." />
+        <div className="space-y-3 sm:space-y-4">
+          <section className={`${card} overflow-hidden`}>
+            <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
+              <h2 className="text-[14px] font-extrabold">ناطرة تجي اليوم</h2>
+              <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#B45309]">{expected.length}</span>
             </div>
-          )}
+            <div className="grid gap-2 p-3">
+              {expected.map((a) => (
+                <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#047857]">
+                    {(a.customerName || 'ز').trim().charAt(0)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-bold text-[#0F172A]">{a.customerName}</p>
+                    <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{a.time} · {a.service || '—'}{a.specialistName ? ` · ${a.specialistName}` : ''}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1.5">
+                    <button type="button" onClick={() => markClient(a, 'attended')} className="rounded-full bg-[#059669] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#047857]">إجت</button>
+                    <button type="button" onClick={() => markClient(a, 'noshow')} className="rounded-full border border-[#F7D3D3] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#DC2626] transition hover:bg-[#FEF2F2]">ما إجت</button>
+                  </div>
+                </div>
+              ))}
+              {!expected.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في زبونة ناطرة تجي اليوم.</p>}
+            </div>
+          </section>
+
           {arrived.length > 0 && (
-            <section className={`${panel} overflow-hidden`}>
-              <div className="flex items-center gap-2 border-b border-[#E4EAEE] px-4 py-3">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
-                <h3 className="text-[12.5px] font-extrabold text-[#334155]">حضرت للعلاج</h3>
-                <span className="ms-auto text-[11px] font-bold tabular-nums text-[#047857]">{arrived.length}</span>
+            <section className={`${card} overflow-hidden`}>
+              <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
+                <h3 className="text-[14px] font-extrabold">إجت اليوم</h3>
+                <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{arrived.length}</span>
               </div>
-              <div className="divide-y divide-[#EDF1F4]">
+              <div className="divide-y divide-[#EDF5F0] px-4">
                 {arrived.map((a) => (
-                  <p key={a.id} className="px-4 py-2 text-[11.5px] text-[#334155]"><span className="tabular-nums text-[#64748B]">{a.time}</span> · {a.customerName} · <span className="text-[#94A3B8]">{a.service || '—'}</span></p>
+                  <p key={a.id} className="truncate py-2.5 text-[12.5px] text-[#334155]"><span className="font-bold tabular-nums text-[#047857]">{a.time}</span> · {a.customerName} · <span className="text-[#5F6F7E]">{a.service || '—'}</span></p>
                 ))}
               </div>
             </section>
           )}
+
           {missed.length > 0 && (
-            <section className={`${panel} overflow-hidden`}>
-              <div className="flex items-center gap-2 border-b border-[#E4EAEE] px-4 py-3">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                <h3 className="text-[12.5px] font-extrabold text-[#334155]">لم تحضر</h3>
-                <span className="ms-auto text-[11px] font-bold tabular-nums text-[#DC2626]">{missed.length}</span>
+            <section className={`${card} overflow-hidden`}>
+              <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
+                <h3 className="text-[14px] font-extrabold">ما إجت</h3>
+                <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#DC2626]">{missed.length}</span>
               </div>
-              <div className="divide-y divide-[#EDF1F4]">
+              <div className="divide-y divide-[#EDF5F0] px-4">
                 {missed.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between gap-2 px-4 py-2 text-[11.5px]">
-                    <span className="truncate text-[#334155]"><span className="tabular-nums text-[#64748B]">{a.time}</span> · {a.customerName}</span>
+                  <div key={a.id} className="flex items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                    <span className="min-w-0 truncate text-[#334155]"><span className="font-bold tabular-nums text-[#DC2626]">{a.time}</span> · {a.customerName}</span>
                     {!a.noshowFollowupSent && (
-                      <button type="button" className="shrink-0 text-[11px] font-bold text-[#DC2626] hover:text-[#B91C1C]" onClick={() => d.followNoshow(a)}>متابعة واتساب</button>
+                      <button type="button" className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>ابعتي واتساب</button>
                     )}
                   </div>
                 ))}
@@ -960,7 +937,7 @@ export function AttendanceView() {
       )}
 
       {tab === 'staff' && (
-        <div className="space-y-3">
+        <div className="space-y-3 sm:space-y-4">
           {people.map((s) => {
             const row = attendance[s.id];
             const shifts = shiftsFromDay(row);
@@ -970,70 +947,69 @@ export function AttendanceView() {
             const days = monthDaysPresent(byDate, s.id, monthKey);
             const liveMs = open ? shiftMs(open, now) : todayMs;
             return (
-              <article key={s.id} className="relative overflow-hidden rounded-xl border border-[#E4EAEE] bg-white px-4 py-3.5">
-                {open && <span className="absolute inset-y-0 start-0 w-[3px] bg-[#059669]" />}
-                <div className="flex items-start gap-3 ps-1.5">
-                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[11.5px] font-bold ${open ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#F4F7F8] text-[#475569]'}`}>
+              <article key={s.id} className={`${card} p-4`}>
+                <div className="flex items-center gap-3">
+                  <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[12px] font-extrabold ${open ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#F4F7F8] text-[#5F6F7E]'}`}>
                     {(s.name || 'م').trim().charAt(0)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold text-[#0F172A]">{s.name}{s.id === user?.uid ? ' · أنتِ' : ''}</p>
+                    <p className="truncate text-[13.5px] font-bold text-[#0F172A]">{s.name}{s.id === user?.uid ? ' · أنتِ' : ''}</p>
                     {open ? (
-                      <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-bold text-[#047857]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> في العمل منذ {clockLabel(open.startAt)}
+                      <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-bold text-[#047857]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> بالشغل من {clockLabel(open.startAt)}
                       </p>
                     ) : shifts.length ? (
-                      <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">آخر إغلاق {clockLabel(shifts[shifts.length - 1].endAt)}</p>
+                      <p className="mt-0.5 text-[11.5px] text-[#5F6F7E]">خلّصت آخر مرة {clockLabel(shifts[shifts.length - 1].endAt)}</p>
                     ) : (
-                      <p className="mt-0.5 text-[10.5px] text-[#94A3B8]">لم يبدأ العمل بعد</p>
+                      <p className="mt-0.5 text-[11.5px] text-[#5F6F7E]">لسا ما بلّشت شغل</p>
                     )}
                   </div>
-                  <div className="flex shrink-0 flex-col gap-2">
-                    <button type="button" onClick={() => stamp(s, 'start')} disabled={!!open} className="rounded-lg bg-[#059669] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-40">
-                      بدء العمل
+                  <div className="flex shrink-0 gap-1.5">
+                    <button type="button" onClick={() => stamp(s, 'start')} disabled={!!open} className="rounded-full bg-[#059669] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40">
+                      بلّشت شغل
                     </button>
-                    <button type="button" onClick={() => stamp(s, 'close')} disabled={!open} className="rounded-lg border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490] disabled:opacity-40">
-                      إغلاق العمل
+                    <button type="button" onClick={() => stamp(s, 'close')} disabled={!open} className="rounded-full border border-[#DCEBE2] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] disabled:opacity-40">
+                      خلّصت شغل
                     </button>
                   </div>
                 </div>
-                <div className="mt-3 rounded-lg border border-[#EDF1F4] bg-[#FAFCFC] px-4 py-3 text-center">
-                  <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#94A3B8]">{open ? 'الوردية الحالية' : 'عداد اليوم'}</p>
-                  <p className={`mt-1 text-[30px] font-light leading-none tabular-nums ${open ? 'text-[#047857]' : 'text-[#334155]'}`} dir="ltr">{formatHms(liveMs)}</p>
-                  <p className="mt-2 text-[10.5px] text-[#94A3B8]">اليوم {formatDurationAr(todayMs)} · الشهر {formatDurationAr(monthMs)}</p>
+                <div className="mt-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-4 py-3 text-center">
+                  <p className="text-[11px] font-bold text-[#5F6F7E]">{open ? 'شغلها هسا' : 'شغل اليوم'}</p>
+                  <p className={`mt-1 text-[28px] font-extrabold leading-none tabular-nums ${open ? 'text-[#047857]' : 'text-[#334155]'}`} dir="ltr">{formatHms(liveMs)}</p>
+                  <p className="mt-2 text-[11.5px] text-[#5F6F7E]">اليوم {formatDurationAr(todayMs)} · الشهر {formatDurationAr(monthMs)}</p>
                 </div>
                 {shifts.length > 0 && (
-                  <ul className="mt-3 space-y-1 border-t border-[#EDF1F4] pt-2 text-[10.5px] text-[#64748B]">
+                  <ul className="mt-3 space-y-1 border-t border-[#EDF5F0] pt-2.5 text-[11.5px] text-[#5F6F7E]">
                     {shifts.map((sh) => (
                       <li key={sh.id} className="tabular-nums">
-                        دخول {clockLabel(sh.startAt)}
-                        {sh.endAt ? ` → إغلاق ${clockLabel(sh.endAt)} · ${formatDurationAr(sh.endAt - sh.startAt)}` : ' → ما زالت في العمل'}
+                        بلّشت {clockLabel(sh.startAt)}
+                        {sh.endAt ? ` ← خلّصت ${clockLabel(sh.endAt)} · ${formatDurationAr(sh.endAt - sh.startAt)}` : ' ← لسا بالشغل'}
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="mt-2 text-[10.5px] text-[#94A3B8]">{monthTitleAr(monthKey)}: {formatDurationAr(monthMs)} · {days} يوم حضور</p>
+                <p className="mt-2 text-[11.5px] text-[#5F6F7E]">{monthTitleAr(monthKey)}: {formatDurationAr(monthMs)} · {days} يوم شغل</p>
               </article>
             );
           })}
           {!people.length && (
-            <div className={panel}>
-              <EmptyNote title="لا حسابات فريق في السجل" />
-            </div>
+            <div className={`${card} px-5 py-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في موظفات هون بعد.</div>
           )}
-          <section className={`${panel} overflow-hidden`}>
-            <div className="border-b border-[#E4EAEE] px-4 py-3">
-              <h3 className="text-[12.5px] font-extrabold text-[#334155]">ساعات {monthTitleAr(monthKey)}</h3>
-            </div>
-            <div className="divide-y divide-[#EDF1F4] px-4">
-              {people.map((s) => (
-                <div key={s.id} className="flex justify-between py-2 text-[11.5px]">
-                  <span className="text-[#334155]">{s.name}</span>
-                  <b className="font-bold tabular-nums text-[#047857]">{formatDurationAr(monthWorkedMs(byDate, s.id, monthKey, now))}</b>
-                </div>
-              ))}
-            </div>
-          </section>
+          {people.length > 0 && (
+            <section className={`${card} overflow-hidden`}>
+              <div className="border-b border-[#E3EFE7] px-4 py-3">
+                <h3 className="text-[14px] font-extrabold">شغل {monthTitleAr(monthKey)}</h3>
+              </div>
+              <div className="divide-y divide-[#EDF5F0] px-4">
+                {people.map((s) => (
+                  <div key={s.id} className="flex justify-between gap-2 py-2.5 text-[12.5px]">
+                    <span className="min-w-0 truncate text-[#334155]">{s.name}</span>
+                    <b className="shrink-0 font-extrabold tabular-nums text-[#047857]">{formatDurationAr(monthWorkedMs(byDate, s.id, monthKey, now))}</b>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

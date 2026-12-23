@@ -14,7 +14,7 @@ const TITLES = [
   ['/appointments/schedule', 'دوام الموظفات'],
   ['/appointments/attendance', 'الحضور'],
   ['/appointments', 'المواعيد'],
-  ['/customers', 'العميلات'],
+  ['/customers', 'الزبونات'],
   ['/services', 'الخدمات'],
   ['/treatments', 'متابعة العلاجات'],
   ['/products', 'المنتجات'],

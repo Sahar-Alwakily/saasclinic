@@ -273,7 +273,7 @@ const AppointmentsCalendar = () => {
             </Link>
           )}
           <Link to="/appointments/attendance" className={shortcut}>
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" /> سجل الحضور
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" /> الحضور
           </Link>
           <Link to="/appointments/schedule" className={shortcut}>
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#94A3B8]" /> جدول الموظفات
