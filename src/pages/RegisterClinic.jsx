@@ -11,7 +11,8 @@ const Icon = ({ name, className = '' }) => (
   <span className={`ms ${className}`} aria-hidden="true">{name}</span>
 );
 
-const fieldClass = 'w-full pe-10 ps-3 py-2.5 bg-[#F6FBF7]/60 border border-[#DCEBE2] rounded-xl text-sm text-[#1E2229] outline-none focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669]';
+// الأيقونة ثابتة على اليمين دايماً (اتجاهها ltr)، فالحشوة اليمين أكبر حتى الكلام ما يتداخل معها
+const fieldClass = 'w-full pr-10 pl-3 py-2.5 bg-[#F6FBF7]/60 border border-[#DCEBE2] rounded-xl text-sm text-[#1E2229] outline-none focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669]';
 
 const RegisterClinic = () => {
   const navigate = useNavigate();
@@ -195,7 +196,7 @@ const Field = ({ icon, label, required, children }) => (
     </span>
     {React.Children.count(children) === 1 && children.props?.className?.includes('relative') ? children : (
       <span className="relative block">
-        <Icon name={icon} className="!text-[18px] absolute top-3 end-3 text-[#8C93A0] pointer-events-none" />
+        <Icon name={icon} className="!text-[18px] absolute top-3 right-3 text-[#8C93A0] pointer-events-none" />
         {children}
       </span>
     )}
