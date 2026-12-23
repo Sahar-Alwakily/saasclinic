@@ -2,28 +2,28 @@ import { push, ref, set } from 'firebase/database';
 import { auth, database } from '../APIFirebase/firebase';
 
 export const SITE_REQUEST_TYPES = [
-  { id: 'website_design', label: 'تصميم الموقع' },
-  { id: 'website_products', label: 'منتجات الموقع' },
-  { id: 'website_blog', label: 'مدونة الموقع' },
-  { id: 'website_custom', label: 'تخصيص الموقع' },
+  { id: 'website_design', label: 'شكل الموقع' },
+  { id: 'website_products', label: 'منتجات بالموقع' },
+  { id: 'website_blog', label: 'مقالات الموقع' },
+  { id: 'website_custom', label: 'تعديل خاص عالموقع' },
 ];
 
 export const REQUEST_TYPES = [
   ...SITE_REQUEST_TYPES,
-  { id: 'feature', label: 'ميزة جديدة' },
-  { id: 'staff_branch', label: 'حسابات أو فروع إضافية' },
-  { id: 'subscription_upgrade', label: 'ترقية اشتراك' },
-  { id: 'support', label: 'دعم تقني' },
-  { id: 'other', label: 'طلب آخر' },
+  { id: 'feature', label: 'إضافة جديدة' },
+  { id: 'staff_branch', label: 'موظفات أو فروع زيادة' },
+  { id: 'subscription_upgrade', label: 'باقة أكبر' },
+  { id: 'support', label: 'مشكلة بالموقع' },
+  { id: 'other', label: 'شي ثاني' },
 ];
 
 export const REQUEST_STATUS = {
   new: 'جديد',
-  review: 'قيد المراجعة',
-  progress: 'قيد التنفيذ',
-  waiting: 'بانتظار العيادة',
-  completed: 'مكتمل',
-  rejected: 'مرفوض',
+  review: 'عم يراجعوه',
+  progress: 'عم يشتغلوا عليه',
+  waiting: 'ناطرين ردك',
+  completed: 'خلص',
+  rejected: 'انرفض',
 };
 
 export function typeLabel(id) {

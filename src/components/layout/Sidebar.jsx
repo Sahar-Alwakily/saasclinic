@@ -90,7 +90,6 @@ const NAV = [
     admin: true,
     children: [
       { to: '/staff', label: 'الموظفات' },
-      { to: '/appointments/schedule', label: 'دوام الموظفات' },
       { to: '/branches', label: 'الفروع' },
     ],
   },
