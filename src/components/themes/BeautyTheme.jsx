@@ -198,7 +198,7 @@ export default function BeautyTheme({
       {whyChooseUs && (
         <section className="px-5 pb-20">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-display text-4xl mb-4">{whyChooseUsTitle || "لماذا تختارين عيادتنا؟"}</h2>
+            <h2 className="font-display text-4xl mb-4">{whyChooseUsTitle || "لماذا تختارين محلنا؟"}</h2>
             <p className="text-lg leading-relaxed opacity-80">{whyChooseUs}</p>
           </div>
         </section>

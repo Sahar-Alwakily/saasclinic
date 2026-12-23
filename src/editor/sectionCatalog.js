@@ -34,8 +34,8 @@ const DEFAULT_SETTINGS = {
   },
   branches: { title: 'فروع العيادة' },
   contact: { title: 'تواصلي معنا', phone: '', address: '', mapEmbed: '' },
-  whyChooseUs: { title: 'لماذا تختارين عيادتنا؟', description: '', features: [] },
-  whatsappCta: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لعيادتكِ — بدون وسيط.' },
+  whyChooseUs: { title: 'لماذا تختارين محلنا؟', description: '', features: [] },
+  whatsappCta: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
 };
 
 /** حقول اللوحة حسب النوع */

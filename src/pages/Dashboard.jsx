@@ -277,7 +277,7 @@ const Dashboard = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-[24px] font-extrabold leading-snug sm:text-[28px]">{greet}، {who}</h1>
-            <p className="mt-1 text-[13px] text-[#4B5D6E]">نظرة سريعة على عيادتك اليوم — كل شي مهم بمكان واحد.</p>
+            <p className="mt-1 text-[13px] text-[#4B5D6E]">نظرة سريعة على محلك اليوم — كل شي مهم بمكان واحد.</p>
           </div>
           <div className="flex items-center gap-2">
             <Link

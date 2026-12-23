@@ -7,7 +7,7 @@ import { useSectionSkin } from './sectionSkin';
 export default function SectionWhyChooseUs({ settings = {} }) {
   const { clinic, themeVariant, primaryColor } = useTheme();
   const skin = useSectionSkin();
-  const title = settings.title || clinic?.whyChooseUsTitle || 'لماذا تختارين عيادتنا؟';
+  const title = settings.title || clinic?.whyChooseUsTitle || 'لماذا تختارين محلنا؟';
   const description = settings.description || clinic?.whyChooseUs || '';
   const features = Array.isArray(settings.features) ? settings.features.filter(Boolean) : [];
   if (!description && !features.length) return null;

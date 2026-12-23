@@ -97,7 +97,7 @@ const RegisterClinic = () => {
               </div>
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold leading-snug">
-                  {arabic ? <>ابدئي بتشغيل عيادتكِ <br /><span className="text-[#C5A880]">بمعايير فندقية وطبية راقية.</span></> : t('register.title')}
+                  {arabic ? <>ابدئي بتشغيل محلك <br /><span className="text-[#C5A880]">بمعايير فندقية وطبية راقية.</span></> : t('register.title')}
                 </h2>
                 <p className="text-white/80 text-xs sm:text-sm leading-relaxed mt-3">
                   {arabic ? 'منظومة سحابية تربط جدول المواعيد، سجلات الزبونات وزبونات بدون موعد بتعبّي الوقت الفاضي.' : t('register.trial', { n: trialDays })}

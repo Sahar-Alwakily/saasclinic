@@ -739,7 +739,7 @@ export function RemindersView() {
           <label className="block text-[12px] font-bold text-[#334155]">توقيت العيادة
             <input value={d.form.timezone} onChange={(e) => d.setForm({ ...d.form, timezone: e.target.value })} className={`${softField} mt-1.5`} />
           </label>
-          <p className="text-[11px] text-[#5F6F7E]">هاي القواعد لعيادتك بس.</p>
+          <p className="text-[11px] text-[#5F6F7E]">هاي القواعد لمحلك بس.</p>
           <button type="button" onClick={d.savePolicy} className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">حفظ القواعد</button>
         </section>
       </div>

@@ -78,7 +78,7 @@ const OUTCOMES = [
 const MODULES = [
   { icon: 'calendar_month', title: 'إدارة المواعيد والغرف المزدوجة', body: 'جدولة غرف الليزر، غرف الحقن، وجلسات الرتوش بدون تداخل.', active: true },
   { icon: 'medical_information', title: 'الملف الطبي والسجل (EMR)', body: 'توثيق أنواع المواد، جرعات الفيلر، وإقرارات المريضة الرقمية.' },
-  { icon: 'mark_chat_unread', title: 'بوابة حجز مستقلة وأتمتة الواتساب', body: 'صفحة خاصة بعيادتك وتأكيدات فورية برقم الواتساب الرسمي.' },
+  { icon: 'mark_chat_unread', title: 'بوابة حجز مستقلة وأتمتة الواتساب', body: 'صفحة خاصة بمحلك وتأكيدات فورية برقم الواتساب الرسمي.' },
   { icon: 'monitoring', title: 'تحليلات الأداء وإيرادات الأجهزة', body: 'ساعات إشغال الأجهزة الطبية، أكثر الخدمات طلباً، وأرباح الفروع.' },
 ];
 
@@ -265,7 +265,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <span className="mono text-xs font-semibold tracking-wider text-emerald-700 uppercase bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">المميزات والخدمات</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر عيادتك بذكاء، وامنح زبوناتك تجربة استثنائية!</h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر محلك بذكاء، وامنح زبوناتك تجربة استثنائية!</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-5">
             {OUTCOMES.map((item, index) => {
@@ -350,7 +350,7 @@ const LandingPage = () => {
               <div className="lg:col-span-7">
                 <span className="text-emerald-400 mono text-xs font-semibold tracking-wider uppercase">Focus & Precision</span>
                 <h3 className="text-2xl sm:text-3xl font-bold mt-2 tracking-tight">صُمم حصراً للمجال التجميلي </h3>
-                <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">ابتعدنا تماماً عن تعقيدات البرامج الطبية العامة القديمة وبرامج المستشفيات التقليدية لنبني بيئة عمل خفيفة تليق بفخامة عيادتك التجميلية وسرعة إيقاع يومك .</p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">ابتعدنا تماماً عن تعقيدات البرامج الطبية العامة القديمة وبرامج المستشفيات التقليدية لنبني بيئة عمل خفيفة تليق بفخامة محلك التجميلي وسرعة إيقاع يومك .</p>
                 <div className="mt-6 flex flex-wrap gap-2 text-xs">
                   {['عيادات الحقن والتجميل', 'مراكز إزالة الشعر بالليزر', 'عيادات العناية بالبشرة المتقدمة'].map((tag) => (
                     <span key={tag} className="bg-white/10 text-slate-200 px-3 py-1 rounded-md border border-white/10">{tag}</span>
@@ -374,7 +374,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="mono text-xs font-semibold tracking-wider text-[#006948] uppercase bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">باقات شفافة وبدون تعقيد</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">استثمار واضح ينمو بمرونة مع عيادتك</h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">استثمار واضح ينمو بمرونة مع محلك</h2>
             <p className="mt-3 text-slate-500 text-sm sm:text-base">جميع الباقات تبدأ بتجربة حرة لمدة {trialDays} يوماً كاملة لكافة الوحدات، بدون عقود إلزامية.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 items-stretch max-w-6xl mx-auto">
@@ -455,7 +455,7 @@ const LandingPage = () => {
       <section className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="bg-slate-900 rounded-2xl p-8 sm:p-12 text-center text-white border border-slate-800">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">ابدأ تشغيل عيادتك بمعايير  فائقة الدقة</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">ابدأ تشغيل محلك بمعايير  فائقة الدقة</h2>
             <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتعبّي أوقاتها الفاضية بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/register" className="w-full sm:w-auto bg-[#006948] hover:bg-[#00553a] text-white px-7 py-2.5 rounded-xl font-semibold text-xs">ابدأ {trialDays} يوماً مجاناً</Link>

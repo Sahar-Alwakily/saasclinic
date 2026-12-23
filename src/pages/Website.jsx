@@ -513,8 +513,8 @@ const Website = () => {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">كلام عن عيادتك</span>
-                <textarea rows={3} value={shapeForm.storeDescription} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, storeDescription: e.target.value }))} className={`${field} resize-none`} placeholder="سطرين عن عيادتك وشو بيميزها" />
+                <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">كلام عن محلك</span>
+                <textarea rows={3} value={shapeForm.storeDescription} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, storeDescription: e.target.value }))} className={`${field} resize-none`} placeholder="سطرين عن محلك وشو بيميزه" />
               </label>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

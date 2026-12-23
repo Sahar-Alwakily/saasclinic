@@ -99,7 +99,7 @@ const ConsoleChat = () => {
           <header className="px-4 py-3 bg-[#059669] text-white flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="font-product text-lg leading-none">مساعدة ذكية</p>
-              <p className="text-[11px] text-white/50 mt-1">اسأليها عن عيادتك بكلام عادي</p>
+              <p className="text-[11px] text-white/50 mt-1">اسأليها عن محلك بكلام عادي</p>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" className="p-2 rounded-lg hover:bg-white/10" aria-label="إغلاق" onClick={() => setOpen(false)}>

@@ -74,7 +74,7 @@ export default function SupportRequests() {
   const rejectedCount = mine.filter((r) => r.status === 'rejected').length;
 
   const kpis = [
-    { label: 'كل الطلبات', short: 'الطلبات', value: String(mine.length), note: 'طلبات عيادتك', accent: '#059669' },
+    { label: 'كل الطلبات', short: 'الطلبات', value: String(mine.length), note: 'طلبات محلك', accent: '#059669' },
     { label: 'لسا ناطرة', short: 'ناطرة', value: String(openCount), note: 'عم يشتغلوا عليها', accent: '#B45309' },
     { label: 'خلصت', short: 'خلصت', value: String(doneCount), note: 'طلبات خلصت', accent: '#059669' },
     { label: 'انرفضت', short: 'انرفضت', value: String(rejectedCount), note: 'طلبات انرفضت', accent: '#B91C1C' },

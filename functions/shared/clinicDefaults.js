@@ -38,7 +38,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'whyChooseUs',
       visible: true,
-      settings: { title: 'لماذا تختارين عيادتنا؟', description: '', features: [] },
+      settings: { title: 'لماذا تختارين محلنا؟', description: '', features: [] },
     },
     { id: newSectionId(), type: 'products', visible: true, settings: { title: 'بوتيك العناية' } },
     {
@@ -71,7 +71,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'whatsappCta',
       visible: true,
-      settings: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لعيادتكِ — بدون وسيط.' },
+      settings: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
     },
   ];
 }

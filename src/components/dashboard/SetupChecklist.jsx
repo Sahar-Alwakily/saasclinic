@@ -80,7 +80,7 @@ const SetupChecklist = () => {
     try {
       if (navigator.share) {
         try {
-          await navigator.share({ title: clinicInfo?.name || 'عيادتي', text: 'احجزي موعدك من هون', url: bookingUrl });
+          await navigator.share({ title: clinicInfo?.name || 'محلي', text: 'احجزي موعدك من هون', url: bookingUrl });
         } catch (err) {
           if (err?.name === 'AbortError') return; // ألغت بنفسها، ما منعلّمها خالصة
           await navigator.clipboard.writeText(bookingUrl);
@@ -112,13 +112,13 @@ const SetupChecklist = () => {
 
   return (
     <section
-      aria-label="تجهيز عيادتك"
+      aria-label="تجهيز محلك"
       className="min-w-0 rounded-3xl border border-[#C9EEE0] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5"
       dir="rtl"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-[16px] font-extrabold text-[#0F172A]">خلينا نجهّز عيادتك</h2>
+          <h2 className="text-[16px] font-extrabold text-[#0F172A]">خلينا نجهّز محلك</h2>
           <p className="mt-0.5 text-[12.5px] text-[#5F6F7E]">
             خلصتي {arNumber(state.doneCount)} من {arNumber(state.total)} — كم خطوة وبتصير زبوناتك يحجزوا لحالهن.
           </p>
