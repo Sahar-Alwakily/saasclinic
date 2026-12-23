@@ -251,9 +251,10 @@ const AppointmentsCalendar = () => {
     if (apt.date) pickDate(new Date(`${apt.date}T12:00:00`));
   };
 
-  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const card = 'rounded-2xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl';
   const ghost = 'hidden shrink-0 sm:inline-flex items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2.5 text-[13px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
-  const seg = (on) => `shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition ${on ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`;
+  const seg = (on) => `shrink-0 rounded-full px-3 py-1.5 text-[12px] font-bold transition sm:px-4 sm:py-2 sm:text-[12.5px] ${on ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`;
+  const shortcut = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DCEBE2] bg-white px-3 py-1.5 text-[12px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857] sm:gap-2 sm:px-4 sm:py-2 sm:text-[12.5px]';
   const bookedHours = [...new Set(visibleApts.map((a) => parseHourFromLabel(a.time)).filter((h) => h != null))].sort((a, b) => a - b);
   const timelineHours = bookedHours.length
     ? Array.from({ length: bookedHours[bookedHours.length - 1] - bookedHours[0] + 1 }, (_, i) => bookedHours[0] + i)
@@ -261,13 +262,9 @@ const AppointmentsCalendar = () => {
   const bookUrl = `${window.location.origin}/book/${clinicId}`;
 
   return (
-    <div className="max-w-[1360px] mx-auto space-y-4 sm:space-y-5 text-[#0F172A]">
+    <div className="max-w-[1360px] mx-auto space-y-3 sm:space-y-5 text-[#0F172A]">
       <ToastContainer position="top-left" rtl />
-      <header className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[20px] font-extrabold sm:text-[22px]">مواعيد العيادة</h2>
-          <p className="mt-0.5 text-[12.5px] text-[#5F6F7E]">تابعي اليوم، أكّدي المعلّقة، واملئي الفراغات.</p>
-        </div>
+      <header className="flex items-center justify-end gap-2">
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
@@ -281,61 +278,63 @@ const AppointmentsCalendar = () => {
               تذكيرات الغد
             </Link>
           )}
-          <button type="button" onClick={openCreate} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#059669] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">
+          <button type="button" onClick={openCreate} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#059669] px-4 py-2 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-5 sm:py-2.5 sm:text-[13.5px]">
             + موعد جديد
           </button>
         </div>
       </header>
 
-      <nav aria-label="اختصارات المواعيد" className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label="اختصارات المواعيد" className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 sm:gap-2 sm:pb-1">
         {hasCap('ops') && (
-          <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> ملء المواعيد الشاغرة
+          <Link to="/appointments/gaps" className={shortcut}>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" />
+            <span className="sm:hidden">ملء الشاغرة</span>
+            <span className="hidden sm:inline">ملء المواعيد الشاغرة</span>
           </Link>
         )}
-        <Link to="/appointments/attendance" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
+        <Link to="/appointments/attendance" className={shortcut}>
           <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" /> سجل الحضور
         </Link>
-        <Link to="/appointments/schedule" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2 text-[12.5px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857]">
+        <Link to="/appointments/schedule" className={shortcut}>
           <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" /> جدول الموظفات
         </Link>
       </nav>
 
-      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section aria-label="مؤشرات المواعيد" className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {[
           { label: 'مواعيد اليوم', value: String(todayLive.length), note: `${pendingN} معلّق · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
           { label: 'نسبة التأكيد', value: todayLive.length ? `${confirmRate}%` : '—', note: 'من مواعيد اليوم غير الملغاة', accent: '#0FA3A3', width: `${confirmRate}%` },
           { label: 'معلّقة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
           { label: 'حضرت', value: String(attendedN), note: `من ${todayLive.length} موعد غير ملغى`, accent: '#059669', width: todayLive.length ? `${Math.round((attendedN / todayLive.length) * 100)}%` : '0%' },
         ].map((item) => (
-          <div key={item.label} className="rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5">
-            <p className="flex items-center gap-2 text-[12px] font-bold text-[#4B5D6E]">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ECFDF5]"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
+          <div key={item.label} className="rounded-2xl border border-[#DCEBE2] bg-white p-3 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-5">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#4B5D6E] sm:gap-2 sm:text-[12px]">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#ECFDF5] sm:h-7 sm:w-7"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
               {item.label}
             </p>
-            <p className="mt-3 text-[32px] font-extrabold leading-none tabular-nums" style={{ color: item.accent }}>{item.value}</p>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{item.note}</p>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E7F2EB]" dir="ltr">
+            <p className="mt-2 text-[24px] font-extrabold leading-none tabular-nums sm:mt-3 sm:text-[32px]" style={{ color: item.accent }}>{item.value}</p>
+            <p className="mt-1.5 text-[11px] leading-snug text-[#5F6F7E] sm:mt-2 sm:text-[11.5px] sm:leading-relaxed">{item.note}</p>
+            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#E7F2EB] sm:mt-3 sm:h-1.5" dir="ltr">
               <div className="h-full rounded-full" style={{ width: item.width, background: item.accent }} />
             </div>
           </div>
         ))}
       </section>
 
-      <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-4 py-3.5`}>
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, -7)) : setDayAnchor(addDays(dayAnchor, -1)))} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="السابق"><FaChevronRight className="text-[11px]" /></button>
-          <span className="min-w-[13rem] px-1 text-center text-[12.5px] font-bold tabular-nums">{range === 'week' ? weekLabel : dayLabel}</span>
-          <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, 7)) : setDayAnchor(addDays(dayAnchor, 1)))} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="التالي"><FaChevronLeft className="text-[11px]" /></button>
-          <button type="button" onClick={() => { setDayAnchor(new Date()); setWeekAnchor(startOfWeek(new Date())); }} className="rounded-lg border border-[#E4EAEE] px-2.5 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">اليوم</button>
+      <div className={`${card} flex flex-col gap-2.5 px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-3.5`}>
+        <div className="flex w-full items-center gap-1.5 sm:w-auto">
+          <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, -7)) : setDayAnchor(addDays(dayAnchor, -1)))} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="السابق"><FaChevronRight className="text-[11px]" /></button>
+          <span className="min-w-0 flex-1 px-1 text-center text-[12px] font-bold tabular-nums sm:min-w-[13rem] sm:flex-none sm:text-[12.5px]">{range === 'week' ? weekLabel : dayLabel}</span>
+          <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, 7)) : setDayAnchor(addDays(dayAnchor, 1)))} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="التالي"><FaChevronLeft className="text-[11px]" /></button>
+          <button type="button" onClick={() => { setDayAnchor(new Date()); setWeekAnchor(startOfWeek(new Date())); }} className="shrink-0 rounded-lg border border-[#E4EAEE] px-2.5 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">اليوم</button>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} aria-label="تصفية الفريق" className="h-8 rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3]">
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
+          <select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} aria-label="تصفية الفريق" className="h-8 shrink-0 rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3]">
             <option value="all">كل الفريق</option>
             {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             {dayApts.some((a) => !a.specialistId) && <option value="none">بدون تعيين</option>}
           </select>
-          <div className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1">
+          <div className="no-scrollbar inline-flex min-w-0 flex-1 items-center justify-between gap-1 overflow-x-auto rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1 sm:flex-none sm:justify-start">
             <button type="button" onClick={() => { setTab('calendar'); setRange('day'); }} className={seg(tab === 'calendar' && range === 'day')}>يومي</button>
             <button type="button" onClick={() => { setTab('calendar'); setRange('week'); }} className={seg(tab === 'calendar' && range === 'week')}>أسبوعي</button>
             <button type="button" onClick={() => setTab('log')} className={seg(tab === 'log')}>قائمة تفصيلية</button>

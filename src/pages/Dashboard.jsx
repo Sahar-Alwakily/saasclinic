@@ -161,7 +161,7 @@ const Dashboard = () => {
       id: 'month',
       label: 'مواعيد هذا الشهر',
       value: monthTotal,
-      note: monthlyTarget ? `الهدف ${monthlyTarget} · ${targetPct}%` : '',
+      note: monthlyTarget ? `الهدف ${monthlyTarget} · ${targetPct}%` : `كل المواعيد ${appointments.length}`,
       accent: TEAL,
     },
     {
@@ -328,11 +328,11 @@ const Dashboard = () => {
                   <button type="button" onClick={saveTarget} className="text-[10.5px] font-bold text-[#059669]">حفظ</button>
                   <button type="button" onClick={() => { setEditingTarget(false); setTargetError(''); }} className="text-[10.5px] text-[#94A3B8]">إلغاء</button>
                 </div>
-              ) : k.note ? (
+              ) : monthlyTarget ? (
                 <button
                   type="button"
                   onClick={() => {
-                    setTargetDraft(monthlyTarget ? String(monthlyTarget) : '');
+                    setTargetDraft(String(monthlyTarget));
                     setTargetError('');
                     setEditingTarget(true);
                   }}
@@ -341,7 +341,9 @@ const Dashboard = () => {
                 >
                   {k.note}
                 </button>
-              ) : null
+              ) : (
+                <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{k.note}</p>
+              )
             ) : (
               <p className="mt-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{k.note}</p>
             )}

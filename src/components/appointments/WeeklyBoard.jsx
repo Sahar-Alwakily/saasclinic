@@ -271,10 +271,10 @@ export default function WeeklyBoard({
 
 export function StatusLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] sm:gap-x-4 sm:gap-y-1.5 sm:text-[11px]">
       <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#94A3B8]">الحالات</span>
       {Object.entries(STATUS_COLORS).map(([id, c]) => (
-        <span key={id} className="inline-flex items-center gap-1.5">
+        <span key={id} className="inline-flex items-center gap-1 sm:gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.accent }} />
           <span className="font-bold text-[#64748B]">{c.label}</span>
         </span>
