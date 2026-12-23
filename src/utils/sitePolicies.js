@@ -9,7 +9,7 @@ export function policyText(clinic, settings, item) {
   const own = String(clinic?.[item.key] || '').trim();
   if (own) return own;
   if (item.id === 'booking') return String(settings?.cancellationPolicy || '').trim();
-  if (item.id === 'deposit' && settings?.depositPolicyEnabled) return String(settings?.depositNote || '').trim();
+  if (item.id === 'deposit' && settings?.depositPolicyEnabled) return String(settings?.depositNote || '').trim().replace('وفق سياسة العيادة', 'وفق قوانين العيادة');
   return '';
 }
 

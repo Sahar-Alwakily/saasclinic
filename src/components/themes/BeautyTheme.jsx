@@ -57,7 +57,7 @@ export default function BeautyTheme({
             {demo && <a href="#concerns" className="opacity-70 hover:opacity-100 transition">احتياجكِ</a>}
             <a href="#services" className="opacity-70 hover:opacity-100 transition">الجلسات</a>
             {clinic.showProducts !== false && products.length > 0 && <a href="#products" className="opacity-70 hover:opacity-100 transition">بوتيك العناية</a>}
-            {clinic.showBlog !== false && <a href="#blog" className="opacity-70 hover:opacity-100 transition">المدونة</a>}
+            {clinic.showBlog !== false && <a href="#blog" className="opacity-70 hover:opacity-100 transition">المقالات</a>}
             {(clinic?.doctorName || clinic?.doctorBio) && <a href="#specialist" className="opacity-70 hover:opacity-100 transition">الأخصائية</a>}
             <a href="#visit" className="opacity-70 hover:opacity-100 transition">الفروع</a>
           </nav>
@@ -82,7 +82,7 @@ export default function BeautyTheme({
               <a href="#about" onClick={() => setMobileMenu(false)} className="block">العيادة</a>
               <a href="#services" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
               <a href="#specialist" onClick={() => setMobileMenu(false)} className="block">الأخصائية</a>
-              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المدونة</a>}
+              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#visit" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
               <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: mainColor }}>احجزي جلستكِ</button>
             </div>
@@ -298,7 +298,7 @@ export default function BeautyTheme({
             <button onClick={onOpenBooking} className="mt-6 w-full py-3 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجزي موعداً</button>
           </div>
           <div className="md:col-span-2 grid gap-4">
-            {branches.length === 0 && <p className="text-sm opacity-60 p-5">أضيفي الفروع من لوحة التحكم لتظهر هنا.</p>}
+            {branches.length === 0 && <p className="text-sm opacity-60 p-5">أضيفي الفروع من مساحة العمل لتظهر هنا.</p>}
             {branches.map((b) => (
               <Link key={b.id} to={clinicId ? `/book/${clinicId}/branch/${b.id}` : '#'} className="bg-white/80 rounded-2xl p-5 flex items-center gap-4 border" style={{ borderColor: withAlpha(mainColor, 0.08) }}>
                 <div className="w-11 h-11 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: mainColor }}><FiMapPin /></div>

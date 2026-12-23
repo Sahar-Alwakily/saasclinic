@@ -10,8 +10,9 @@ import {
 } from 'react-icons/fa';
 import {
   mergeSettings, DEFAULT_WINBACK_SETTINGS, clinicCategories, buildJourneys, rankOpportunities,
-  buildMessage, firstOpenSlots, waDigits, campaignMetrics, normalizePhone,
+  buildWinbackMessage, firstOpenSlots, waDigits, campaignMetrics, normalizePhone,
 } from '../utils/winback';
+import { occupiedKeys } from '../utils/appointmentOps';
 import { deliverUtilityNotice } from '../utils/sendClinicWaReminder';
 import { canUseWaMeFallback } from '../utils/waFallback';
 import { FollowupMessageCard } from '../components/settings/WhatsAppRemindersPanel';
@@ -35,7 +36,7 @@ const MAIN_TABS = [
 
 const ADVANCED_SECTIONS = [
   { id: 'offers', label: 'العروض' },
-  { id: 'auto', label: 'يبعت لحاله' },
+  { id: 'auto', label: 'جهزي مسودة' },
 ];
 
 function starsForChance(pct) {
@@ -102,6 +103,7 @@ const Winback = () => {
   const [advancedTab, setAdvancedTab] = useState('offers');
   const [showNewCampaign, setShowNewCampaign] = useState(false);
   const [msgMenuOpen, setMsgMenuOpen] = useState(null);
+  const [sending, setSending] = useState(null); // { campaignId, done, total }
 
   const settings = useMemo(() => mergeSettings(settingsRaw), [settingsRaw]);
 
@@ -139,7 +141,7 @@ const Winback = () => {
   );
   const lapsed = journeys.filter((j) => j.lapsed);
   const ranked = rankOpportunities(journeys);
-  const slots = useMemo(() => firstOpenSlots(schedules, 3), [schedules]);
+  const freshSlots = () => firstOpenSlots(schedules, 3, occupiedKeys(appointments));
 
   useEffect(() => {
     if (!clinicPath || !campaigns.length) return;
@@ -160,16 +162,9 @@ const Winback = () => {
         .forEach((m) => {
           update(ref(database, clinicPath(`winbackMessages/${m.id}`)), { status: 'stopped', stoppedReason: 'booking', booked: true });
         });
-      const offer = offers.find((o) => o.id === c.offerId);
-      if (offer) {
-        converted.forEach((key) => {
-          if (!offer.usedBy?.[key]) {
-            set(ref(database, clinicPath(`winbackOffers/${offer.id}/usedBy/${key}`)), true);
-          }
-        });
-      }
+      // usedBy is written server-side when the discount is actually applied.
     });
-  }, [appointments, campaigns, messages, clinicPath, offers]);
+  }, [appointments, campaigns, messages, clinicPath]);
 
   const toggleSelect = (phoneKey) => setSelected((prev) => ({ ...prev, [phoneKey]: !prev[phoneKey] }));
   const selectedJourneys = ranked.filter((j) => selected[j.phoneKey]);
@@ -184,10 +179,12 @@ const Winback = () => {
   };
 
   const bulkWhatsAppReady = () => {
-    const list = ranked.filter((j) => j.eligible && !j.doNotContact);
-    if (!list.length) return toast.info('ما في زبونات جاهزات اليوم');
-    list.slice(0, 5).forEach((j) => contactWhatsApp(j));
-    if (list.length > 5) toast.info(`فُتح واتساب لـ 5 — الباقي ${list.length - 5} من القائمة`);
+    // No tab spam: bulk goes through a campaign queue (template or awaiting_manual).
+    if (!ranked.length) return toast.info('ما في زبونات جاهزات اليوم');
+    prepareCampaignTargets();
+    setShowNewCampaign(true);
+    setTab('campaigns');
+    toast.info('جهزنا الجاهزات — احفظي الحملة واضغطي «ابعتي هسا»');
   };
 
   const prepareCampaignTargets = () => {
@@ -204,6 +201,16 @@ const Winback = () => {
   const saveOffer = async (e) => {
     e.preventDefault();
     if (!offerForm.title) return toast.error('اكتبي اسم العرض');
+    const offerValue = Number(offerForm.value);
+    if (offerForm.discountType === 'percent' && !(offerValue >= 1 && offerValue <= 100)) {
+      return toast.error('نسبة الخصم لازم تكون بين 1 و100');
+    }
+    if (offerForm.discountType === 'amount' && !(offerValue > 0)) {
+      return toast.error('قيمة الخصم لازم تكون أكبر من صفر');
+    }
+    if (offerForm.expiresAt && new Date(`${offerForm.expiresAt}T23:59:59`) < new Date()) {
+      return toast.error('تاريخ انتهاء العرض مرق');
+    }
     const r = push(ref(database, clinicPath('winbackOffers')));
     await set(r, {
       ...offerForm,
@@ -215,7 +222,7 @@ const Winback = () => {
     setOfferForm({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '' });
   };
 
-  const _approveOffer = async (offer) => {
+  const approveOffer = async (offer) => {
     try {
       const fn = httpsCallable(functions, 'approveWinbackOffer');
       const res = await fn({ clinicId, offerId: offer.id });
@@ -249,25 +256,36 @@ const Winback = () => {
   };
 
   const launchCampaign = async (campaign) => {
-    if (campaign.status === 'active') return;
     const offer = offers.find((o) => o.id === campaign.offerId);
-    if (offer && (!offer.adminApproved || (offer.expiresAt && new Date(offer.expiresAt) < new Date()))) {
-      return toast.error('العرض مو جاهز أو لسا ما توافق عليه');
+    if (offer && (!offer.adminApproved || (offer.expiresAt && new Date(`${offer.expiresAt}T23:59:59`) < new Date()))) {
+      toast.error('العرض مو جاهز أو لسا ما توافق عليه');
+      return null;
     }
     const targets = journeys.filter((j) => (campaign.targetIds || []).includes(j.phoneKey));
+    // Duplicate-queue guard: never queue the same phone twice for one campaign.
+    const alreadyQueued = new Set(
+      messages.filter((m) => m.campaignId === campaign.id).map((m) => m.phoneKey || normalizePhone(m.phone)),
+    );
+    const fresh = targets.filter((j) => !alreadyQueued.has(j.phoneKey));
     const now = Date.now();
-    await Promise.all(targets.map(async (j, idx) => {
+    const currentSlots = freshSlots();
+    const created = [];
+    for (let idx = 0; idx < fresh.length; idx += 1) {
+      const j = fresh[idx];
       const variant = campaign.abTest && idx % 2 === 1 ? 'B' : 'A';
-      const text = buildMessage({
+      const built = buildWinbackMessage({
         clinicName: clinicInfo?.name,
         clinicId,
+        campaignId: campaign.id,
         journey: j,
         offer,
-        slots,
+        slots: currentSlots,
+        services,
+        origin: window.location.origin,
         variant,
-      }) + (offer ? `\nكود العرض يُطبَّق عند الحجز من الرابط فقط.` : '') + `\n${window.location.origin}/book/${clinicId}?wb=${campaign.id}`;
+      });
       const msgRef = push(ref(database, clinicPath('winbackMessages')));
-      await set(msgRef, {
+      const row = {
         campaignId: campaign.id,
         customerId: j.customerId || '',
         phone: j.phone,
@@ -276,62 +294,169 @@ const Winback = () => {
         channel: campaign.channel || 'whatsapp',
         status: 'queued',
         variant,
-        body: text,
+        body: built.body,
+        bookUrl: built.bookUrl,
+        var3: built.var3,
+        serviceTitle: built.serviceTitle,
+        offerId: offer?.id || '',
+        discountLabel: built.discountLabel,
+        slots: currentSlots,
         attempt: 0,
         createdAt: now,
-      });
-    }));
-    await update(ref(database, clinicPath(`winbackCampaigns/${campaign.id}`)), { status: 'active', launchedAt: now });
-    toast.success('الحملة شغالة. شوفي الرسائل وابعتيها.');
+      };
+      // eslint-disable-next-line no-await-in-loop
+      await set(msgRef, row);
+      created.push({ id: msgRef.key, ...row });
+    }
+    if (campaign.status !== 'active') {
+      await update(ref(database, clinicPath(`winbackCampaigns/${campaign.id}`)), { status: 'active', launchedAt: now });
+    }
+    return created;
   };
 
-  const sendMessage = async (msg) => {
+  // Returns: 'sent' | 'manual' | 'optout' | 'blocked' | 'failed' | 'skipped'
+  const sendMessage = async (msg, { quiet = false } = {}) => {
     const campaign = campaigns.find((c) => c.id === msg.campaignId);
-    if (campaign && ['stopped', 'paused'].includes(campaign.status)) return toast.error('الحملة واقفة');
+    if (campaign && ['stopped', 'paused'].includes(campaign.status)) {
+      if (!quiet) toast.error('الحملة واقفة');
+      return 'blocked';
+    }
     const journey = journeys.find((j) => j.phoneKey === msg.phoneKey);
     if (journey?.doNotContact || journey?.winbackOptOut) {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out' });
-      return toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
+      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
+      return 'optout';
     }
     if (['sent', 'delivered', 'read'].includes(msg.status) && !msg.forceReminder) {
-      return toast.info('انبعتت قبل — ما منكررها');
+      if (!quiet) toast.info('انبعتت قبل — ما منكررها');
+      return 'skipped';
     }
     const ch = msg.channel || 'whatsapp';
-    if (ch === 'whatsapp' && settings.channels.whatsapp) {
-      const notice = await deliverUtilityNotice({
-        clinicId,
-        eventId: 'followup',
-        toPhone: msg.phone,
-        idempotencyKey: msg.id,
-        vars: {
-          1: msg.name || 'زبونتنا',
-          2: clinicInfo?.name || 'العيادة',
-          3: campaign?.title || 'زيارة سابقة',
-          4: `${window.location.origin}/book/${clinicId}`,
-        },
-      });
-      if (notice.skipped === 'opt_out') {
-        await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out', attempt: (msg.attempt || 0) + 1 });
-        return toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
-      }
-      if (!notice.ok) {
-        const manual = canUseWaMeFallback(notice);
-        if (manual) {
-          window.open(`https://wa.me/${waDigits(msg.phone)}?text=${encodeURIComponent(msg.body || '')}`, '_blank', 'noopener,noreferrer');
-        }
-        await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), {
-          status: manual ? 'awaiting_manual' : 'blocked',
-          lastError: notice.error || notice.skipped || 'provider_unavailable',
-          attempt: (msg.attempt || 0) + 1,
-        });
-        return toast.info(manual ? 'انفتح واتساب — سجلي شو صار بعد الإرسال' : 'ما انبعتت الرسالة — شوفي موافقتها');
-      }
-      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'sent', sentAt: Date.now(), attempt: (msg.attempt || 0) + 1, channelResult: 'template' });
-      toast.success('انبعتت رسالة المتابعة');
-    } else {
-      toast.error('هالطريقة مو شغالة');
+    if (ch !== 'whatsapp' || !settings.channels.whatsapp) {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'failed', lastError: 'channel-disabled', attempt: (msg.attempt || 0) + 1, nextRetryAt: Date.now() + 3600000 });
+      if (!quiet) toast.error('هالطريقة مو شغالة');
+      return 'failed';
     }
+    // Recompute open slots at send time so we never offer a taken slot.
+    let { body, var3, bookUrl } = msg;
+    if (journey && campaign) {
+      const offer = offers.find((o) => o.id === (msg.offerId || campaign.offerId));
+      const currentSlots = freshSlots();
+      const built = buildWinbackMessage({
+        clinicName: clinicInfo?.name,
+        clinicId,
+        campaignId: campaign.id,
+        journey,
+        offer,
+        slots: currentSlots,
+        services,
+        origin: window.location.origin,
+        variant: msg.variant || 'A',
+      });
+      body = built.body;
+      var3 = built.var3;
+      bookUrl = built.bookUrl;
+      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), {
+        body, var3, bookUrl, slots: currentSlots, discountLabel: built.discountLabel,
+      });
+    }
+    const attempt = (msg.attempt || 0) + 1;
+    // Winback template (MARKETING) when approved; until then the full manual
+    // body waits in awaiting_manual instead of opening tabs.
+    const notice = await deliverUtilityNotice({
+      clinicId,
+      eventId: 'winback',
+      toPhone: msg.phone,
+      idempotencyKey: `${msg.id}-a${attempt}`,
+      vars: {
+        1: msg.name || 'زبونتنا',
+        2: clinicInfo?.name || 'العيادة',
+        3: var3 || msg.serviceTitle || 'زيارة سابقة',
+        4: bookUrl || `${window.location.origin}/book/${clinicId}?wb=${msg.campaignId}`,
+      },
+    });
+    if (notice.skipped === 'opt_out') {
+      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out', attempt });
+      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
+      return 'optout';
+    }
+    if (!notice.ok) {
+      const manual = canUseWaMeFallback(notice)
+        || ['template_not_approved', 'pending_approval'].includes(notice.skipped);
+      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), {
+        status: manual ? 'awaiting_manual' : 'blocked',
+        ...(manual && msg.forceReminder ? { reminderPending: true } : {}),
+        lastError: notice.error || notice.skipped || 'provider_unavailable',
+        attempt,
+      });
+      if (!quiet) {
+        toast.info(manual
+          ? 'القالب لسا ما توافق عليه — الرسالة جاهزة للإرسال اليدوي من القائمة'
+          : 'ما انبعتت الرسالة — شوفي موافقتها');
+      }
+      return manual ? 'manual' : 'blocked';
+    }
+    await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'sent', sentAt: Date.now(), attempt, channelResult: 'template' });
+    if (!quiet) toast.success('انبعتت رسالة الرجوع');
+    return 'sent';
+  };
+
+  const sendAllQueued = async (campaign, queue) => {
+    const list = (queue || messages.filter(
+      (m) => m.campaignId === campaign.id && ['queued', 'failed'].includes(m.status),
+    ));
+    if (!list.length) {
+      toast.info('ما في رسائل ناطرة بهالحملة');
+      return;
+    }
+    const summary = { sent: 0, manual: 0, optout: 0, blocked: 0, failed: 0, skipped: 0 };
+    setSending({ campaignId: campaign.id, done: 0, total: list.length });
+    try {
+      for (let i = 0; i < list.length; i += 1) {
+        // Sequential on purpose: one provider call at a time, clear progress.
+        // eslint-disable-next-line no-await-in-loop
+        const result = await sendMessage(list[i], { quiet: true });
+        summary[result] = (summary[result] || 0) + 1;
+        setSending({ campaignId: campaign.id, done: i + 1, total: list.length });
+      }
+    } finally {
+      setSending(null);
+    }
+    const parts = [
+      summary.sent ? `انبعتت ${summary.sent}` : '',
+      summary.manual ? `يدوي ${summary.manual}` : '',
+      summary.optout ? `وقف رسائل ${summary.optout}` : '',
+      summary.blocked ? `ما انبعتت ${summary.blocked}` : '',
+      summary.failed ? `فشلت ${summary.failed}` : '',
+    ].filter(Boolean);
+    toast.success(parts.length ? parts.join(' · ') : 'خلصنا');
+  };
+
+  const launchAndSend = async (campaign) => {
+    if (sending) return;
+    const created = await launchCampaign(campaign);
+    if (created == null) return;
+    const queue = [
+      ...messages.filter((m) => m.campaignId === campaign.id && ['queued', 'failed'].includes(m.status)),
+      ...created,
+    ];
+    if (!queue.length) {
+      toast.info('الحملة شغالة، وما في رسائل جديدة');
+      return;
+    }
+    await sendAllQueued({ ...campaign, status: 'active' }, queue);
+  };
+
+  const confirmManual = async (msg) => {
+    if (msg.status !== 'awaiting_manual') return;
+    const now = Date.now();
+    await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), {
+      status: 'sent',
+      sentAt: now,
+      manualConfirmedAt: now,
+      ...(msg.reminderPending ? { reminderSent: true, reminderSentAt: now, reminderPending: false } : {}),
+    });
+    toast.success('تسجّلت الرسالة مبعوتة');
   };
 
   const retryFailed = async (msg) => {
@@ -346,12 +471,16 @@ const Winback = () => {
   const sendReminder = async (msg) => {
     if (!settings.reminderEnabled) return toast.info('التذكير الثاني مو شغال بالقواعد');
     if (msg.reminderSent) return toast.info('انبعت تذكير قبل');
+    if (msg.reminderPending) return toast.info('التذكير ناطر تأكيد إرسالك بواتساب');
     const launched = campaigns.find((c) => c.id === msg.campaignId)?.launchedAt || msg.sentAt || 0;
     const wait = Number(settings.reminderAfterDays || 3) * 86400000;
     if (Date.now() - launched < wait) return toast.info('لسا ما مرق وقت التذكير');
     if (msg.booked || msg.stoppedReason) return;
-    await sendMessage({ ...msg, forceReminder: true, status: 'queued' });
-    await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { reminderSent: true });
+    const result = await sendMessage({ ...msg, forceReminder: true, status: 'queued' });
+    if (result === 'sent') {
+      await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { reminderSent: true, reminderSentAt: Date.now() });
+    }
+    // يدوي: reminderSent بتتسجل بس لما تأكدي الإرسال (confirmManual). محظور/متخطى: ما بتتسجل.
   };
 
   const stopCampaign = async (id) => {
@@ -425,7 +554,7 @@ const Winback = () => {
 
           <div className="flex flex-nowrap gap-2">
             <button type="button" onClick={bulkWhatsAppReady} className={primaryBtn}>
-              <FaWhatsapp /> ابعتي واتساب للجاهزات
+              <FaWhatsapp /> ابعتي للجاهزات
             </button>
             <button
               type="button"
@@ -581,8 +710,27 @@ const Winback = () => {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {c.status === 'review' && (
-                      <button type="button" onClick={() => launchCampaign(c)} className={primaryBtn}>
-                        <FaPlay className="text-[10px]" /> ابعتي هسا
+                      <button
+                        type="button"
+                        disabled={Boolean(sending)}
+                        onClick={() => launchAndSend(c)}
+                        className={`${primaryBtn} disabled:opacity-50`}
+                      >
+                        <FaPaperPlane className="text-[10px]" />
+                        {sending?.campaignId === c.id ? `عم نبعت ${sending.done}/${sending.total}…` : 'ابعتي هسا'}
+                      </button>
+                    )}
+                    {c.status === 'active' && campMsgs.some((m) => ['queued', 'failed'].includes(m.status)) && (
+                      <button
+                        type="button"
+                        disabled={Boolean(sending)}
+                        onClick={() => sendAllQueued(c)}
+                        className={`${primaryBtn} disabled:opacity-50`}
+                      >
+                        <FaPaperPlane className="text-[10px]" />
+                        {sending?.campaignId === c.id
+                          ? `عم نبعت ${sending.done}/${sending.total}…`
+                          : `ابعتي الباقي (${campMsgs.filter((m) => ['queued', 'failed'].includes(m.status)).length})`}
                       </button>
                     )}
                     {c.status === 'active' && (
@@ -621,6 +769,7 @@ const Winback = () => {
                       retryFailed={retryFailed}
                       markStatus={markStatus}
                       sendReminder={sendReminder}
+                      confirmManual={confirmManual}
                       handoff={handoff}
                     />
                   ))}
@@ -655,6 +804,7 @@ const Winback = () => {
           offerForm={offerForm}
           setOfferForm={setOfferForm}
           saveOffer={saveOffer}
+          approveOffer={approveOffer}
           offers={offers}
           campaigns={campaigns}
           services={services}
@@ -673,14 +823,21 @@ const Winback = () => {
 };
 
 function MessageRow({
-  msg, msgMenuOpen, setMsgMenuOpen, sendMessage, retryFailed, markStatus, sendReminder, handoff,
+  msg, msgMenuOpen, setMsgMenuOpen, sendMessage, retryFailed, markStatus, sendReminder, confirmManual, handoff,
 }) {
   return (
     <div className="rounded-2xl bg-[#F0FDF9] p-3 text-[13px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-bold text-[#0F172A]">{msg.name}</p>
-          <p className="text-[11px] text-[#64748B]">{variantLabel(msg.variant)}</p>
+          <p className="text-[11px] text-[#64748B]">
+            {variantLabel(msg.variant)}
+            {msg.status === 'awaiting_manual' && ' · ناطرة إرسال يدوي'}
+            {msg.status === 'blocked' && ' · ما انبعتت'}
+            {msg.status === 'stopped' && ' · وقفت'}
+            {msg.status === 'sent' && ' · انبعتت'}
+            {msg.discountLabel ? ` · ${msg.discountLabel}` : ''}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {msg.status === 'queued' && (
@@ -688,10 +845,25 @@ function MessageRow({
               <FaPaperPlane className="text-[10px]" /> ابعتي
             </button>
           )}
+          {msg.status === 'awaiting_manual' && (
+            <>
+              <button
+                type="button"
+                onClick={() => window.open(`https://wa.me/${waDigits(msg.phone)}?text=${encodeURIComponent(msg.body || '')}`, '_blank', 'noopener,noreferrer')}
+                className={primaryBtn}
+              >
+                <FaWhatsapp className="text-[10px]" /> ابعتي يدوي
+              </button>
+              <button type="button" onClick={() => markStatus(msg, 'sent')} className={ghost}>انبعتت</button>
+            </>
+          )}
           {msg.status === 'failed' && (
             <button type="button" onClick={() => retryFailed(msg)} className={ghost}>
               <FaSync className="text-[10px]" /> جربي كمان
             </button>
+          )}
+          {msg.status === 'awaiting_manual' && (
+            <button type="button" onClick={() => confirmManual(msg)} className={primaryBtn}>بعتّها بواتساب، أكّدي</button>
           )}
           {msg.status === 'sent' && (
             <>
@@ -724,7 +896,7 @@ function MessageRow({
 }
 
 function AdvancedModal({
-  onClose, advancedTab, setAdvancedTab, offerForm, setOfferForm, saveOffer, offers, campaigns, services,
+  onClose, advancedTab, setAdvancedTab, offerForm, setOfferForm, saveOffer, approveOffer, offers, campaigns, services,
   settingsForm, setSettingsForm, saveSettings, settings, ranked, setSelected, setTab, setAdvancedOpen,
 }) {
   return (
@@ -778,7 +950,7 @@ function AdvancedModal({
                     {o.adminApproved ? (
                       <p className={`mt-2 text-[11px] font-bold text-[#047857]`}>موافق عليه {o.approvedAt ? `في ${new Date(o.approvedAt).toLocaleDateString('ar')}` : ''}</p>
                     ) : (
-                      <button type="button" onClick={() => _approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>وافقي عالعرض</button>
+                      <button type="button" onClick={() => approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>وافقي عالعرض</button>
                     )}
                   </div>
                 );
@@ -815,11 +987,11 @@ function AdvancedModal({
               <label className="text-sm">أقل أيام بين الرسائل<input type="number" value={settingsForm.contactCapDays} onChange={(e) => setSettingsForm({ ...settingsForm, contactCapDays: Number(e.target.value) })} className={`${field} mt-1`} /></label>
               <label className="text-sm">أكثر رسائل بالشهر<input type="number" value={settingsForm.contactCapPerMonth} onChange={(e) => setSettingsForm({ ...settingsForm, contactCapPerMonth: Number(e.target.value) })} className={`${field} mt-1`} /></label>
               <label className="text-sm">ما منبعتلهم للمقارنة %<input type="number" value={settingsForm.holdoutPercent} onChange={(e) => setSettingsForm({ ...settingsForm, holdoutPercent: Number(e.target.value) })} className={`${field} mt-1`} /></label>
-              <label className="text-sm">أقل فرصة للإرسال لحاله<input type="number" value={settingsForm.autoMinScore} onChange={(e) => setSettingsForm({ ...settingsForm, autoMinScore: Number(e.target.value) })} className={`${field} mt-1`} /></label>
+              <label className="text-sm">أقل فرصة لدخول المسودة<input type="number" value={settingsForm.autoMinScore} onChange={(e) => setSettingsForm({ ...settingsForm, autoMinScore: Number(e.target.value) })} className={`${field} mt-1`} /></label>
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={!!settingsForm.autoRulesEnabled} onChange={(e) => setSettingsForm({ ...settingsForm, autoRulesEnabled: e.target.checked })} />
-              يبعت لحاله؟ مسودة تشوفيها أول
+              جهزي مسودة؟ تشوفيها قبل الإرسال
             </label>
             <button type="button" onClick={saveSettings} className={primaryBtn}>احفظي</button>
             {settings.autoRulesEnabled && (

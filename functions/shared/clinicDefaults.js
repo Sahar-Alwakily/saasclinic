@@ -47,7 +47,7 @@ export function createDefaultSections() {
       visible: true,
       settings: { title: 'من غرفة العيادة', items: [] },
     },
-    { id: newSectionId(), type: 'blog', visible: true, settings: { title: 'المدونة' } },
+    { id: newSectionId(), type: 'blog', visible: true, settings: { title: 'المقالات' } },
     {
       id: newSectionId(),
       type: 'faq',
@@ -85,4 +85,31 @@ export function resolveMaxUsers(planId, planConfig) {
   if (planId === 'starter') return 2;
   if (planId === 'pro') return 10;
   return Infinity;
+}
+
+/** الفرع الرئيسي اللي بينعمل مع العيادة الجديدة، عشان الحجز يشتغل من أول يوم. */
+export function createDefaultBranch({ phone = '', now = Date.now() } = {}) {
+  return {
+    name: 'الفرع الرئيسي',
+    phone,
+    address: '',
+    whatsapp: phone,
+    hours: '',
+    isDefault: true,
+    createdAt: now,
+  };
+}
+
+/** دوام صاحبة العيادة الافتراضي: الأحد–الخميس 9–5، والجمعة والسبت عطلة. */
+export function createDefaultSchedule() {
+  const schedule = { holidays: '' };
+  for (let day = 0; day <= 6; day += 1) {
+    schedule[`day_${day}`] = { active: day <= 4, start: 9, end: 17 };
+  }
+  return schedule;
+}
+
+/** صاحبة العيادة مختصة من أول يوم، وبتعمل كل أنواع الجلسات. */
+export function ownerSpecialistFields(branchId) {
+  return { category: 'all', branch: branchId, isSpecialist: true };
 }

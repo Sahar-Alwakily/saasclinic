@@ -8,13 +8,15 @@ import { useAuth } from '../../context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
 import {
   mergeAptSettings, DEFAULT_APT_SETTINGS, rankWaitlist, upcomingGaps, reminderDue,
-  noshowFollowupBody, waDigits, makeToken, appendHistory,
+  noshowFollowupBody, noshowManualPatch, noshowConfirmPatch, reminderOutcome,
+  waDigits, makeToken, appendHistory,
 } from '../../utils/appointmentOps';
 import { BOOKABLE_STATUSES } from '../../utils/statuses';
 import { addDays, toYmd, parseTimeOffset, isFutureSlot } from '../../utils/scheduleSlots';
 import { deliverAppointmentReminder, deliverUtilityNotice } from '../../utils/sendClinicWaReminder';
 import { canUseWaMeFallback } from '../../utils/waFallback';
 import WhatsAppRemindersPanel from '../../components/settings/WhatsAppRemindersPanel';
+import { specialistLabel, specialistsFrom } from '../../utils/specialists';
 import {
   shiftsFromDay, openShift, shiftMs, dayWorkedMs, monthWorkedMs, monthDaysPresent,
   formatDurationAr, formatHms, clockLabel, monthPrefixFromYmd, monthTitleAr,
@@ -142,7 +144,7 @@ function useAptDesk() {
         toPhone: entry.phone,
         idempotencyKey: token,
         vars: {
-          1: entry.name || 'عميلتنا',
+          1: entry.name || 'زبونتنا',
           2: clinicInfo?.name || 'العيادة',
           3: `${vacancy.date} ${vacancy.time}`,
           4: url,
@@ -192,27 +194,29 @@ function useAptDesk() {
       apt,
       hoursKey,
     });
-    if (result.skipped === 'opt_out') return toast.info('الزبونة وقفت الرسائل');
-    if (result.skipped === 'duplicate') return toast.info('أُرسل هذا التذكير مسبقاً');
-    if (result.skipped === 'template_not_approved') return toast.info('الرسالة ناطرة موافقة واتساب، ما بتنبعت هسا');
-    if (result.channel === 'twilio') toast.success('انبعتت الرسالة واتساب');
-    else if (result.channel === 'wa.me') toast.info('فتحنا واتساب يدوي، الإرسال لحاله مو جاهز');
-    await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
-      remindersSent: { ...(apt.remindersSent || {}), [String(hoursKey)]: Date.now() },
-      messageCount: (apt.messageCount || 0) + 1,
-      history: appendHistory(apt, { action: 'reminder', hours: hoursKey, channel: result.channel }),
-    });
-    await logAudit('reminder', { appointmentId: apt.id, channel: result.channel });
+    const outcome = reminderOutcome(result, apt, hoursKey);
+    toast[outcome.toast](outcome.message);
+    if (outcome.aptPatch) {
+      await update(ref(database, clinicPath(`appointments/${apt.id}`)), outcome.aptPatch);
+    }
+    if (outcome.audit) {
+      await logAudit('reminder', { appointmentId: apt.id, channel: result.channel, status: outcome.kind });
+    }
   };
 
   const followNoshow = async (apt) => {
     if (apt.noshowFollowupSent) return toast.info('أُرسلت متابعة مسبقاً');
     const body = noshowFollowupBody(clinicInfo?.name, apt, clinicId);
-    window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
-    await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
-      noshowFollowupSent: true,
-      messageCount: (apt.messageCount || 0) + 1,
-    });
+    const opened = window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
+    if (!opened) return toast.error('ما انفتح واتساب، اسمحي بالنوافذ وجربي كمان');
+    await update(ref(database, clinicPath(`appointments/${apt.id}`)), noshowManualPatch());
+    return toast.info('انفتح واتساب — أكّدي هون بعد ما تبعتي');
+  };
+
+  const confirmNoshow = async (apt) => {
+    if (apt.noshowFollowupSent) return toast.info('أُرسلت متابعة مسبقاً');
+    await update(ref(database, clinicPath(`appointments/${apt.id}`)), noshowConfirmPatch(apt));
+    return toast.success('تسجّلت متابعة الغياب مبعوتة');
   };
 
   const savePolicy = async () => {
@@ -242,7 +246,7 @@ function useAptDesk() {
   return {
     clinicPath, clinicId, clinicInfo, appointments, waitlist, vacancies, schedules, branches, services, staff,
     settings, form, setForm, waitForm, setWaitForm, todayStr, tomStr, openVacancies, gapsToday, gapsTom,
-    addWaitlist, sendOffers, offerFromGap, sendReminder, followNoshow, savePolicy, patchApt,
+    addWaitlist, sendOffers, offerFromGap, sendReminder, followNoshow, confirmNoshow, savePolicy, patchApt,
   };
 }
 
@@ -367,7 +371,7 @@ export function WaitlistView() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="min-w-0 truncate text-[13.5px] font-extrabold text-[#0F172A]">{w.name || 'عميلة'}</p>
+                        <p className="min-w-0 truncate text-[13.5px] font-extrabold text-[#0F172A]">{w.name || 'زبونة'}</p>
                         <span className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold" style={{ background: st.soft, color: st.ink, borderColor: st.softBorder }}>{st.label}</span>
                       </div>
                       <p className="mt-0.5 truncate text-[12px] text-[#4B5D6E]">{w.service || 'بدون خدمة'}{w.duration ? ` · ${w.duration}` : ''}</p>
@@ -434,7 +438,7 @@ export function WaitlistView() {
             <label className="block min-w-0 text-[11px] font-bold text-[#4B5D6E]">المختصة
               <select value={d.waitForm.specialistId} onChange={(e) => d.setWaitForm({ ...d.waitForm, specialistId: e.target.value })} className={`${softField} mt-1`}>
                 <option value="">أي مختصة</option>
-                {d.staff.filter((s) => s.role !== 'admin').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                {specialistsFrom(d.staff).map((s) => <option key={s.id} value={s.id}>{specialistLabel(s)}</option>)}
               </select>
             </label>
           </div>
@@ -478,7 +482,7 @@ export function GapsView() {
   const d = useAptDesk();
   const [tab, setTab] = useState('today');
   const [staffFilter, setStaffFilter] = useState('all');
-  const staffList = d.staff.filter((s) => s.role !== 'admin');
+  const staffList = specialistsFrom(d.staff);
   const byStaff = (list) => (staffFilter === 'all' ? list : list.filter((g) => g.specialistId === staffFilter));
   const todayGaps = byStaff(d.gapsToday);
   const tomGaps = byStaff(d.gapsTom);
@@ -540,7 +544,7 @@ export function GapsView() {
           className="h-10 shrink-0 rounded-full border border-[#DCEBE2] bg-white px-3 text-[12px] font-bold text-[#334155] outline-none focus:border-[#059669]"
         >
           <option value="all">كل الفريق</option>
-          {staffList.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          {staffList.map((s) => <option key={s.id} value={s.id}>{specialistLabel(s)}</option>)}
         </select>
       </div>
 
@@ -709,7 +713,7 @@ export function RemindersView() {
           </div>
           <label className="flex items-center gap-2 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3 text-[12.5px] font-bold text-[#334155]">
             <input type="checkbox" className="h-4 w-4 accent-[#059669]" checked={!!d.form.autoConfirm} onChange={(e) => d.setForm({ ...d.form, autoConfirm: e.target.checked })} />
-            ابعتي تأكيد لحاله بعد الحجز
+            أكّدي الموعد لحاله بعد الحجز
           </label>
           <label className="block text-[12px] font-bold text-[#334155]">ذكّريها قبل الموعد بـ (ساعات)
             <input
@@ -927,7 +931,13 @@ export function AttendanceView() {
                 {missed.map((a) => (
                   <div key={a.id} className="flex items-center justify-between gap-2 py-2.5 text-[12.5px]">
                     <span className="min-w-0 truncate text-[#334155]"><span className="font-bold tabular-nums text-[#DC2626]">{a.time}</span> · {a.customerName}</span>
-                    {!a.noshowFollowupSent && (
+                    {!a.noshowFollowupSent && a.noshowFollowupStatus === 'awaiting_manual' && (
+                      <span className="flex shrink-0 gap-1.5">
+                        <button type="button" className="rounded-full bg-[#059669] px-3 py-1 text-[11.5px] font-bold text-white transition hover:bg-[#047857]" onClick={() => d.confirmNoshow(a)}>بعتّها، أكّدي</button>
+                        <button type="button" className="rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>افتحي واتساب كمان</button>
+                      </span>
+                    )}
+                    {!a.noshowFollowupSent && a.noshowFollowupStatus !== 'awaiting_manual' && (
                       <button type="button" className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>ابعتي واتساب</button>
                     )}
                   </div>

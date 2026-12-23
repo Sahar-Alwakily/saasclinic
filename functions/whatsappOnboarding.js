@@ -15,7 +15,8 @@ import {
   wrapWhatsAppAddress,
 } from './twilioContent.js';
 import { validTwilioSignature } from './twilioSignature.js';
-import { extractOtp, toE164 } from './waPhone.js';
+import { extractOtp, toE164, normalizeRecipientE164 } from './waPhone.js';
+import { normalizePhoneKey, phoneVariants, waDigits } from './shared/winbackCore.js';
 import { consumeWalletIfEnabled, gateOutbound, recordWaUsage } from './waUsage.js';
 import { WA_REMINDER_EVENTS, canSendApprovedTemplate, mergeTemplateRecord, patientAllowsWhatsApp } from './shared/waReminderTemplates.js';
 
@@ -115,17 +116,20 @@ async function clinicName(clinicId) {
   return info.name || clinicId;
 }
 
-/** Applies the same opt-out policy used by reminders to utility notices. */
+/** Opt-outs/customers may be keyed by 9-digit, full, +full or 0-prefixed phone — check them all. */
 async function phoneAllowsUtility(clinicId, to) {
-  const digits = String(to || '').replace(/\D/g, '').slice(-15);
+  const digits = waDigits(to);
   if (!digits) return false;
-  const optOut = await db().ref(`clinics/${clinicId}/winbackOptOuts/${digits}`).get();
-  if (optOut.exists()) return false;
+  const key = normalizePhoneKey(to);
+  const optOutSnaps = await Promise.all(
+    [...new Set([key, digits])].map((k) => db().ref(`clinics/${clinicId}/winbackOptOuts/${k}`).get()),
+  );
+  if (optOutSnaps.some((snap) => snap.exists())) return false;
 
-  const snapshots = await Promise.all([
-    db().ref(`clinics/${clinicId}/customers`).orderByChild('phone').equalTo(to).limitToFirst(1).get(),
-    db().ref(`clinics/${clinicId}/customers`).orderByChild('phone').equalTo(digits).limitToFirst(1).get(),
-  ]);
+  const snapshots = await Promise.all(
+    phoneVariants(to).map((variant) => db().ref(`clinics/${clinicId}/customers`)
+      .orderByChild('phone').equalTo(variant).limitToFirst(1).get()),
+  );
   for (const snap of snapshots) {
     if (!snap.exists()) continue;
     const customer = Object.values(snap.val() || {})[0];
@@ -540,11 +544,12 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
   }
   const eventId = String(request.data?.eventId || '');
   const def = WA_REMINDER_EVENTS.find((e) => e.id === eventId);
-  if (!def || !['waitlist', 'followup'].includes(eventId)) {
+  if (!def || !['waitlist', 'followup', 'winback'].includes(eventId)) {
     throw new HttpsError('invalid-argument', 'قالب الإشعار غير معروف');
   }
-  const to = wrapWhatsAppAddress(toE164(request.data?.toPhone));
-  if (!to) throw new HttpsError('invalid-argument', 'رقم المستلم يجب أن يكون بصيغة دولية');
+  // Recipient may be stored locally (05x…); normalize. Sender stays strict E.164 below.
+  const to = wrapWhatsAppAddress(normalizeRecipientE164(request.data?.toPhone));
+  if (!to) throw new HttpsError('invalid-argument', 'رقم المستلم غير صالح');
   if (!(await phoneAllowsUtility(clinicId, to))) return { ok: false, skipped: 'opt_out' };
   const idempotencyKey = String(request.data?.idempotencyKey || '').replace(/[.#$/[\]]/g, '').slice(0, 80);
   if (!idempotencyKey) throw new HttpsError('invalid-argument', 'مفتاح منع التكرار مطلوب');
@@ -572,7 +577,7 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
   }
   const varsIn = request.data?.vars || {};
   const vars = {
-    1: String(varsIn[1] ?? varsIn['1'] ?? '').slice(0, 120) || 'عميلتنا',
+    1: String(varsIn[1] ?? varsIn['1'] ?? '').slice(0, 120) || 'زبونتنا',
     2: String(varsIn[2] ?? varsIn['2'] ?? '').slice(0, 120) || 'العيادة',
     3: String(varsIn[3] ?? varsIn['3'] ?? '').slice(0, 180) || '—',
     4: String(varsIn[4] ?? varsIn['4'] ?? '').slice(0, 300) || '—',

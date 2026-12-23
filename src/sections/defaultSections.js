@@ -64,7 +64,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'blog',
       visible: true,
-      settings: { title: 'المدونة' },
+      settings: { title: 'المقالات' },
     },
     {
       id: newSectionId(),

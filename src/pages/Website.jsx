@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { onValue, push, ref, remove, set, update } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
@@ -7,6 +7,8 @@ import { siteStatus } from '../utils/clinicInsights';
 import { SITE_POLICIES, policyText } from '../utils/sitePolicies';
 import { toast, ToastContainer } from 'react-toastify';
 import { FaPen, FaTimes, FaTrash, FaCopy } from 'react-icons/fa';
+import ImageUpload from '../components/ImageUpload';
+import { THEME_PRESETS, safeHex } from '../editor/storeIdentity';
 
 const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
 const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]';
@@ -14,6 +16,51 @@ const ghost = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap round
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 const emptyPost = { title: '', content: '', imageUrl: '' };
 const THEME_LABEL = { beauty: 'تجميل', elegant: 'أنيق', minimal: 'بسيط' };
+const SHAPE_THEMES = [
+  { id: 'beauty', label: 'تجميل', swatch: '#3B82F6' },
+  { id: 'elegant', label: 'أنيق', swatch: '#C9A66B' },
+  { id: 'minimal', label: 'بسيط', swatch: '#1C1917' },
+];
+const SHAPE_FONTS = [
+  { value: 'Tajawal', label: 'تجول' },
+  { value: 'Cairo', label: 'القاهرة' },
+  { value: 'Almarai', label: 'المراعي' },
+  { value: 'serif', label: 'كلاسيكي' },
+];
+
+function shapeFromInfo(info) {
+  const theme = THEME_LABEL[info?.storeTheme] ? info.storeTheme : 'beauty';
+  const preset = THEME_PRESETS[theme] || THEME_PRESETS.beauty;
+  return {
+    storeTheme: theme,
+    primaryColor: info?.primaryColor || preset.primaryColor,
+    bgColor: info?.bgColor || preset.bgColor,
+    textColor: info?.textColor || preset.textColor,
+    fontFamily: info?.fontFamily || preset.fontFamily,
+    heroTitle: info?.heroTitle || '',
+    storeDescription: info?.storeDescription || '',
+    doctorName: info?.doctorName || '',
+    specialty: info?.specialty || '',
+    logoUrl: info?.logoUrl || '',
+    heroImage: info?.heroImage || '',
+  };
+}
+
+function ColorPick({ label, value, fallback, onChange }) {
+  const hex = safeHex(value, fallback);
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">{label}</span>
+      <span className="flex items-center gap-2">
+        <span className="relative h-10 w-12 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#DCEBE2]">
+          <span className="absolute inset-0" style={{ backgroundColor: hex }} />
+          <input type="color" value={hex} onChange={(e) => onChange(e.target.value.toUpperCase())} className="absolute inset-0 cursor-pointer opacity-0" aria-label={label} />
+        </span>
+        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} className={field} dir="ltr" aria-label={`${label} بالكود`} />
+      </span>
+    </label>
+  );
+}
 
 function durationLabel(value) {
   const text = String(value || '').trim();
@@ -81,10 +128,10 @@ function PoliciesEditor({ clinicInfo, aptSettings, editing, form, saving, isAdmi
 }
 
 const Website = () => {
-  const { clinicId, clinicInfo, clinicPath, isAdmin } = useClinic();
+  const { clinicId, clinicInfo, clinicPath, isAdmin, hasCap } = useClinic();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = requestedTab === 'blog' || requestedTab === 'policies' ? requestedTab : 'info';
+  const tab = ['blog', 'policies', 'shape'].includes(requestedTab) ? requestedTab : 'info';
   const [services, setServices] = useState([]);
   const [blog, setBlog] = useState([]);
   const [products, setProducts] = useState([]);
@@ -93,6 +140,8 @@ const Website = () => {
   const [blogForm, setBlogForm] = useState(emptyPost);
   const [editingPost, setEditingPost] = useState(null);
   const [aptSettings, setAptSettings] = useState(null);
+  const [shapeForm, setShapeForm] = useState(null);
+  const shapeInitRef = useRef('');
   const [editingPolicies, setEditingPolicies] = useState(false);
   const [policyForm, setPolicyForm] = useState({});
 
@@ -129,6 +178,68 @@ const Website = () => {
     } catch {
       toast.error('ما انحفظ، جربي مرة ثانية');
       return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const websitePro = hasCap('websitePro');
+
+  // نموذج الشكل بينعبّى مرة وحدة من بيانات العيادة، حتى رفع صورة ما يمسح كلام لسا ما انحفظ
+  useEffect(() => {
+    if (!clinicInfo || !clinicId || shapeInitRef.current === clinicId) return;
+    shapeInitRef.current = clinicId;
+    setShapeForm(shapeFromInfo(clinicInfo));
+  }, [clinicInfo, clinicId]);
+
+  const saveShape = async () => {
+    if (!shapeForm) return;
+    const initial = shapeFromInfo(clinicInfo);
+    const payload = {};
+    ['storeTheme', 'primaryColor', 'bgColor', 'textColor', 'fontFamily', 'heroTitle', 'storeDescription', 'doctorName', 'specialty']
+      .forEach((key) => {
+        const value = typeof shapeForm[key] === 'string' ? shapeForm[key].trim() : shapeForm[key];
+        if (value !== initial[key]) payload[key] = value;
+      });
+    const badColor = ['primaryColor', 'bgColor'].find(
+      (key) => payload[key] && !/^#[0-9A-Fa-f]{6}$/.test(payload[key]),
+    );
+    if (badColor) {
+      toast.error('اللون لازم يكون زي #059669');
+      return;
+    }
+    if (!Object.keys(payload).length) {
+      toast.success('ما في شي جديد ينحفظ');
+      return;
+    }
+    await patchInfo(payload);
+  };
+
+  const patchShapeImage = async (key, url) => {
+    setShapeForm((prev) => (prev ? { ...prev, [key]: url } : prev));
+    await patchInfo({ [key]: url });
+  };
+
+  const togglePublish = async () => {
+    if (!isAdmin || !clinicId) {
+      toast.error('النشر لصاحبة العيادة بس');
+      return;
+    }
+    const next = !site.websitePublished;
+    if (next && site.missingCount > 0) {
+      const missingList = site.missing.map((c) => `• ${c.label}`).join('\n');
+      if (!window.confirm(`لسا ناقص موقعك:\n${missingList}\n\nتنشريه هيك؟`)) return;
+    }
+    setSaving(true);
+    try {
+      // النشر بينحفظ بمكانين بنفس اللحظة: بيانات العيادة وقائمة المنصة
+      await update(ref(database), {
+        [`clinics/${clinicId}/info/websitePublished`]: next,
+        [`meta/clinics/${clinicId}/websitePublished`]: next,
+      });
+      toast.success(next ? 'اننشر موقعك' : 'تخفى موقعك عن الزبونات');
+    } catch {
+      toast.error('ما انحفظ، جربي مرة ثانية');
     } finally {
       setSaving(false);
     }
@@ -188,8 +299,13 @@ const Website = () => {
   if (requestedTab === 'products') return <Navigate to="/products" replace />;
 
   const kpis = [
-    { label: 'جاهز للنشر', shortLabel: 'جاهز', value: `${site.ready}/${site.total}`, note: site.published ? 'الموقع منشور' : 'لسا ناقصه شغلات', accent: site.published ? '#059669' : '#B45309' },
-    { label: 'شكل الموقع', shortLabel: 'الشكل', value: THEME_LABEL[site.theme] || site.theme || 'ما انكتب', note: 'من إدارة المنصة', accent: '#047857' },
+    {
+      label: 'حالة الموقع', shortLabel: 'الموقع',
+      value: site.websitePublished ? 'منشور' : 'مو منشور',
+      note: site.missingCount ? `جاهز ${site.ready}/${site.total} · ناقص ${site.missingCount}` : `جاهز ${site.ready}/${site.total} · كل شي جاهز`,
+      accent: site.websitePublished ? '#059669' : '#B45309',
+    },
+    { label: 'شكل الموقع', shortLabel: 'الشكل', value: THEME_LABEL[site.theme] || site.theme || 'ما انكتب', note: 'من تبويب شكل الموقع', accent: '#047857' },
     { label: 'المنتجات', shortLabel: 'منتجات', value: String(products.length), note: showProducts ? 'طالعين بالموقع' : 'مخفيين عن الموقع', accent: '#059669' },
     { label: 'المقالات', shortLabel: 'مقالات', value: String(blog.length), note: showBlog ? 'طالعين بالموقع' : 'مخفيين عن الموقع', accent: '#047857' },
   ];
@@ -204,14 +320,15 @@ const Website = () => {
           {site.url && (
             <button type="button" onClick={copyUrl} className={ghost}><FaCopy className="text-[11px]" /> انسخي الرابط</button>
           )}
-          <a href={site.url || `/book/${clinicId}`} target="_blank" rel="noreferrer" className={primary}>افتحي الموقع</a>
+          <a href={site.websitePublished ? (site.url || `/book/${clinicId}`) : `/book/${clinicId}?preview=1`} target="_blank" rel="noreferrer" className={primary}>{site.websitePublished ? 'افتحي الموقع' : 'عايني الموقع'}</a>
         </div>
       </header>
 
       <div className="flex gap-1 rounded-full border border-[#DCEBE2] bg-white p-1">
-        <button type="button" onClick={() => goTab('info')} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-bold transition sm:text-[12.5px] ${tab === 'info' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>معلومات الموقع</button>
-        <button type="button" onClick={() => goTab('policies')} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-bold transition sm:text-[12.5px] ${tab === 'policies' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>القوانين</button>
-        <button type="button" onClick={() => goTab('blog')} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-bold transition sm:text-[12.5px] ${tab === 'blog' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>المقالات {blog.length}</button>
+        <button type="button" onClick={() => goTab('info')} className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-1 py-2 text-[11px] font-bold transition sm:px-2 sm:text-[12.5px] ${tab === 'info' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>معلومات الموقع</button>
+        <button type="button" onClick={() => goTab('shape')} className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-1 py-2 text-[11px] font-bold transition sm:px-2 sm:text-[12.5px] ${tab === 'shape' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>شكل الموقع</button>
+        <button type="button" onClick={() => goTab('policies')} className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-1 py-2 text-[11px] font-bold transition sm:px-2 sm:text-[12.5px] ${tab === 'policies' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>القوانين</button>
+        <button type="button" onClick={() => goTab('blog')} className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-1 py-2 text-[11px] font-bold transition sm:px-2 sm:text-[12.5px] ${tab === 'blog' ? 'bg-[#059669] text-white' : 'text-[#334155] hover:text-[#047857]'}`}>المقالات {blog.length}</button>
       </div>
 
       <section aria-label="أرقام الموقع" className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -230,6 +347,35 @@ const Website = () => {
       {tab === 'info' && (
         <>
           <section className={`${card} p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-extrabold">{site.websitePublished ? 'موقعك منشور' : 'موقعك مو منشور بعد'}</h2>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#5F6F7E]">
+                  {site.websitePublished
+                    ? 'زبوناتك بيقدروا يفتحوه ويحجزوا منه.'
+                    : 'بس إنتِ بتشوفيه بالمعاينة. انشريه بس تجهزي.'}
+                  {' '}جاهزية الموقع {site.ready} من {site.total}
+                  {site.missingCount ? `، وناقصه ${site.missingCount} ${site.missingCount === 1 ? 'شغلة' : 'شغلات'}.` : '، وكل شي جاهز.'}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-[12px] font-bold text-[#334155]">انشري الموقع</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={site.websitePublished}
+                  aria-label="انشري الموقع"
+                  disabled={saving || !isAdmin}
+                  onClick={togglePublish}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${site.websitePublished ? 'bg-[#059669]' : 'bg-[#DCEBE2]'}`}
+                >
+                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${site.websitePublished ? 'right-0.5' : 'right-[22px]'}`} />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className={`${card} p-4 sm:p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-[15px] font-extrabold">{clinicInfo?.name || 'اسم العيادة'}</h2>
@@ -242,11 +388,18 @@ const Website = () => {
                 )}
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {site.checks.map((c) => (
                 <div key={c.id} className="flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-[#F2FAF6] px-3 py-2.5">
                   <span className="min-w-0 truncate text-[12px] font-bold sm:text-[12.5px]">{c.label}</span>
-                  <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${c.ok ? 'border-[#C9EEE0] bg-white text-[#047857]' : 'border-[#F6E4C4] bg-[#FFFBEB] text-[#B45309]'}`}>{c.ok ? 'جاهز' : 'ناقص'}</span>
+                  {c.ok ? (
+                    <span className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#047857]">جاهز</span>
+                  ) : (
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full border border-[#F6E4C4] bg-[#FFFBEB] px-2 py-0.5 text-[10.5px] font-bold text-[#B45309]">ناقص</span>
+                      <Link to={c.to} className="whitespace-nowrap rounded-full bg-[#059669] px-2.5 py-1 text-[10.5px] font-bold text-white transition hover:bg-[#047857]">صلحيها</Link>
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -293,6 +446,104 @@ const Website = () => {
             )}
           </section>
         </>
+      )}
+
+      {tab === 'shape' && (
+        <section className={`${card} space-y-5 p-4 sm:p-5`}>
+          <div>
+            <h2 className="text-[15px] font-extrabold">شكل موقعك</h2>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">اختاري الشكل والألوان والكلام، وشوفي النتيجة جنبك قبل ما تنشري.</p>
+          </div>
+
+          {!shapeForm ? (
+            <p className="py-6 text-center text-[13px] text-[#5F6F7E]">عم يتحمل شكل موقعك...</p>
+          ) : (
+            <>
+              <div>
+                <p className="mb-2 text-[12.5px] font-extrabold text-[#0F172A]">الشكل</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {SHAPE_THEMES.map((theme) => {
+                    const locked = !websitePro && theme.id !== 'beauty';
+                    const active = shapeForm.storeTheme === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        disabled={locked || !isAdmin}
+                        onClick={() => setShapeForm((prev) => ({ ...prev, storeTheme: theme.id, ...THEME_PRESETS[theme.id] }))}
+                        className={`min-w-0 rounded-2xl border px-2 py-3 text-center transition disabled:opacity-50 ${active ? 'border-[#059669] bg-[#ECFDF5]' : 'border-[#DCEBE2] bg-white hover:border-[#059669]'}`}
+                      >
+                        <span className="mx-auto mb-1.5 block h-7 w-7 rounded-full" style={{ backgroundColor: theme.swatch }} />
+                        <span className="block truncate text-[12px] font-extrabold">{theme.label}</span>
+                        {locked && <span className="mt-0.5 block text-[10px] font-bold text-[#B45309]">من باقة أعلى</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!websitePro && (
+                  <p className="mt-2 text-[11.5px] text-[#5F6F7E]">باقتك الحالية فيها شكل «تجميل» بس.</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ColorPick label="اللون الأساسي" value={shapeForm.primaryColor} fallback="#059669" onChange={(primaryColor) => setShapeForm((prev) => ({ ...prev, primaryColor }))} />
+                <ColorPick label="لون الخلفية" value={shapeForm.bgColor} fallback="#FFFFFF" onChange={(bgColor) => setShapeForm((prev) => ({ ...prev, bgColor }))} />
+              </div>
+
+              <div>
+                <p className="mb-2 text-[12.5px] font-extrabold text-[#0F172A]">الخط</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {SHAPE_FONTS.map((font) => (
+                    <button
+                      key={font.value}
+                      type="button"
+                      disabled={!isAdmin}
+                      onClick={() => setShapeForm((prev) => ({ ...prev, fontFamily: font.value }))}
+                      className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-[12px] font-bold transition disabled:opacity-60 ${shapeForm.fontFamily === font.value ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#059669] hover:text-[#047857]'}`}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="block">
+                <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">عنوان الموقع الكبير</span>
+                <input type="text" value={shapeForm.heroTitle} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, heroTitle: e.target.value }))} className={field} placeholder="مثال: بشرتك بأيدي أمينة" />
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">كلام عن عيادتك</span>
+                <textarea rows={3} value={shapeForm.storeDescription} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, storeDescription: e.target.value }))} className={`${field} resize-none`} placeholder="سطرين عن عيادتك وشو بيميزها" />
+              </label>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block min-w-0">
+                  <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">اسمك بالموقع (اختياري)</span>
+                  <input type="text" value={shapeForm.doctorName} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, doctorName: e.target.value }))} className={field} placeholder="مثال: أميرة" />
+                </label>
+                <label className="block min-w-0">
+                  <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">تخصصك (اختياري)</span>
+                  <input type="text" value={shapeForm.specialty} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, specialty: e.target.value }))} className={field} placeholder="مثال: أخصائية بشرة" />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ImageUpload label="صورة العيادة" value={shapeForm.logoUrl} onChange={(url) => patchShapeImage('logoUrl', url)} round />
+                <ImageUpload label="الصورة الكبيرة" value={shapeForm.heroImage} onChange={(url) => patchShapeImage('heroImage', url)} />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={saving || !isAdmin} onClick={saveShape} className={`${primary} flex-1 justify-center disabled:opacity-60`}>
+                  {saving ? 'عم ينحفظ...' : 'احفظي الشكل'}
+                </button>
+                <a href={`/book/${clinicId}?preview=1`} target="_blank" rel="noreferrer" className={`${ghost} justify-center`}>
+                  عايني الموقع
+                </a>
+              </div>
+            </>
+          )}
+        </section>
       )}
 
       {tab === 'policies' && (
@@ -382,7 +633,7 @@ const Website = () => {
             {site.url || 'ما في رابط بعد'}
           </div>
           {clinicId && (
-            <iframe src={`/book/${clinicId}`} title="هيك موقعك هسا" className="h-[min(70vh,560px)] w-full border-0 bg-[#F2FAF6]" />
+            <iframe src={`/book/${clinicId}?preview=1`} title="هيك موقعك هسا" className="h-[min(70vh,560px)] w-full border-0 bg-[#F2FAF6]" />
           )}
         </div>
       </div>

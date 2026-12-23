@@ -8,6 +8,7 @@ import { parseHolidayDates, formatHourLabel } from '../../utils/scheduleSlots';
 import { Link } from 'react-router-dom';
 import TeamNav from '../team/TeamNav';
 import TeamStatStrip from '../team/TeamStatStrip';
+import { specialistLabel, specialistsForBranch } from '../../utils/specialists';
 
 const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
@@ -110,13 +111,12 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
     const usersRef = ref(database, clinicPath('users'));
     const unsub = onValue(usersRef, (snap) => {
       const val = snap.val();
-      const list = val ? Object.entries(val)
-        .map(([id, item]) => ({ id, ...item }))
-        .filter(u => u.role !== 'admin' && u.branch === selectedBranch) : [];
+      const all = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+      // صاحبة العيادة بتطلع بكل الفروع، والموظفة بفرعها بس
+      const list = specialistsForBranch(all, selectedBranch);
 
       setStaffList(list);
-      if (list.length > 0) setSelectedStaffId(list[0].id);
-      else setSelectedStaffId('');
+      setSelectedStaffId((prev) => (list.some((u) => u.id === prev) ? prev : list[0]?.id || ''));
     });
     return () => unsub();
   }, [clinicPath, show, selectedBranch]);
@@ -202,7 +202,7 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
     <div className="space-y-4">
       <TeamStatStrip
         items={[
-          { label: 'موظفات الفرع', short: 'موظفات', value: staffList.length, note: 'بهالفرع', accent: '#059669' },
+          { label: 'مختصات الفرع', short: 'مختصات', value: staffList.length, note: 'بهالفرع', accent: '#059669' },
           { label: 'أيام دوامها', short: 'دوامها', value: activeDays, note: selectedStaff?.name || 'اختاري موظفة', accent: '#059669' },
           { label: 'عطل الموظفة', short: 'عطلها', value: staffHolidays, note: 'عطلها لحالها', accent: '#B45309' },
           { label: 'عطلة العيادة', short: 'العيادة', value: clinicHolidayCount, note: 'العيادة مسكرة', accent: '#DC2626' },
@@ -236,7 +236,7 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
           )}
         </div>
         <div className="border-t border-[#E7F5EE] pt-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold text-[#64748B]"><FaUserTie className="text-[9px]" /> الموظفة</p>
+          <p className="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold text-[#64748B]"><FaUserTie className="text-[9px]" /> المختصة</p>
           {staffList.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {staffList.map((staff) => {
@@ -253,14 +253,14 @@ const ScheduleSettingsModal = ({ show = true, onClose, embedded = false }) => {
                     }`}>
                       {(staff.name || 'م').trim().charAt(0)}
                     </span>
-                    {staff.name}
+                    {specialistLabel(staff)}
                   </button>
                 );
               })}
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#F3E2C2] bg-[#FFFBEB] px-3 py-2 text-[11.5px] text-[#B45309]">
-              ما في موظفات بهالفرع.
+              ما في مختصات بهالفرع.
               <Link to="/staff" className="font-bold text-[#B45309] underline underline-offset-2">ضيفيهن من الموظفات</Link>.
             </div>
           )}

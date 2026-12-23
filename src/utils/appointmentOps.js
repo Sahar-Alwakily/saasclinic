@@ -28,7 +28,7 @@ export const DEFAULT_APT_SETTINGS = {
   extraConfirmEnabled: true,
   highValueAmount: 250,
   depositPolicyEnabled: false,
-  depositNote: 'العربون يُطبَّق يدوياً وفق سياسة العيادة، دون خصم آلي.',
+  depositNote: 'العربون يُطبَّق يدوياً وفق قوانين العيادة، دون خصم آلي.',
   cancellationPolicy: 'يمكن إلغاء أو تغيير الموعد قبل 24 ساعة عبر رابط التأكيد. التأخير أكثر من 15 دقيقة قد يتطلب إعادة جدولة حسب توفر العيادة.',
   waitlistOfferMinutes: 30,
   messageCost: 0.4,
@@ -71,6 +71,73 @@ export function occupiedKeys(appointments) {
     set.add(slotKey(a.branchId, a.specialistId, a.date, a.time));
   });
   return set;
+}
+
+/** موعد ثاني شاغل نفس الوقت بالضبط، أو null. الملغي/الغايب ما بيحجز، وexcludeId هو الموعد نفسه وقت النقل. */
+export function findSlotConflict(appointments, candidate, excludeId) {
+  if (!candidate?.date || !candidate?.time) return null;
+  const key = slotKey(candidate.branchId, candidate.specialistId, candidate.date, candidate.time);
+  return (appointments || []).find((a) => a.id !== excludeId
+    && !GONE_STATUSES.includes(a.status)
+    && slotKey(a.branchId, a.specialistId, a.date, a.time) === key) || null;
+}
+
+/** مواعيد زبونة: بـcustomerId أو بنفس رقم التلفون، شو ما كان اسم حقل الرقم بالموعد. */
+export function customerAppointments(appointments, customer) {
+  if (!customer) return [];
+  const phone = normalizePhone(customer.phone);
+  return (appointments || []).filter((a) => (customer.id && a.customerId === customer.id)
+    || (phone && normalizePhone(a.phoneNumber || a.patientPhone || a.phone) === phone));
+}
+
+/**
+ * شو نكتب بعد محاولة تذكير، حسب شو صار فعلاً:
+ * twilio = انبعت (السيرفر بيختم remindersSent، ما منكتب عالموعد من هون، بس سجل).
+ * wa.me = انفتح واتساب يدوي وناطر تأكيد، مو مبعوت ومو محسوب.
+ * غير هيك = ما انبعت، وما منكتب شي.
+ */
+export function reminderOutcome(result, apt, hoursKey, now = Date.now()) {
+  const skipped = result?.skipped;
+  if (skipped === 'opt_out') return { kind: 'opt_out', toast: 'info', message: 'الزبونة وقفت الرسائل', aptPatch: null, audit: false };
+  if (skipped === 'duplicate') return { kind: 'duplicate', toast: 'info', message: 'أُرسل هذا التذكير مسبقاً', aptPatch: null, audit: false };
+  if (skipped === 'template_not_approved') return { kind: 'template_not_approved', toast: 'info', message: 'الرسالة ناطرة موافقة واتساب، ما بتنبعت هسا', aptPatch: null, audit: false };
+  if (result?.channel === 'twilio') {
+    return { kind: 'sent', toast: 'success', message: 'انبعتت الرسالة واتساب', aptPatch: null, audit: true };
+  }
+  if (result?.channel === 'wa.me') {
+    return {
+      kind: 'awaiting_manual',
+      toast: 'info',
+      message: 'انفتح واتساب يدوي — لسا ما تسجّل التذكير مبعوت',
+      aptPatch: {
+        reminderManual: {
+          ...(apt?.reminderManual || {}),
+          [String(hoursKey)]: { status: 'awaiting_manual', manualOpenedAt: now },
+        },
+        history: appendHistory(apt, { action: 'reminder_manual_opened', hours: hoursKey, status: 'awaiting_manual' }),
+      },
+      audit: true,
+    };
+  }
+  if (result?.channel === 'blocked') {
+    return { kind: 'blocked', toast: 'info', message: 'ما انبعت التذكير — شوفي موافقة الزبونة أو القالب', aptPatch: null, audit: false };
+  }
+  return { kind: 'failed', toast: 'error', message: 'ما انبعت التذكير، جربي كمان', aptPatch: null, audit: false };
+}
+
+/** فتح واتساب لمتابعة الغياب: ناطر تأكيد، مو مبعوت ومو محسوب. */
+export function noshowManualPatch(now = Date.now()) {
+  return { noshowFollowupStatus: 'awaiting_manual', noshowManualOpenedAt: now };
+}
+
+/** تأكيد الموظفة إنها بعتت متابعة الغياب فعلاً: هسا بس بتنحسب مبعوتة. */
+export function noshowConfirmPatch(apt, now = Date.now()) {
+  return {
+    noshowFollowupSent: true,
+    noshowFollowupStatus: 'sent',
+    noshowFollowupSentAt: now,
+    messageCount: (apt?.messageCount || 0) + 1,
+  };
 }
 
 export async function claimSlot(database, clinicId, key, appointmentId) {
@@ -193,16 +260,6 @@ export function recoveredRevenue(appointments, settings) {
   return { rows, filledCount: rows.length, actual, estimated, cost, net: actual - cost };
 }
 
-export function fillTimes(appointments) {
-  const times = [];
-  (appointments || []).forEach((a) => {
-    if (!a.filledFromCancelledId || !a.createdAt || !a.cancelledSourceAt) return;
-    times.push((a.createdAt - a.cancelledSourceAt) / 60000);
-  });
-  const avg = times.length ? Math.round(times.reduce((s, n) => s + n, 0) / times.length) : 0;
-  return { avgMinutes: avg, samples: times.length };
-}
-
 export function statusRates(appointments) {
   const list = appointments || [];
   const n = list.length || 1;
@@ -218,52 +275,6 @@ export function statusRates(appointments) {
     cancelRate: Math.round((count('cancelled') / n) * 100),
     noshowRate: Math.round((count('noshow') / n) * 100),
   };
-}
-
-export function cancelHotspots(appointments) {
-  const byService = {};
-  const byHour = {};
-  (appointments || []).filter((a) => a.status === 'cancelled').forEach((a) => {
-    byService[a.service || '—'] = (byService[a.service || '—'] || 0) + 1;
-    byHour[a.time || '—'] = (byHour[a.time || '—'] || 0) + 1;
-  });
-  return { byService, byHour };
-}
-
-export function staffBranchCompare(appointments) {
-  const by = {};
-  (appointments || []).forEach((a) => {
-    const k = `${a.specialistName || 'غير معيّنة'} · ${a.branchName || 'فرع'}`;
-    if (!by[k]) by[k] = { label: k, total: 0, attended: 0, cancelled: 0, noshow: 0 };
-    by[k].total += 1;
-    if (a.status === 'attended') by[k].attended += 1;
-    if (a.status === 'cancelled') by[k].cancelled += 1;
-    if (a.status === 'noshow') by[k].noshow += 1;
-  });
-  return Object.values(by);
-}
-
-export function experimentStats(appointments) {
-  const by = {};
-  (appointments || []).forEach((a) => {
-    const v = a.reminderVariant || 'A';
-    if (!by[v]) by[v] = { variant: v, n: 0, confirmed: 0, attended: 0, cancelled: 0 };
-    by[v].n += 1;
-    if (['confirmed', 'attended'].includes(a.status)) by[v].confirmed += 1;
-    if (a.status === 'attended') by[v].attended += 1;
-    if (a.status === 'cancelled') by[v].cancelled += 1;
-  });
-  return Object.values(by).map((r) => ({
-    ...r,
-    confirmRate: r.n ? Math.round((r.confirmed / r.n) * 100) : 0,
-    attendRate: r.n ? Math.round((r.attended / r.n) * 100) : 0,
-  }));
-}
-
-export function winbackReturnRate(appointments) {
-  const tagged = (appointments || []).filter((a) => a.campaignId);
-  const returned = tagged.filter((a) => !['cancelled', 'noshow'].includes(a.status));
-  return { tagged: tagged.length, returned: returned.length, rate: tagged.length ? Math.round((returned.length / tagged.length) * 100) : 0 };
 }
 
 export function manageUrl(clinicId, token) {

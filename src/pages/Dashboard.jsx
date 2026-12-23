@@ -8,6 +8,7 @@ import {
 } from '../utils/clinicInsights';
 import { APT_STATUSES } from '../utils/statuses';
 import { parseTime } from '../utils/timeParse';
+import SetupChecklist from '../components/dashboard/SetupChecklist';
 
 // نفس ألوان سحر المعتمدة (الأخضر) لكن أنعم: بطاقات بيضاء، مساحات، وظل خفيف.
 const GREEN = '#059669';
@@ -123,7 +124,6 @@ const Dashboard = () => {
   const cancelledToday = todayApts.filter((a) => a.status === 'cancelled').length;
   const attendRate = health.curr?.attendRate;
   const visibleAlerts = alerts.filter((a) => {
-    if (a.to === '/ops' && !hasCap('ops')) return false;
     if (a.to === '/winback' && !hasCap('winback')) return false;
     return true;
   });
@@ -154,7 +154,7 @@ const Dashboard = () => {
       id: 'today',
       label: 'مواعيد اليوم',
       value: todayApts.length,
-      note: `${pendingToday} معلّق · ${cancelledToday} ملغى`,
+      note: `${pendingToday} ناطرة تأكيد · ${cancelledToday} ملغى`,
       accent: GREEN,
     },
     {
@@ -166,7 +166,7 @@ const Dashboard = () => {
     },
     {
       id: 'customers',
-      label: 'العميلات',
+      label: 'الزبونات',
       value: customers.length,
       note: 'مسجّلات في العيادة',
       accent: '#94A3B8',
@@ -271,6 +271,7 @@ const Dashboard = () => {
 
   return (
     <div className="max-w-[1360px] mx-auto space-y-5 sm:space-y-7 text-[#0F172A]">
+      <SetupChecklist />
       {/* ---------- ترويسة ---------- */}
       <header className="overflow-hidden rounded-[28px] border border-[#C9EEE0] bg-gradient-to-l from-[#ECFDF5] via-white to-white px-5 py-6 shadow-[0_16px_40px_-28px_rgba(5,150,105,0.45)] sm:px-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -365,7 +366,7 @@ const Dashboard = () => {
               <div>
                 <h2 className="text-[15px] font-extrabold">جدول اليوم</h2>
                 <p className="mt-0.5 text-[11px] text-[#64748B]">
-                  {todayApts.length} موعد · {occupancy.todayBooked} محجوز · {occupancy.gapsToday} شاغر
+                  {todayApts.length} موعد · {occupancy.todayBooked} محجوز · {occupancy.gapsToday} وقت فاضي
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -432,7 +433,7 @@ const Dashboard = () => {
                               }}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <p className="truncate text-[12.5px] font-bold">{a.customerName || 'عميلة'}</p>
+                                <p className="truncate text-[12.5px] font-bold">{a.customerName || 'زبونة'}</p>
                                 <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.cls}`}>{st.label}</span>
                               </div>
                               <p className="mt-0.5 truncate text-[10.5px] text-[#64748B]">
@@ -501,9 +502,9 @@ const Dashboard = () => {
                   <span className="text-[15px] font-bold tabular-nums" style={{ color: waiting.length ? AMBER : GREEN }}>{waiting.length}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2 text-[12px]">
-                  <span className="shrink-0 text-[#334155]">أقرب فراغ</span>
+                  <span className="shrink-0 text-[#334155]">أقرب وقت فاضي</span>
                   <span className="text-start text-[10.5px] font-bold text-[#0E7490]">
-                    {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'فتحات' : 'فتحة'}` : 'لا فراغ في ٧ أيام'}
+                    {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'أوقات فاضية' : 'وقت فاضي'}` : 'ما في وقت فاضي بـ٧ أيام'}
                   </span>
                 </div>
                 <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض زبونات بدون موعد ←</Link>
@@ -582,7 +583,7 @@ const Dashboard = () => {
                       <p className="text-[17px] font-bold tabular-nums">{b.total}</p>
                     </div>
                     <div className="py-2.5">
-                      <p className="text-[10px] text-[#B45309]">معلّق</p>
+                      <p className="text-[10px] text-[#B45309]">ناطرة تأكيد</p>
                       <p className="text-[17px] font-bold tabular-nums text-[#B45309]">{b.pending}</p>
                     </div>
                     <div className="py-2.5">
@@ -668,7 +669,7 @@ const Dashboard = () => {
               <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#047857]">{weekBooked}</p>
             </div>
             <div className="min-w-0 px-1 py-3">
-              <p className="text-[11px] leading-tight text-[#5F6F7E]">شاغر 7 أيام</p>
+              <p className="text-[11px] leading-tight text-[#5F6F7E]">أوقات فاضية 7 أيام</p>
               <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#4B5D6E]">{weekGaps}</p>
             </div>
             <div className="min-w-0 px-1 py-3">

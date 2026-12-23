@@ -41,7 +41,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
     items.push({
       id: 'today',
       title: `${todayApts.length} موعد اليوم`,
-      detail: todayApts.slice(0, 2).map((a) => `${a.customerName || 'عميلة'} ${a.time || ''}`.trim()).join('، '),
+      detail: todayApts.slice(0, 2).map((a) => `${a.customerName || 'زبونة'} ${a.time || ''}`.trim()).join('، '),
       to: '/appointments',
     });
   }
@@ -152,7 +152,7 @@ const NotificationBell = () => {
             <p className="text-[11px] font-bold text-[#94A3B8]">المتابعة</p>
             <p className="text-[14px] font-extrabold text-[#0F172A] dark:text-white">التنبيهات</p>
             <p className="mt-0.5 text-[11px] text-[#64748B]">
-              {notes.length ? `${notes.length} بند يحتاج متابعة` : 'لا شيء معلّق الآن'}
+              {notes.length ? `${notes.length} بند يحتاج متابعة` : 'ما في شي ناطر متابعة'}
             </p>
           </div>
           <div className="max-h-[min(20rem,70vh)] space-y-2 overflow-y-auto p-2">

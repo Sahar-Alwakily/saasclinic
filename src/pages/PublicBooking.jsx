@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { ref, onValue, push, set, update, increment } from 'firebase/database';
+import { ref, onValue } from 'firebase/database';
 import { httpsCallable } from 'firebase/functions';
 import { database, functions } from '../APIFirebase/firebase';
 import { FaTimes, FaCheck, FaShoppingBag, FaPlus, FaMinus, FaTrash } from 'react-icons/fa';
@@ -17,6 +17,8 @@ import { resolvePublicTheme } from '../utils/platformTemplates';
 import { publicPlaces } from '../utils/publicPlaces';
 import { useLocale } from '../context/LocaleContext';
 import BeautyBookingWizard from '../components/public/BeautyBookingWizard';
+import { specialistsFrom } from '../utils/specialists';
+import { useAuth } from '../context/AuthContext';
 
 const publicCacheKey = (id) => `warafa_public_${id}`;
 
@@ -47,8 +49,11 @@ const PublicBooking = () => {
   const { t, dir } = useLocale();
   const { clinicId } = useParams();
   const [searchParams] = useSearchParams();
-  const isDraft = searchParams.get('draft') === '1';
-  const adminPreview = searchParams.get('preview') === '1';
+  const { user: authUser, userMeta: authMeta } = useAuth();
+  // المعاينة قبل النشر لصاحبة العيادة المسجلة بس، مو لأي حدا معه الرابط
+  const canPreview = !!authUser && (authMeta?.clinicId === clinicId || authMeta?.role === 'support');
+  const isDraft = searchParams.get('draft') === '1' && canPreview;
+  const adminPreview = searchParams.get('preview') === '1' && canPreview;
   const preview = useMemo(() => getPreviewClinic(clinicId), [clinicId]);
   const draftRef = useRef(null);
   const bootClinic = preview?.clinic || readPublicClinic(clinicId, isDraft);
@@ -78,6 +83,9 @@ const PublicBooking = () => {
   const [templates, setTemplates] = useState(null);
   const [planConfig, setPlanConfig] = useState(null);
   const [manageLink, setManageLink] = useState('');
+  const [discountPreview, setDiscountPreview] = useState(null);
+  const [successDiscount, setSuccessDiscount] = useState('');
+  const orderKeyRef = useRef('');
   const queryApplied = useRef(false);
 
   useEffect(() => {
@@ -170,7 +178,7 @@ const PublicBooking = () => {
     const unsubUsers = onValue(ref(database, `clinics/${clinicId}/users`), (snap) => {
       const val = snap.val();
       const list = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
-      setStaff(list.filter((u) => u.role !== 'admin'));
+      setStaff(specialistsFrom(list));
     });
     const unsubAptSet = onValue(ref(database, `clinics/${clinicId}/appointmentSettings`), (snap) => {
       setAptSettings(mergeAptSettings(snap.val()));
@@ -205,36 +213,68 @@ const PublicBooking = () => {
       return;
     }
     try {
-      const orderRef = push(ref(database, `clinics/${clinicId}/orders`));
-      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-      await set(orderRef, {
-        customerInfo: orderData,
-        items: cart,
-        total,
-        status: 'pending',
-        paymentStatus: 'unpaid',
-        deliveryStatus: 'pending',
-        createdAt: Date.now(),
-      });
-      await set(ref(database, `platform/productOrders/${orderRef.key}`), {
+      // Server recomputes prices/total from the DB; we send only ids + quantities.
+      if (!orderKeyRef.current) {
+        orderKeyRef.current = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, '');
+      }
+      const createOrder = httpsCallable(functions, 'createPublicProductOrder');
+      const res = await createOrder({
         clinicId,
-        clinicName: clinic?.name || '',
-        status: 'pending',
-        paymentStatus: 'unpaid',
-        deliveryStatus: 'pending',
-        total,
-        customerName: orderData.name,
-        customerPhone: orderData.phone || '',
-        itemSummary: cart.map((i) => `${i.title || i.name || 'منتج'}×${i.qty}`).join('، '),
-        createdAt: Date.now(),
+        customer: orderData,
+        items: cart.map((item) => ({ id: item.id, qty: item.qty || 1 })),
+        idempotencyKey: orderKeyRef.current,
       });
-      await update(ref(database, `meta/clinics/${clinicId}`), { orderCount: increment(1), lastActivityAt: Date.now() });
+      if (!res.data?.ok) return alert(t('book.error'));
+      orderKeyRef.current = '';
       setCart([]);
       setCheckoutStep(3);
     } catch {
       alert(t('book.error'));
     }
   };
+
+  const wbCampaignId = searchParams.get('wb') || '';
+  useEffect(() => {
+    if (!wbCampaignId || preview || isDraft || adminPreview) return undefined;
+    const digits = bookingData.phone.replace(/\D/g, '');
+    if (digits.length < 9) {
+      setDiscountPreview(null);
+      return undefined;
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        const fn = httpsCallable(functions, 'getWinbackOfferPreview');
+        const res = await fn({
+          clinicId,
+          campaignId: wbCampaignId,
+          phone: bookingData.phone,
+          serviceId: bookingData.serviceId || '',
+        });
+        setDiscountPreview(res.data || null);
+      } catch {
+        setDiscountPreview(null);
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [wbCampaignId, bookingData.phone, bookingData.serviceId, clinicId, preview, isDraft, adminPreview]);
+
+  const discountNotice = (() => {
+    if (!wbCampaignId || !discountPreview) return null;
+    if (discountPreview.eligible) {
+      const priceText = discountPreview.finalPrice != null
+        ? ` السعر بعد الخصم ${discountPreview.finalPrice} ₪ بدل ${discountPreview.basePrice} ₪.`
+        : '';
+      return { tone: 'ok', text: `خصمك جاهز: ${discountPreview.discountLabel || ''}${priceText}` };
+    }
+    const reasons = {
+      not_target: 'هالرقم مو من اللي وصلهم العرض، فالخصم ما رح ينحسب على هالحجز.',
+      already_used: 'استعملتي هالعرض قبل، فالخصم ما رح ينحسب كمان مرة.',
+      service_mismatch: 'العرض على خدمة ثانية، فالخصم ما رح ينحسب على هالخدمة.',
+      offer_invalid_or_expired: 'العرض خلص أو مو صالح، فالخصم ما رح ينحسب.',
+      campaign_not_active: 'هالحملة مو شغالة هسا، فالخصم ما رح ينحسب.',
+    };
+    return { tone: 'warn', text: reasons[discountPreview.reason] || 'الخصم ما رح ينحسب على هالحجز.' };
+  })();
 
   const handleBookSubmit = async () => {
     if (!bookingData.branchId) return alert(t('book.pickBranchFirst'));
@@ -260,6 +300,13 @@ const PublicBooking = () => {
         campaignId: searchParams.get('wb') || '',
       });
       if (!res.data?.ok) return alert(t('book.error'));
+      if (res.data.discountApplied) {
+        setSuccessDiscount(`انحسب خصمك (${res.data.discountLabel || ''}): ${res.data.finalPrice} ₪ بدل ${res.data.basePrice} ₪.`);
+      } else if (wbCampaignId) {
+        setSuccessDiscount('الحجز تم، بس الخصم ما انحسب على هالرقم/الخدمة.');
+      } else {
+        setSuccessDiscount('');
+      }
       setManageLink(manageUrl(clinicId, res.data.manageToken));
       setIsSuccess(true);
       refreshAvailability();
@@ -316,7 +363,9 @@ const PublicBooking = () => {
   }, [loading, clinic, services, branches, searchParams]);
 
   const selectedService = services.find((s) => s.id === bookingData.serviceId);
-  const resolvedSpecialistId = bookingData.specialistId
+  // مختصة الخدمة بس إذا لسا بتعمل جلسات؛ غير هيك منرجع لمختصة الفرع
+  const assignedSpecialist = staff.find((u) => u.id === bookingData.specialistId);
+  const resolvedSpecialistId = assignedSpecialist?.id
     || staff.find((u) => u.branch === bookingData.branchId && selectedService && (u.category === selectedService.category || u.category === 'all'))?.id
     || '';
   let slotInfo = slotsForBooking(schedules, bookingData.branchId, resolvedSpecialistId, bookingData.date, aptSettings);
@@ -502,6 +551,8 @@ const PublicBooking = () => {
           setPolicyOk={setPolicyOk}
           autoConfirm={aptSettings.autoConfirm}
           manageLink={manageLink}
+          discountNotice={discountNotice}
+          successDiscount={successDiscount}
         />
       )}
     </main>

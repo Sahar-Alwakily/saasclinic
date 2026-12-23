@@ -4,7 +4,10 @@ import { getDatabase } from 'firebase-admin/database';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { requireClinicAdmin } from './shared/clinicAuth.js';
 import { cleanText, isValidEmail } from './shared/appointmentCore.js';
-import { createDefaultSections, resolveMaxUsers, TRIAL_DAYS } from './shared/clinicDefaults.js';
+import {
+  createDefaultBranch, createDefaultSchedule, createDefaultSections,
+  ownerSpecialistFields, resolveMaxUsers, TRIAL_DAYS,
+} from './shared/clinicDefaults.js';
 
 const db = () => getDatabase();
 const auth = () => getAuth();
@@ -67,6 +70,7 @@ export const registerClinic = onCall(async (request) => {
   const now = Date.now();
   const trialEndsAt = now + TRIAL_DAYS * 24 * 60 * 60 * 1000;
   const activityRef = db().ref('platform/activity').push();
+  const branchId = db().ref(`clinics/${clinicId}/branches`).push().key;
 
   const clinicInfo = {
     name: clinicName,
@@ -79,7 +83,8 @@ export const registerClinic = onCall(async (request) => {
     trialEndsAt,
     isActive: true,
     storeTheme: 'beauty',
-    websitePublished: true,
+    // الموقع بيبدأ مو منشور للعيادات الجديدة بس؛ القديمة بدون هالحقل بتضل منشورة
+    websitePublished: false,
     subscriptionStatus: 'trial',
     paymentStatus: 'none',
     sections: createDefaultSections(),
@@ -92,6 +97,7 @@ export const registerClinic = onCall(async (request) => {
         role: 'admin',
         email,
         name: ownerName,
+        ...ownerSpecialistFields(branchId),
         createdAt: now,
       },
       [`meta/clinics/${clinicId}`]: {
@@ -105,7 +111,7 @@ export const registerClinic = onCall(async (request) => {
         trialEndsAt,
         isActive: true,
         storeTheme: 'beauty',
-        websitePublished: true,
+        websitePublished: false,
         subscriptionStatus: 'trial',
         staffCount: 1,
         bookingCount: 0,
@@ -118,8 +124,11 @@ export const registerClinic = onCall(async (request) => {
         email,
         name: ownerName,
         role: 'admin',
+        ...ownerSpecialistFields(branchId),
         createdAt: now,
       },
+      [`clinics/${clinicId}/branches/${branchId}`]: createDefaultBranch({ phone, now }),
+      [`clinics/${clinicId}/scheduleSettings/${branchId}_${uid}`]: createDefaultSchedule(),
       [`platform/activity/${activityRef.key}`]: {
         type: 'clinic_registered',
         title: 'تسجيل عيادة جديدة',

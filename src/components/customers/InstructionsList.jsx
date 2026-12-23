@@ -76,7 +76,7 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === 'all' ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>الكل</button>
         {SERVICE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.id === 'cosmetica' ? 'كوسميتيكا' : c.name}</button>
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.name}</button>
         ))}
       </div>
       {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">ما في خدمات بعد — ضيفي الخدمة من قسم الخدمات.</p>}

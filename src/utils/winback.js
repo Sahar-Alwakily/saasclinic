@@ -1,5 +1,10 @@
 import { slotsForBooking } from './scheduleSlots';
 import { GONE_STATUSES } from './statuses';
+import {
+  normalizePhoneKey, waDigits, buildWinbackMessage, discountLabel,
+} from '../../functions/shared/winbackCore.js';
+
+export { waDigits, discountLabel };
 
 export const DEFAULT_WINBACK_SETTINGS = {
   defaultLapseDays: 60,
@@ -33,20 +38,7 @@ export function clinicCategories(services) {
 }
 
 export function normalizePhone(phone) {
-  const d = String(phone || '').replace(/\D/g, '');
-  if (!d) return '';
-  if (d.startsWith('970') || d.startsWith('972')) return d.slice(-9);
-  if (d.startsWith('0')) return d.replace(/^0+/, '');
-  return d.slice(-9);
-}
-
-export function waDigits(phone) {
-  const d = String(phone || '').replace(/\D/g, '');
-  if (!d) return '';
-  if (d.startsWith('970') || d.startsWith('972')) return d;
-  if (d.startsWith('0')) return `972${d.slice(1)}`;
-  if (d.length === 9) return `972${d}`;
-  return d;
+  return normalizePhoneKey(phone);
 }
 
 export function mergeSettings(raw) {
@@ -109,12 +101,19 @@ export function publicServiceLabel(serviceTitle, services) {
   return 'جلسة عناية';
 }
 
-export function firstOpenSlots(schedules, count = 3) {
+function localSlotKey(branchId, specialistId, date, time) {
+  const safe = String(time || '').replace(/[.#$[\]/]/g, '_');
+  return `${branchId || 'x'}__${specialistId || 'any'}__${date || ''}__${safe}`;
+}
+
+/** occupied: Set/array of slotKeys (see occupiedKeys) already booked — never suggest them. */
+export function firstOpenSlots(schedules, count = 3, occupied = null, now = new Date()) {
+  const taken = occupied instanceof Set ? occupied : new Set(occupied || []);
   const results = [];
   const keys = Object.keys(schedules || {});
   if (!keys.length) return results;
   for (let i = 1; i <= 21 && results.length < count; i += 1) {
-    const d = new Date();
+    const d = new Date(now);
     d.setDate(d.getDate() + i);
     const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     for (const key of keys) {
@@ -123,8 +122,9 @@ export function firstOpenSlots(schedules, count = 3) {
       const branchId = key.slice(0, idx);
       const specialistId = key.slice(idx + 1);
       const info = slotsForBooking(schedules, branchId, specialistId, dateStr);
-      if (info.slots?.length) {
-        results.push({ date: dateStr, time: info.slots[0] });
+      const free = (info.slots || []).filter((t) => !taken.has(localSlotKey(branchId, specialistId, dateStr, t)));
+      if (free.length) {
+        results.push({ date: dateStr, time: free[0], branchId, specialistId });
         break;
       }
     }
@@ -174,7 +174,7 @@ export function buildJourneys({ customers = [], appointments = [], services = []
         customerId: null,
         firstName: nameBits.firstName || '',
         lastName: nameBits.lastName || '',
-        displayName: [nameBits.firstName, nameBits.lastName].filter(Boolean).join(' ') || nameBits.fullName || 'عميلة',
+        displayName: [nameBits.firstName, nameBits.lastName].filter(Boolean).join(' ') || nameBits.fullName || 'زبونة',
         doNotContact: false,
         winbackOptOut: false,
         visits: [],
@@ -252,6 +252,7 @@ export function buildJourneys({ customers = [], appointments = [], services = []
       visits,
       lastVisit: last,
       lastService,
+      lastServiceId: last?.serviceId || '',
       lastBranch: last?.branchName || '',
       lastBranchId: last?.branchId || '',
       thresholdDays: threshold,
@@ -287,28 +288,14 @@ export function groupLapsed(journeys) {
   return { byService, byBranch };
 }
 
-export function buildMessage({ clinicName, clinicId, journey, offer, slots, variant = 'A' }) {
-  const name = journey.firstName || journey.displayName || 'عزيزتي';
-  const serviceLabel = publicServiceLabel(journey.lastService, null);
-  const slotText = (slots || []).slice(0, 3).map((s) => `${s.date} ${s.time}`).join('، ');
-  const bookUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/book/${clinicId}${journey.lastService ? '' : ''}`
-    : `/book/${clinicId}`;
-  const offerLine = offer?.adminApproved
-    ? (variant === 'B'
-      ? `يتوفر عرض عودة صالح لفترة محدودة عند الحجز من الرابط.`
-      : `إن رغبتِ، يتوفر عرض عودة على جلسات محددة حتى تاريخ انتهائه.`)
-    : '';
-  const body = [
-    `مرحباً ${name}،`,
-    `تواصل من ${clinicName || 'العيادة'} بخصوص إمكانية حجز جلسة ${serviceLabel}.`,
-    'هذا التذكير تنظيمي فقط، وليس استشارة أو توصية علاجية.',
-    slotText ? `أوقات متاحة قريبة: ${slotText}.` : '',
-    offerLine,
-    `للحجز: ${bookUrl}${offer ? '' : ''}`,
-  ].filter(Boolean).join('\n');
-  return body;
+export function buildMessage({ clinicName, clinicId, campaignId, journey, offer, slots, services, variant = 'A' }) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return buildWinbackMessage({
+    clinicName, clinicId, campaignId, journey, offer, slots, services, origin, variant,
+  }).body;
 }
+
+export { buildWinbackMessage };
 
 export function suggestSegments(journeys) {
   const lapsed = journeys.filter((j) => j.lapsed && !j.doNotContact);
@@ -333,11 +320,15 @@ export function campaignMetrics(campaign, messages, appointments, journeys, offe
   const attributed = appointments.filter((a) => a.campaignId === campaign.id && a.status !== 'cancelled');
   const attended = attributed.filter((a) => ['confirmed', 'completed', 'attended'].includes(a.status));
   const revenue = attributed.reduce((sum, a) => sum + Number(a.price || 0), 0);
-  const discountCost = offer && offer.adminApproved
-    ? attributed.length * (offer.discountType === 'percent'
-      ? (revenue / Math.max(attributed.length, 1)) * (Number(offer.value || 0) / 100)
-      : Number(offer.value || 0))
-    : 0;
+  // Server stores the real discountAmount per booking; fall back to an estimate for old rows.
+  const storedDiscount = attributed.reduce((sum, a) => sum + Number(a.discountAmount || 0), 0);
+  const discountCost = storedDiscount > 0
+    ? storedDiscount
+    : (offer && offer.adminApproved
+      ? attributed.length * (offer.discountType === 'percent'
+        ? (revenue / Math.max(attributed.length, 1)) * (Number(offer.value || 0) / 100)
+        : Number(offer.value || 0))
+      : 0);
   const holdoutReturned = (journeys || []).filter((j) => holdout.includes(j.phoneKey) && j.visits.some((v) => (v.date?.getTime?.() || 0) >= start)).length;
   const targetReturned = attributed.length;
   const targetN = targets.length || 1;
@@ -355,7 +346,7 @@ export function campaignMetrics(campaign, messages, appointments, journeys, offe
     attended: attended.length,
     revenue: Math.round(revenue),
     discountCost: Math.round(discountCost),
-    net: Math.round(revenue - discountCost),
+    net: Math.round(storedDiscount > 0 ? revenue : revenue - discountCost),
     holdoutReturned,
     incrementalRate: Math.round(lift * 100),
   };

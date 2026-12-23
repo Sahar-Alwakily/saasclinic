@@ -1,16 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ref, onValue, push, set, update, remove } from 'firebase/database';
+import { ref, onValue, push, set, remove } from 'firebase/database';
 import { toast, ToastContainer } from 'react-toastify';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import OverviewCards from '../components/marketing/OverviewCards';
 import GroupOffersSection from '../components/marketing/GroupOffersSection';
-import BloggerTracking from '../components/marketing/BloggerTracking';
-import SmartTargeting from '../components/marketing/SmartTargeting';
-import AbTesting from '../components/marketing/AbTesting';
-
-const DEFAULT_A = 'مرحبا، عندك خصم على جلستك الجاية. احجزي من الرابط لما يناسبك.';
-const DEFAULT_B = 'اشتقنالك. رجعي هالأسبوع، وفي خصم جاهز إلك على الموعد.';
 
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]';
 const chipRose = 'rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-bold text-[#B91C1C]';
@@ -27,10 +21,6 @@ const Marketing = () => {
   const [groupOffers, setGroupOffers] = useState([]);
   const [draft, setDraft] = useState({ title: '', discountType: 'percent', value: 15, goal: 10 });
   const [saving, setSaving] = useState(false);
-  const [smartTargeting, setSmartTargeting] = useState(false);
-  const [templateA, setTemplateA] = useState(DEFAULT_A);
-  const [templateB, setTemplateB] = useState(DEFAULT_B);
-  const [savingCompare, setSavingCompare] = useState(false);
 
   useEffect(() => {
     if (!clinicPath) return undefined;
@@ -41,12 +31,6 @@ const Marketing = () => {
       onValue(ref(database, clinicPath('blog')), (s) => setBlog(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : [])),
       onValue(ref(database, clinicPath('orders')), (s) => setOrders(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : [])),
       onValue(ref(database, clinicPath('groupOffers')), (s) => setGroupOffers(s.val() ? Object.entries(s.val()).map(([id, v]) => ({ id, ...v })) : [])),
-      onValue(ref(database, clinicPath('marketingSettings')), (s) => {
-        const val = s.val() || {};
-        setSmartTargeting(!!val.smartTargeting);
-        setTemplateA(val.templateA || DEFAULT_A);
-        setTemplateB(val.templateB || DEFAULT_B);
-      }),
     ];
     return () => u.forEach((fn) => fn());
   }, [clinicPath]);
@@ -88,33 +72,6 @@ const Marketing = () => {
     }
   };
 
-  const setTargeting = async (next) => {
-    setSmartTargeting(next);
-    if (!clinicPath) return;
-    try {
-      await update(ref(database, clinicPath('marketingSettings')), { smartTargeting: next });
-    } catch {
-      setSmartTargeting(!next);
-      toast.error('ما انحفظ، جربي كمان');
-    }
-  };
-
-  const saveCompare = async () => {
-    if (!clinicPath) return;
-    setSavingCompare(true);
-    try {
-      await update(ref(database, clinicPath('marketingSettings')), {
-        templateA,
-        templateB,
-      });
-      toast.success('تسجلت الرسالتين');
-    } catch {
-      toast.error('ما انحفظت، جربي كمان');
-    } finally {
-      setSavingCompare(false);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
@@ -135,21 +92,6 @@ const Marketing = () => {
         onCopy={copyLink}
         onDelete={(id) => remove(ref(database, clinicPath(`groupOffers/${id}`)))}
       />
-
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <BloggerTracking />
-        <div className="min-w-0 space-y-4">
-          <SmartTargeting enabled={smartTargeting} onChange={setTargeting} />
-          <AbTesting
-            templateA={templateA}
-            templateB={templateB}
-            onChangeA={setTemplateA}
-            onChangeB={setTemplateB}
-            onSave={saveCompare}
-            saving={savingCompare}
-          />
-        </div>
-      </div>
 
       <section className={`${card} p-4`}>
         <h2 className="text-[15px] font-bold">نتائج الحملات</h2>

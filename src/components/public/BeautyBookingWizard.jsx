@@ -173,6 +173,8 @@ export default function BeautyBookingWizard({
   setPolicyOk,
   autoConfirm,
   manageLink,
+  discountNotice = null,
+  successDiscount = '',
 }) {
   const [direction, setDirection] = useState(1);
   const selectedDate = bookingData.date ? new Date(`${bookingData.date}T12:00:00`) : null;
@@ -239,9 +241,12 @@ export default function BeautyBookingWizard({
             </div>
             <h2 className="text-3xl font-bold text-gray-800 mb-2">تم الحجز</h2>
             <p className="text-gray-500 mb-6">
-              {autoConfirm ? 'موعدك مؤكَّد حسب سياسة العيادة.' : 'طلبك وصل للعيادة وسيتم تأكيده.'}
+              {autoConfirm ? 'موعدك مؤكَّد حسب قوانين العيادة.' : 'طلبك وصل للعيادة وسيتم تأكيده.'}
               {bookingData.branchName ? ` في ${bookingData.branchName}` : ''}
             </p>
+            {successDiscount && (
+              <p className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">{successDiscount}</p>
+            )}
             {manageLink && <a href={manageLink} className="block mb-4 text-sm font-bold underline" style={{ color: primaryColor }}>إدارة الموعد</a>}
             <button type="button" onClick={onClose} className="text-white px-8 py-3 rounded-2xl font-bold" style={{ background: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.85)})` }}>
               العودة للعيادة
@@ -467,6 +472,11 @@ export default function BeautyBookingWizard({
                   placeholder="05xxxxxxxx"
                   dir="ltr"
                 />
+                {discountNotice?.text && (
+                  <p className={`mt-3 rounded-2xl px-4 py-3 text-sm font-bold ${discountNotice.tone === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                    {discountNotice.text}
+                  </p>
+                )}
                 {policies.length > 0 && (
                   <label className="flex items-start gap-2 text-xs text-gray-500 mt-4">
                     <input type="checkbox" checked={policyOk} onChange={(e) => setPolicyOk(e.target.checked)} className="mt-1" />

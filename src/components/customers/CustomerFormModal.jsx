@@ -23,7 +23,7 @@ const CustomerFormModal = ({
   onClose,
   onSubmit,
   initial,
-  title = 'عميلة',
+  title = 'زبونة',
   startTab = 'profile',
   medicalOnly = false,
 }) => {

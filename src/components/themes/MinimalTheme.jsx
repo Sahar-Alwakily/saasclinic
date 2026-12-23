@@ -36,7 +36,7 @@ export default function MinimalTheme({
             <a href="#work" className="hover:opacity-100">الجلسات</a>
             <a href="#specialist" className="hover:opacity-100">الأخصائية</a>
             {demo && <a href="#notes" className="hover:opacity-100">ملاحظات</a>}
-            {clinic.showBlog !== false && <a href="#blog" className="hover:opacity-100">المدونة</a>}
+            {clinic.showBlog !== false && <a href="#blog" className="hover:opacity-100">المقالات</a>}
             <a href="#studio" className="hover:opacity-100">الفروع</a>
           </nav>
           <div className="flex items-center gap-3">
@@ -56,7 +56,7 @@ export default function MinimalTheme({
             <button onClick={() => setMobileMenu(false)} className="mb-8"><FiX /></button>
             <div className="space-y-5 text-lg">
               <a href="#work" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
-              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المدونة</a>}
+              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#studio" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
               <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="underline">احجزي</button>
             </div>

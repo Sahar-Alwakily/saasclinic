@@ -65,8 +65,8 @@ const NAV = [
     admin: true,
     children: [
       { to: '/website', label: 'معلومات الموقع' },
-      { to: '/website?tab=policies', label: 'السياسات' },
-      { to: '/website?tab=blog', label: 'المدونة' },
+      { to: '/website?tab=policies', label: 'القوانين' },
+      { to: '/website?tab=blog', label: 'المقالات' },
     ],
   },
   { to: '/assistant', label: 'مساعدة ذكية', icon: FaRobot, admin: true, cap: 'assistant' },

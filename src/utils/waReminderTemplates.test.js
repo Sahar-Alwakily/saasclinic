@@ -19,7 +19,7 @@ import {
 describe('catalog', () => {
   it('exposes the appointment, waitlist, and follow-up templates with required variables', () => {
     expect(WA_REMINDER_EVENTS.map((e) => e.id)).toEqual([
-      'confirm', 'reminder_24h', 'reminder_day', 'cancel', 'reschedule', 'waitlist', 'followup',
+      'confirm', 'reminder_24h', 'reminder_day', 'cancel', 'reschedule', 'waitlist', 'winback', 'followup',
     ]);
     WA_REMINDER_EVENTS.forEach((e) => {
       expect(bodyHasRequiredVars(e.defaultBody)).toBe(true);

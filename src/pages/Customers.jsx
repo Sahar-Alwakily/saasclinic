@@ -5,6 +5,7 @@ import { useClinic } from '../context/ClinicContext';
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import CustomerFormModal from '../components/customers/CustomerFormModal';
+import { customerAppointments } from '../utils/appointmentOps';
 
 function Ms({ name, size = 18 }) {
   return (
@@ -205,14 +206,9 @@ const Customers = () => {
   monthStart.setHours(0, 0, 0, 0);
   const addedThisMonth = customers.filter((c) => Number(c.createdAt) >= monthStart.getTime()).length;
   const followCount = customers.filter((c) => Object.values(c.treatments || {}).some((t) => t.currentPhase === 'after')).length;
-  const nextApt = (c) => {
-    const phone = digits(c.phone);
-    const name = `${c.firstName || ''} ${c.lastName || ''}`.trim();
-    return appointments
-      .filter((a) => a.status !== 'cancelled' && a.date && a.date >= today)
-      .filter((a) => (phone && digits(a.phoneNumber) === phone) || (name && a.customerName === name))
-      .sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`))[0];
-  };
+  const nextApt = (c) => customerAppointments(appointments, c)
+    .filter((a) => a.status !== 'cancelled' && a.date && a.date >= today)
+    .sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`))[0];
   const lastSessionAt = (c) => {
     const times = (c.sessions || []).map((s) => new Date(s.recordedAt || s.date || 0).getTime());
     return times.length ? Math.max(...times) : 0;

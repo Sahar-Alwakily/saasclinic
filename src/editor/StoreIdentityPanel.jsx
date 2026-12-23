@@ -138,7 +138,7 @@ export default function StoreIdentityPanel({ store, setStore, clinicId, websiteP
       </label>
       <label className="flex items-center gap-2 text-sm font-bold">
         <input type="checkbox" checked={store.showBlog} disabled={!marketingOn} onChange={(e) => patch({ showBlog: e.target.checked })} />
-        إظهار المدونة
+        إظهار المقالات
       </label>
 
       <div className="space-y-1">

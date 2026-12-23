@@ -14,7 +14,7 @@ const PLAN_COPY = {
     lead: 'مناسب للأخصائية المستقلة أو العيادة ذات الغرفة الواحدة.',
     features: [
       'إدارة المواعيد والخدمات والتقويم الطبي',
-      'ملفات العميلات الأساسية وتوثيق الزيارات',
+      'ملفات الزبونات الأساسية وتوثيق الزيارات',
       'صفحة حجز عامة متجاوبة للعيادة',
       'تقارير الحضور والغياب والإيراد المباشر',
     ],
@@ -22,7 +22,7 @@ const PLAN_COPY = {
   },
   pro: {
     badge: 'شامل المزايا الذكية',
-    lead: 'للعيادات التي تسعى لملء الشواغر وأتمتة الواتساب وتوثيق الإقرارات.',
+    lead: 'للعيادات التي تسعى لتعبئة الأوقات الفاضية وأتمتة الواتساب وتوثيق الإقرارات.',
     features: [
       'جميع ميزات باقة تشغيل بالكامل',
       'زبونات بدون موعد وملء الأوقات الفاضية فوراً',
@@ -56,22 +56,22 @@ const OUTCOMES = [
   {
     icon: MessageCircle,
     title: 'التواصل الذكي والآلي',
-    body: 'ردود آلية على استفسارات العملاء عبر WhatsApp، مع تأكيد المواعيد، التذكير بالمواعيد ومتابعة الجلسات.',
+    body: 'ردود آلية على استفسارات الزبونات عبر WhatsApp، مع تأكيد المواعيد، التذكير بالمواعيد ومتابعة الجلسات.',
   },
   {
     icon: Users,
-    title: 'إدارة العملاء والسجلات',
-    body: 'ملفات رقمية منظمة للعملاء، حفظ بياناتهم، توثيق العلاجات والجلسات، ومتابعة تاريخ الزيارات.',
+    title: 'إدارة الزبونات والسجلات',
+    body: 'ملفات رقمية منظمة للزبونات، حفظ بياناتهن، توثيق العلاجات والجلسات، ومتابعة تاريخ الزيارات.',
   },
   {
     icon: TrendingUp,
     title: 'عروض للزبونات',
-    body: 'تسويق المنتجات والعلاجات والخدمات، وعرضها عبر موقعك الخاص، مع موقع مخصص للعملاء لاستعراض الخدمات وحجز المواعيد.',
+    body: 'تسويق المنتجات والعلاجات والخدمات، وعرضها عبر موقعك الخاص، مع موقع مخصص للزبونات لاستعراض الخدمات وحجز المواعيد.',
   },
   {
     icon: LineChart,
     title: 'التقارير وتحليل الأداء',
-    body: 'متابعة المواعيد والإيرادات وتقارير أداء العيادة ومتابعة نشاط العملاء وتحليل أداء الخدمات والعلاجات.',
+    body: 'متابعة المواعيد والإيرادات وتقارير أداء العيادة ومتابعة نشاط الزبونات وتحليل أداء الخدمات والعلاجات.',
   },
 ];
 
@@ -84,14 +84,14 @@ const MODULES = [
 
 const MODULE_POINTS = [
   { title: 'جدولة متعددة الغرف والأطباء', body: 'توزيع المواعيد تلقائياً حسب نوع الإجراء وتوفر الأجهزة وغرف العلاج.' },
-  { title: 'زبونات بدون موعد (Smart Waitlist)', body: 'إرسال شاغر الإلغاء فورياً لأول عميلة مسجلة بضغطة زر واحدة.' },
-  { title: 'تأكيد العربون وسياسة الإلغاء', body: 'تثبيت الجدية برابط دفع إلكتروني مباشر وتوثيق شروط عدم الحضور.' },
+  { title: 'زبونات بدون موعد (Smart Waitlist)', body: 'إرسال الوقت الفاضي بعد الإلغاء فوراً لأول زبونة مسجلة بضغطة زر واحدة.' },
+  { title: 'تأكيد العربون وقوانين الإلغاء', body: 'تثبيت الجدية برابط دفع إلكتروني مباشر وتوثيق شروط عدم الحضور.' },
   { title: 'تكامل WhatsApp Business API', body: 'إرسال الموقع الجغرافي وتعليمات قبل الجلسة تلقائياً للمريضة.' },
 ];
 
 const FAQS = [
   { q: 'هل يحتاج وَرَفَ إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَفَ نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
-  { q: 'كيف تعمل ميزة تعويض الشواغر التلقائية؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزبونات بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
+  { q: 'كيف تعمل ميزة تعبئة الأوقات الفاضية تلقائياً؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزبونات بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
   { q: 'هل تظل بياناتي ومواعيدي آمنة بعد انتهاء الـ 14 يوماً؟', a: 'نعم، بياناتك وملفات مريضاتك مشفرة ومحفوظة تماماً. يمكنك تفعيل الاشتراك بالباقة التي تناسبك في أي وقت لمتابعة العمل دون انقطاع.' },
 ];
 
@@ -212,13 +212,13 @@ const LandingPage = () => {
                       </span>
                     </div>
                     <DemoNav icon="calendar_today" label="جدول المواعيد" badge="14 اليوم" active />
-                    <DemoNav icon="hourglass_empty" label="زبونات بدون موعد" badge="3 شواغر" />
-                    <DemoNav icon="description" label="ملفات العملاء" />
+                    <DemoNav icon="hourglass_empty" label="زبونات بدون موعد" badge="3 أوقات فاضية" />
+                    <DemoNav icon="description" label="ملفات الزبونات" />
                     <DemoNav icon="chat_bubble" label="إشعارات WhatsApp" />
                     <DemoNav icon="insights" label="تقارير الإشغال" />
                     <div className="mt-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/60">
                       <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-[11px] mb-1">
-                        <Icon name="check_circle" className="!text-sm text-emerald-600" /> تم تعويض موعد شاغر!
+                        <Icon name="check_circle" className="!text-sm text-emerald-600" /> تمت تعبئة وقت فاضي!
                       </div>
                       <p className="text-[10px] text-slate-600 leading-tight">اعتذار في 03:00 م — تم تأكيد الحجز للزبونة المسجلة بدون موعد بنجاح.</p>
                     </div>
@@ -226,7 +226,7 @@ const LandingPage = () => {
                   <div className="lg:col-span-9 space-y-4">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <Stat label="معدل الحضور الفعلي" value="94.8%" extra="+18%" />
-                      <Stat label="ساعات الفراغ المسترجعة" value="32 ساعة" extra="Waitlist" muted />
+                      <Stat label="ساعات فاضية رجعت" value="32 ساعة" extra="Waitlist" muted />
                       <Stat label="عربونات مؤكدة" value="100%" />
                       <Stat label="جلسات موثقة بتوقيع" value="156 جلسة" accent />
                     </div>
@@ -249,7 +249,7 @@ const LandingPage = () => {
                               <span className="block text-[11px] text-emerald-600 font-medium">عرض فوري على زبونات بدون موعد (2 بالانتظار)</span>
                             </span>
                           </div>
-                          <span className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 text-[11px] font-medium">ملء الشاغر</span>
+                          <span className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 text-[11px] font-medium">تعبئة الأوقات الفاضية</span>
                         </div>
                       </div>
                     </div>
@@ -265,7 +265,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <span className="mono text-xs font-semibold tracking-wider text-emerald-700 uppercase bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">المميزات والخدمات</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر عيادتك بذكاء، وامنح عملاءك تجربة استثنائية!</h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر عيادتك بذكاء، وامنح زبوناتك تجربة استثنائية!</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-5">
             {OUTCOMES.map((item, index) => {
@@ -335,7 +335,7 @@ const LandingPage = () => {
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3.5">
                 <span className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 text-xs mono font-bold">W</span>
-                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فراغ ملغاة تعني خسارة تشغيلية مؤكدة. وَرَفَ مصمم لاسترجاع هذه الساعات وتحويلها لإيرادات حقيقية.»</p>
+                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فاضية بعد إلغاء تعني خسارة تشغيلية مؤكدة. وَرَفَ مصمم لاسترجاع هذه الساعات وتحويلها لإيرادات حقيقية.»</p>
               </div>
             </div>
           </div>
@@ -456,7 +456,7 @@ const LandingPage = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="bg-slate-900 rounded-2xl p-8 sm:p-12 text-center text-white border border-slate-800">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">ابدأ تشغيل عيادتك بمعايير  فائقة الدقة</h2>
-            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتملأ شواغرها بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
+            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتعبّي أوقاتها الفاضية بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/register" className="w-full sm:w-auto bg-[#006948] hover:bg-[#00553a] text-white px-7 py-2.5 rounded-xl font-semibold text-xs">ابدأ {trialDays} يوماً مجاناً</Link>
               <Link to="/login" className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white px-6 py-2.5 rounded-xl font-semibold text-xs">

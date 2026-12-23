@@ -8,7 +8,7 @@ import { getPreviewClinic } from '../components/themes/previewData';
 const CATEGORY_NAMES = {
   laser: 'ليزر',
   vitamins: 'فيتامينات',
-  cosmetica: 'קוסמטיקה',
+  cosmetica: 'كوسميتيكا',
   beauty: 'تجميل',
 };
 

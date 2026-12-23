@@ -11,6 +11,7 @@ import SessionStampModal from '../components/customers/SessionStampModal';
 import WhatsAppInstructionsModal, { WHATSAPP_TEMPLATE_ID } from '../components/customers/WhatsAppInstructionsModal';
 import CustomerFormModal from '../components/customers/CustomerFormModal';
 import { APT_STATUSES } from '../utils/statuses';
+import { customerAppointments } from '../utils/appointmentOps';
 
 moment.locale('ar');
 
@@ -70,10 +71,10 @@ const CustomerProfile = () => {
     if (!apptPath) return undefined;
     const unsub = onValue(ref(database, apptPath), (snap) => {
       const val = snap.val() || {};
-      const list = Object.entries(val)
-        .map(([aid, v]) => ({ id: aid, ...v }))
-        .filter((a) => a.customerId === id || (customer?.phone && a.patientPhone && String(a.patientPhone).replace(/\\D/g, '') === String(customer.phone).replace(/\\D/g, '')))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const list = customerAppointments(
+        Object.entries(val).map(([aid, v]) => ({ id: aid, ...v })),
+        { id, phone: customer?.phone },
+      ).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setWarafBookings(list);
     });
     return () => unsub();

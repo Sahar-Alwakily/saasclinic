@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { getDatabase, ServerValue } from 'firebase-admin/database';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
@@ -14,6 +15,11 @@ import {
   slotKey,
   validatePublicAppointmentInput,
 } from './shared/appointmentCore.js';
+import {
+  evaluateWinbackDiscount,
+  leafPatch,
+  validateProductOrderInput,
+} from './shared/winbackCore.js';
 
 const db = () => getDatabase();
 
@@ -107,8 +113,41 @@ async function managedView(clinicId, token) {
   };
 }
 
-function bookingCountPatch(now = Date.now()) {
-  return { bookingCount: ServerValue.increment(1), lastActivityAt: now };
+// Leaf paths only: a partial object at meta/clinics/{id} in a root update wipes the whole node.
+function metaLeafPatch(clinicId, fields) {
+  return leafPatch(`meta/clinics/${clinicId}`, fields);
+}
+
+function bookingMetaPatch(clinicId, now = Date.now()) {
+  return metaLeafPatch(clinicId, { bookingCount: ServerValue.increment(1), lastActivityAt: now });
+}
+
+/** Basic anonymous abuse control (same pattern as groupOffers). */
+async function consumeRateLimit(scope, fingerprintParts, max, windowMs) {
+  const fingerprint = crypto.createHash('sha256').update(fingerprintParts.join(':')).digest('hex');
+  const ref = db().ref(`platform/rateLimits/${scope}/${fingerprint}`);
+  const now = Date.now();
+  const current = (await ref.get()).val() || {};
+  if (current.expiresAt > now && Number(current.count || 0) >= max) {
+    throw new HttpsError('resource-exhausted', 'تم تسجيل عدة محاولات. حاولي لاحقاً');
+  }
+  await ref.transaction((value) => {
+    const prev = value && value.expiresAt > now ? value : { count: 0, expiresAt: now + windowMs };
+    return { count: Number(prev.count || 0) + 1, expiresAt: prev.expiresAt, updatedAt: now };
+  });
+}
+
+async function loadWinback(clinicId, campaignId) {
+  if (!campaignId) return { campaign: null, offer: null };
+  const campSnap = await db().ref(`clinics/${clinicId}/winbackCampaigns/${campaignId}`).get();
+  if (!campSnap.exists()) return { campaign: null, offer: null };
+  const campaign = { id: campaignId, ...campSnap.val() };
+  let offer = null;
+  if (campaign.offerId) {
+    const offerSnap = await db().ref(`clinics/${clinicId}/winbackOffers/${campaign.offerId}`).get();
+    if (offerSnap.exists()) offer = { id: campaign.offerId, ...offerSnap.val() };
+  }
+  return { campaign, offer };
 }
 
 /** Public visitors only receive occupied slot keys, never patient records. */
@@ -145,6 +184,37 @@ export const createPublicAppointment = onCall(async (request) => {
   const locked = await claimSlot(clinicId, key, aptId);
   if (!locked) throw new HttpsError('failed-precondition', 'هذا الوقت لم يعد متاحاً');
 
+  // Winback discount is decided here, never by the client. One use per offer+phone,
+  // claimed by transaction (mirror of vacancyClaims); released if the write fails.
+  let discount = null;
+  let discountReason = '';
+  let claimRef = null;
+  if (value.campaignId) {
+    const { campaign, offer } = await loadWinback(clinicId, value.campaignId);
+    const evaluated = evaluateWinbackDiscount({
+      campaign,
+      offer,
+      serviceId: value.serviceId,
+      service: services[value.serviceId],
+      phone: value.phoneNumber,
+    });
+    discountReason = evaluated.reason;
+    if (evaluated.eligible) {
+      claimRef = db().ref(`clinics/${clinicId}/winbackOfferClaims/${evaluated.offerId}_${evaluated.phoneKey}`);
+      const claim = await claimRef.runTransaction((current) => {
+        if (current?.taken) return;
+        return { taken: true, at: Date.now(), campaignId: value.campaignId, appointmentId: aptId };
+      });
+      if (claim.committed) {
+        discount = evaluated;
+        discountReason = 'ok';
+      } else {
+        claimRef = null;
+        discountReason = 'already_used';
+      }
+    }
+  }
+
   const token = makeToken();
   const now = Date.now();
   const status = settings.autoConfirm ? 'confirmed' : 'pending';
@@ -160,6 +230,14 @@ export const createPublicAppointment = onCall(async (request) => {
     branchId: value.branchId,
     branchName: value.branchName,
     campaignId: value.campaignId,
+    ...(discount ? {
+      price: discount.finalPrice,
+      basePrice: discount.basePrice,
+      discountAmount: discount.discountAmount,
+      offerId: discount.offerId,
+      discountType: discount.discountType,
+      discountValue: discount.discountValue,
+    } : {}),
     status,
     extraConfirmRequired: false,
     manageToken: token,
@@ -173,13 +251,15 @@ export const createPublicAppointment = onCall(async (request) => {
     await db().ref('/').update({
       [`clinics/${clinicId}/appointments/${aptId}`]: appointment,
       [`clinics/${clinicId}/manageTokens/${token}`]: { appointmentId: aptId, createdAt: now },
-      [`meta/clinics/${clinicId}`]: bookingCountPatch(now),
+      ...bookingMetaPatch(clinicId, now),
+      ...(discount ? { [`clinics/${clinicId}/winbackOffers/${discount.offerId}/usedBy/${discount.phoneKey}`]: true } : {}),
     });
   } catch {
     await Promise.all([
       db().ref(`clinics/${clinicId}/appointments/${aptId}`).remove().catch(() => {}),
       db().ref(`clinics/${clinicId}/manageTokens/${token}`).remove().catch(() => {}),
       releaseSlot(clinicId, key, aptId).catch(() => {}),
+      ...(claimRef ? [claimRef.remove().catch(() => {})] : []),
     ]);
     throw new HttpsError('internal', 'تعذّر حفظ الحجز');
   }
@@ -189,6 +269,14 @@ export const createPublicAppointment = onCall(async (request) => {
     appointmentId: aptId,
     manageToken: token,
     manageUrl: relativeManageUrl(clinicId, token),
+    discountApplied: Boolean(discount),
+    ...(value.campaignId ? { discountReason } : {}),
+    ...(discount ? {
+      basePrice: discount.basePrice,
+      discountAmount: discount.discountAmount,
+      finalPrice: discount.finalPrice,
+      discountLabel: discount.discountLabel,
+    } : {}),
   };
 });
 
@@ -223,12 +311,13 @@ export const manageAppointmentAction = onCall(async (request) => {
     const now = Date.now();
     const vacancyRef = db().ref(`clinics/${clinicId}/waitlistEvents`).push();
     await db().ref('/').update({
-      [`clinics/${clinicId}/appointments/${aptId}`]: {
+      // Leaf paths: a partial object here would wipe the whole appointment.
+      ...leafPatch(`clinics/${clinicId}/appointments/${aptId}`, {
         status: 'cancelled',
         cancelReason: reason,
         cancelledAt: now,
         history: appendHistory(apt, { action: 'cancelled', by: 'customer', reason }),
-      },
+      }),
       [`clinics/${clinicId}/waitlistEvents/${vacancyRef.key}`]: {
         type: 'vacancy',
         fromAppointmentId: aptId,
@@ -386,10 +475,10 @@ export const acceptWaitlistOffer = onCall(async (request) => {
     await db().ref('/').update({
       [`clinics/${clinicId}/appointments/${aptId}`]: appointment,
       [`clinics/${clinicId}/manageTokens/${manageToken}`]: { appointmentId: aptId, createdAt: now },
-      [`clinics/${clinicId}/waitlistOffers/${token}`]: { status: 'accepted', appointmentId: aptId },
-      [`clinics/${clinicId}/waitlistEvents/${offer.vacancyId}`]: { open: false },
-      [`meta/clinics/${clinicId}`]: bookingCountPatch(now),
-      ...(offer.waitlistId ? { [`clinics/${clinicId}/waitlist/${offer.waitlistId}`]: { status: 'booked' } } : {}),
+      ...leafPatch(`clinics/${clinicId}/waitlistOffers/${token}`, { status: 'accepted', appointmentId: aptId }),
+      ...leafPatch(`clinics/${clinicId}/waitlistEvents/${offer.vacancyId}`, { open: false }),
+      ...bookingMetaPatch(clinicId, now),
+      ...(offer.waitlistId ? leafPatch(`clinics/${clinicId}/waitlist/${offer.waitlistId}`, { status: 'booked' }) : {}),
     });
   } catch {
     await Promise.all([
@@ -407,4 +496,135 @@ export const acceptWaitlistOffer = onCall(async (request) => {
     manageToken,
     manageUrl: relativeManageUrl(clinicId, manageToken),
   };
+});
+
+/** Tells a ?wb= visitor before booking whether her number earns the discount. */
+export const getWinbackOfferPreview = onCall(async (request) => {
+  const clinicId = assertClinicId(request.data?.clinicId);
+  const campaignId = pathKey(request.data?.campaignId, 80);
+  const phone = cleanText(request.data?.phone, 40);
+  const serviceId = pathKey(request.data?.serviceId, 80);
+  if (!campaignId || phone.replace(/\D/g, '').length < 7) {
+    throw new HttpsError('invalid-argument', 'بيانات غير صالحة');
+  }
+  await consumeRateLimit('winbackPreview', [clinicId, campaignId, phone.replace(/\D/g, '')], 20, 10 * 60 * 1000);
+  const [{ campaign, offer }, servicesSnap] = await Promise.all([
+    loadWinback(clinicId, campaignId),
+    db().ref(`clinics/${clinicId}/services`).get(),
+  ]);
+  const services = servicesSnap.val() || {};
+  const effectiveServiceId = serviceId || offer?.serviceId || '';
+  const evaluated = evaluateWinbackDiscount({
+    campaign,
+    offer,
+    serviceId: effectiveServiceId,
+    service: services[effectiveServiceId],
+    phone,
+  });
+  let { eligible, reason } = evaluated;
+  if (eligible) {
+    const claimSnap = await db()
+      .ref(`clinics/${clinicId}/winbackOfferClaims/${evaluated.offerId}_${evaluated.phoneKey}`)
+      .get();
+    if (claimSnap.val()?.taken) {
+      eligible = false;
+      reason = 'already_used';
+    }
+  }
+  return {
+    ok: true,
+    eligible,
+    reason,
+    offerTitle: offer?.title || '',
+    discountLabel: evaluated.discountLabel || '',
+    expiresAt: offer?.expiresAt || '',
+    serviceId: offer?.serviceId || '',
+    ...(evaluated.basePrice ? {
+      basePrice: evaluated.basePrice,
+      discountAmount: evaluated.discountAmount,
+      finalPrice: evaluated.finalPrice,
+    } : {}),
+  };
+});
+
+/**
+ * Guest product order from the public page. The client sends only ids+qty;
+ * titles/prices/total are recomputed from the DB here.
+ */
+export const createPublicProductOrder = onCall(async (request) => {
+  const { error, value } = validateProductOrderInput(request.data);
+  if (error) throw new HttpsError('invalid-argument', error);
+  const { clinicId, customer, items, idempotencyKey } = value;
+
+  const infoSnap = await db().ref(`clinics/${clinicId}/info`).get();
+  if (!infoSnap.exists()) throw new HttpsError('not-found', 'العيادة غير موجودة');
+  const info = infoSnap.val() || {};
+  if (info.isActive === false || info.websitePublished === false || info.showProducts === false) {
+    throw new HttpsError('failed-precondition', 'الطلب غير متاح حالياً');
+  }
+
+  // Idempotency first, so a retry returns the same order instead of a second one.
+  const orderId = db().ref(`clinics/${clinicId}/orders`).push().key;
+  const keyRef = db().ref(`platform/productOrderKeys/${clinicId}_${idempotencyKey}`);
+  const claim = await keyRef.runTransaction((current) => {
+    if (current?.orderId) return;
+    return { orderId, clinicId, at: Date.now() };
+  });
+  if (!claim.committed) {
+    const existingId = claim.snapshot.val()?.orderId || '';
+    const existing = existingId
+      ? (await db().ref(`clinics/${clinicId}/orders/${existingId}`).get()).val()
+      : null;
+    return { ok: true, duplicate: true, orderId: existingId, total: Number(existing?.total || 0) };
+  }
+
+  try {
+    await consumeRateLimit('productOrders', [clinicId, customer.phone.replace(/\D/g, '')], 5, 10 * 60 * 1000);
+    const productsSnap = await db().ref(`clinics/${clinicId}/products`).get();
+    const products = productsSnap.val() || {};
+    const lines = items.map(({ id, qty }) => {
+      const product = products[id];
+      if (!product || product.active === false || product.isActive === false || product.hidden === true) {
+        throw new HttpsError('invalid-argument', 'منتج غير متاح');
+      }
+      const price = Math.max(0, Math.round(Number(product.price || 0) * 100) / 100);
+      return {
+        id,
+        title: cleanText(product.title || product.name || 'منتج', 120),
+        price,
+        qty,
+        ...(product.imageUrl ? { imageUrl: cleanText(product.imageUrl, 500) } : {}),
+      };
+    });
+    const total = Math.round(lines.reduce((sum, l) => sum + l.price * l.qty, 0) * 100) / 100;
+    const now = Date.now();
+    await db().ref('/').update({
+      [`clinics/${clinicId}/orders/${orderId}`]: {
+        customerInfo: customer,
+        items: lines,
+        total,
+        status: 'pending',
+        paymentStatus: 'unpaid',
+        deliveryStatus: 'pending',
+        createdAt: now,
+      },
+      [`platform/productOrders/${orderId}`]: {
+        clinicId,
+        clinicName: info.name || '',
+        status: 'pending',
+        paymentStatus: 'unpaid',
+        deliveryStatus: 'pending',
+        total,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        itemSummary: lines.map((l) => `${l.title}×${l.qty}`).join('، '),
+        createdAt: now,
+      },
+      ...metaLeafPatch(clinicId, { orderCount: ServerValue.increment(1), lastActivityAt: now }),
+    });
+    return { ok: true, duplicate: false, orderId, total };
+  } catch (err) {
+    await keyRef.remove().catch(() => {});
+    throw err;
+  }
 });

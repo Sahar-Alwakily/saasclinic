@@ -56,6 +56,8 @@ export {
   manageAppointmentAction,
   getWaitlistOffer,
   acceptWaitlistOffer,
+  getWinbackOfferPreview,
+  createPublicProductOrder,
 } from './publicBooking.js';
 
 initializeApp();
@@ -226,7 +228,7 @@ export const submitWaReminderTemplate = onCall(async (request) => {
     }
     const approval = await submitWhatsAppApproval(creds.accountSid, creds.authToken, contentSid, {
       name: friendlyName,
-      category: 'UTILITY',
+      category: def.category || 'UTILITY',
     });
     const twilioStatus = approval.status || approval.whatsapp?.status || 'received';
     const approvalStatus = mapTwilioApprovalStatus(twilioStatus, {
@@ -239,7 +241,7 @@ export const submitWaReminderTemplate = onCall(async (request) => {
       enabled: rec.enabled !== false,
       body,
       language: 'ar',
-      category: 'UTILITY',
+      category: def.category || 'UTILITY',
       contentSid,
       approvalName: friendlyName,
       approvalStatus,

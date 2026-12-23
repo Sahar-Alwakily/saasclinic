@@ -12,21 +12,26 @@ export function resolvePublicTheme(clinic, templatesMap, websitePro) {
     return true;
   };
 
+  const beautyFallback = () => {
+    const starter = map.beauty && allowed(map.beauty)
+      ? map.beauty
+      : values.find((t) => t.renderer === 'beauty' && allowed(t));
+    return { templateId: starter?.id || 'beauty', renderer: 'beauty' };
+  };
+
   const assigned = map[requested];
-  if (assigned && assigned.active !== false) {
-    return {
-      templateId: requested,
-      renderer: assigned.renderer || (builtins.includes(requested) ? requested : 'beauty'),
-    };
-  }
-  if (builtins.includes(requested) && !assigned) {
+  const renderer = assigned?.renderer || (builtins.includes(requested) ? requested : 'beauty');
+
+  // بدون باقة الثيمات ما بيطلع غير الشكل الأساسي، حتى لو محفوظ شكل ثاني
+  if (!websitePro && renderer !== 'beauty') return beautyFallback();
+
+  if (assigned) {
+    if (allowed(assigned)) return { templateId: requested, renderer };
+  } else if (builtins.includes(requested)) {
     return { templateId: requested, renderer: requested };
   }
 
-  if (!websitePro) {
-    const starter = map.beauty && allowed(map.beauty) ? map.beauty : values.find((t) => t.renderer === 'beauty' && allowed(t));
-    return { templateId: starter?.id || 'beauty', renderer: starter?.renderer || 'beauty' };
-  }
+  if (!websitePro) return beautyFallback();
 
   const def = values.find((t) => t.isDefault && allowed(t)) || values.find(allowed);
   if (def) return { templateId: def.id, renderer: def.renderer || 'beauty' };

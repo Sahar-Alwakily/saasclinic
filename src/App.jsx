@@ -21,14 +21,12 @@ const PublicBooking = lazy(() => import('./pages/PublicBooking'));
 const Staff = lazy(() => import('./pages/Staff'));
 const CustomerProfile = lazy(() => import('./pages/CustomerProfile'));
 const TreatmentTracker = lazy(() => import('./pages/TreatmentTracker'));
-const Blog = lazy(() => import('./pages/Blog'));
 const ServiceDetails = lazy(() => import('./pages/ServiceDetails'));
 const PublicBranch = lazy(() => import('./pages/PublicBranch'));
 const Orders = lazy(() => import('./pages/Orders'));
 const Products = lazy(() => import('./pages/Products'));
 const Branches = lazy(() => import('./pages/Branches'));
 const Winback = lazy(() => import('./pages/Winback'));
-const FillOps = lazy(() => import('./pages/FillOps'));
 const ManageAppointment = lazy(() => import('./pages/ManageAppointment'));
 const WaitlistOffer = lazy(() => import('./pages/WaitlistOffer'));
 const GroupOffer = lazy(() => import('./pages/GroupOffer'));
@@ -51,7 +49,7 @@ const SuspendedClinic = () => {
       <div className="max-w-md bg-white border border-[#E5E9EC] rounded-2xl p-8 text-center space-y-3">
         <p className="text-[11px] tracking-[0.22em] uppercase text-[#A67C2D] font-semibold">account paused</p>
         <h1 className="text-2xl font-semibold text-[#202A32]">العيادة متوقفة مؤقتاً</h1>
-        <p className="text-sm text-[#75818B] leading-relaxed">تم إيقاف هذا الحساب من إدارة المنصة. الكونسول وصفحة الحجز غير متاحين حتى يُعاد التشغيل.</p>
+        <p className="text-sm text-[#75818B] leading-relaxed">تم إيقاف هذا الحساب من إدارة المنصة. مساحة العمل وصفحة الحجز غير متاحتين حتى يُعاد التشغيل.</p>
         <button type="button" onClick={() => logout()} className="mt-2 text-sm font-semibold text-[#172B3A]">خروج</button>
       </div>
     </div>
@@ -92,7 +90,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/impersonate/:token" element={<SupportAccess />} />
             
-            {/* ✅ مسارات واجهة العملاء (عامة، بدون حماية) */}
+            {/* ✅ مسارات واجهة الزبونات (عامة، بدون حماية) */}
             <Route path="/book/:clinicId" element={<PublicClinicGate><PublicBooking /></PublicClinicGate>} />
             <Route path="/book/:clinicId/service/:serviceId" element={<PublicClinicGate><ServiceDetails /></PublicClinicGate>} />
             <Route path="/book/:clinicId/branch/:branchId" element={<PublicClinicGate><PublicBranch /></PublicClinicGate>} />
@@ -109,7 +107,7 @@ function App() {
               <Route path="/appointments/reminders" element={<PlanGate cap="ops"><Appointments /></PlanGate>} />
               <Route path="/appointments/attendance" element={<Appointments />} />
               <Route path="/appointments/schedule" element={adminRoute(<Appointments />)} />
-              <Route path="/ops" element={<PlanGate cap="ops"><FillOps /></PlanGate>} />
+              <Route path="/ops" element={<Navigate to="/appointments/gaps" replace />} />
               <Route path="/customers" element={adminRoute(<Customers />)} />
               <Route path="/customers/:id" element={adminRoute(<CustomerProfile />)} />
               <Route path="/website" element={adminRoute(<Website />)} />
@@ -126,7 +124,7 @@ function App() {
               <Route path="/products" element={adminRoute(<Products />)} />
               <Route path="/orders" element={adminRoute(<Orders />)} />
               <Route path="/staff" element={adminRoute(<Staff />)} />
-              <Route path="/blog" element={adminRoute(<PlanGate cap="marketing"><Blog /></PlanGate>)} />
+              <Route path="/blog" element={<Navigate to="/website?tab=blog" replace />} />
               <Route path="/branches" element={adminRoute(<Branches />)} />
               <Route path="/settings" element={adminRoute(<Settings />)} />
             </Route>

@@ -9,6 +9,7 @@ import {
   occupancyInsights,
   interventionAlerts,
   answerFromData,
+  siteStatus,
 } from './clinicInsights';
 
 const NOW = new Date(2026, 5, 15, 8, 0); // الاثنين 15 يونيو 2026 الصباح
@@ -96,8 +97,8 @@ describe('clinicHealth', () => {
 describe('dailyTasks', () => {
   const NOW_TASKS = new Date(2026, 5, 15, 13, 0); // بعد الظهر
   const apts = [
-    { id: 'a1', status: 'pending', date: '2026-06-16' },      // معلّق قادم → pending
-    { id: 'a2', status: 'pending', date: '2026-06-14' },      // معلّق فائت → مستثنى
+    { id: 'a1', status: 'pending', date: '2026-06-16' },      // ناطرة تأكيد قادمة → pending
+    { id: 'a2', status: 'pending', date: '2026-06-14' },      // ناطرة تأكيد فائتة → مستثناة
     { id: 'a3', status: 'confirmed', date: '2026-06-16' },    // مؤكد قادم → تذكير مستحق
     { id: 'a4', status: 'rescheduled', date: '2026-06-16' },  // معاد جدولته → تذكير مستحق أيضاً
     { id: 'a5', status: 'noshow', date: '2026-06-15' },       // غياب اليوم → متابعة
@@ -107,7 +108,7 @@ describe('dailyTasks', () => {
   it('يصنّف المهام ويشمل المواعيد المعاد جدولتها بالتذكيرات', () => {
     const t = dailyTasks({ appointments: apts, now: NOW_TASKS });
     expect(t.pending.map((a) => a.id)).toEqual(['a1']);
-    expect(t.followups.map((a) => a.id)).toEqual(['a1', 'a3', 'a4']); // المعلّق القادم أيضاً يدخل نافذة التذكير
+    expect(t.followups.map((a) => a.id)).toEqual(['a1', 'a3', 'a4']); // الناطرة تأكيد القادمة أيضاً تدخل نافذة التذكير
     expect(t.noshowToday.map((a) => a.id)).toEqual(['a5']);
     expect(t.gaps).toEqual([]);
   });
@@ -163,7 +164,7 @@ describe('occupancyInsights', () => {
 });
 
 describe('interventionAlerts', () => {
-  it('ينبّه عن المعلقات والانخفاض', () => {
+  it('ينبّه عن الناطرات تأكيد والانخفاض', () => {
     const alerts = interventionAlerts({
       appointments: [],
       customers: [],
@@ -232,5 +233,54 @@ describe('answerFromData', () => {
     });
     expect(r.intent).toBe('today');
     expect(r.answer).toContain('1');
+  });
+});
+
+
+describe('siteStatus', () => {
+  const base = {
+    name: 'عيادة أميرة',
+    storeTheme: 'beauty',
+    heroTitle: 'بشرتك بأيدي أمينة',
+    whatsapp: '0501234567',
+    logoUrl: 'https://example.com/logo.png',
+  };
+
+  it('عيادة قديمة بدون websitePublished بتضل منشورة', () => {
+    const site = siteStatus({ clinicInfo: base, clinicId: 'c1', services: [{ id: 's1' }] });
+    expect(site.websitePublished).toBe(true);
+    expect(site.published).toBe(true);
+    expect(site.missingCount).toBe(0);
+    expect(site.ready).toBe(site.total);
+  });
+
+  it('عيادة جديدة مو منشورة، والنشر منفصل عن الجاهزية', () => {
+    const site = siteStatus({
+      clinicInfo: { ...base, websitePublished: false },
+      clinicId: 'c1',
+      services: [{ id: 's1' }],
+    });
+    expect(site.websitePublished).toBe(false);
+    expect(site.published).toBe(false);
+    expect(site.missingCount).toBe(0);
+  });
+
+  it('كل ناقص إله وجهة إصلاح، وSEO مو بالحساب، والخدمة مطلوبة', () => {
+    const site = siteStatus({
+      clinicInfo: { seoTitle: 'عنوان', seoDescription: 'وصف' },
+      clinicId: 'c1',
+      services: [],
+    });
+    const byId = Object.fromEntries(site.checks.map((c) => [c.id, c]));
+    expect(byId.seoT).toBeUndefined();
+    expect(byId.seoD).toBeUndefined();
+    expect(byId.name.to).toBe('/settings');
+    expect(byId.wa.to).toBe('/settings?tab=integrations');
+    expect(byId.theme.to).toBe('/website?tab=shape');
+    expect(byId.hero.to).toBe('/website?tab=shape');
+    expect(byId.logo.to).toBe('/website?tab=shape');
+    expect(byId.services.ok).toBe(false);
+    expect(byId.services.to).toContain('/services');
+    expect(site.missingCount).toBe(site.total);
   });
 });

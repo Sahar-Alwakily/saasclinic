@@ -256,7 +256,7 @@ const TreatmentTracker = () => {
               <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
                 <button type="button" onClick={() => setCat('all')} className={`order-2 shrink-0 rounded-full border px-3 py-1.5 font-bold ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155]'}`}>الكل {countIn('all')}</button>
                 {SERVICE_CATEGORIES.map((c) => (
-                  <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`order-2 shrink-0 rounded-full border px-3 py-1.5 font-bold ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155]'}`}>{c.id === 'cosmetica' ? 'كوسميتيكا' : c.name} {countIn(c.id)}</button>
+                  <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`order-2 shrink-0 rounded-full border px-3 py-1.5 font-bold ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155]'}`}>{c.name} {countIn(c.id)}</button>
                 ))}
                 <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="بحث بالاسم أو العلاج" className="order-1 h-10 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-[12.5px] outline-none transition focus:border-[#059669] sm:order-3 sm:ms-auto sm:w-auto sm:min-w-[12rem]" />
               </div>

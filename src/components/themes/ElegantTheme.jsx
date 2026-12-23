@@ -46,7 +46,7 @@ export default function ElegantTheme({
             <a href="#services" className="opacity-70 hover:opacity-100">الجلسات</a>
             {clinic.showProducts !== false && products.length > 0 && <a href="#atelier" className="opacity-70 hover:opacity-100">الأتيليه</a>}
             {demo && <a href="#notes" className="opacity-70 hover:opacity-100">الضيوف</a>}
-            {clinic.showBlog !== false && <a href="#blog" className="opacity-70 hover:opacity-100">المدونة</a>}
+            {clinic.showBlog !== false && <a href="#blog" className="opacity-70 hover:opacity-100">المقالات</a>}
             <a href="#visit" className="opacity-70 hover:opacity-100">الفروع</a>
           </nav>
           <div className="flex items-center gap-3">
@@ -66,7 +66,7 @@ export default function ElegantTheme({
             <button onClick={() => setMobileMenu(false)} className="mb-10" style={{ color: gold }}><FiX size={22} /></button>
             <div className="space-y-6 font-display text-2xl">
               <a href="#services" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
-              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المدونة</a>}
+              {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#visit" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
               <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full py-3 text-black text-base tracking-widest" style={{ backgroundColor: gold }}>احجزي</button>
             </div>
@@ -160,7 +160,7 @@ export default function ElegantTheme({
                   </div>
                 </div>
               ))}
-              {services.length === 0 && <p className="py-16 text-center opacity-50">القائمة تُحدَّث من لوحة العيادة</p>}
+              {services.length === 0 && <p className="py-16 text-center opacity-50">القائمة تُحدَّث من مساحة عمل العيادة</p>}
             </div>
           </div>
         </section>
@@ -205,7 +205,7 @@ export default function ElegantTheme({
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-start">
           <div>
             <h2 className="font-display text-5xl mb-6">فروع العيادة</h2>
-            {branches.length === 0 && <p className="opacity-60 text-sm">أضيفي الفروع من لوحة التحكم.</p>}
+            {branches.length === 0 && <p className="opacity-60 text-sm">أضيفي الفروع من مساحة العمل.</p>}
             {branches.map((b) => (
               <Link key={b.id} to={clinicId ? `/book/${clinicId}/branch/${b.id}` : '#'} className="flex gap-3 py-4 border-t" style={{ borderColor: withAlpha(gold, 0.2) }}>
                 <FiMapPin style={{ color: gold }} />

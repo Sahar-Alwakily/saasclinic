@@ -11,10 +11,11 @@ import WeeklyBoard, { StatusLegend, STATUS_COLORS } from '../components/appointm
 import MonthDatePicker from '../components/appointments/MonthDatePicker';
 import { runConsoleAction } from '../utils/consoleActions';
 import {
-  appendHistory, releaseSlot, slotKey, manageUrl, waDigits,
+  appendHistory, claimSlot, findSlotConflict, releaseSlot, slotKey, manageUrl, waDigits,
 } from '../utils/appointmentOps';
 import { APT_STATUSES, BOOKABLE_STATUSES } from '../utils/statuses';
 import { deliverAppointmentReminder } from '../utils/sendClinicWaReminder';
+import { specialistLabel, specialistsFrom } from '../utils/specialists';
 import {
   startOfWeek, addDays, toYmd, hoursRangeFromSchedules, formatHourLabel, parseHourFromLabel,
 } from '../utils/scheduleSlots';
@@ -54,7 +55,7 @@ const AppointmentsCalendar = () => {
       : () => {};
     const u3 = onValue(ref(database, clinicPath('users')), (s) => {
       const all = s.val() ? Object.entries(s.val()).map(([id, item]) => ({ id, ...item })) : [];
-      setStaff(all.filter((u) => u.role !== 'admin'));
+      setStaff(specialistsFrom(all));
     });
     const u4 = onValue(ref(database, clinicPath('branches')), (s) => {
       setBranches(s.val() ? Object.entries(s.val()).map(([id, item]) => ({ id, ...item })) : []);
@@ -154,14 +155,45 @@ const AppointmentsCalendar = () => {
       toast.error('اختاري تاريخاً وساعة');
       return;
     }
+    if (reschedule.date === selected.date && reschedule.time === selected.time) {
+      toast.info('هاد نفس الموعد');
+      return;
+    }
+    const conflict = findSlotConflict(appointments, {
+      branchId: selected.branchId,
+      specialistId: selected.specialistId,
+      date: reschedule.date,
+      time: reschedule.time,
+    }, selected.id);
+    if (conflict) {
+      toast.error('الساعة الجديدة محجوزة. اختاري ساعة ثانية.');
+      return;
+    }
+    const oldKey = selected.slotKey || slotKey(selected.branchId, selected.specialistId, selected.date, selected.time);
+    const newKey = slotKey(selected.branchId, selected.specialistId, reschedule.date, reschedule.time);
+    let claimed = false;
     try {
-      await releaseSlot(database, clinicId, slotKey(selected.branchId, selected.specialistId, selected.date, selected.time), selected.id);
-      await patch(selected, {
-        date: reschedule.date,
-        time: reschedule.time,
-        status: 'rescheduled',
-      }, { action: 'rescheduled', by: 'staff', from: `${selected.date} ${selected.time}`, to: `${reschedule.date} ${reschedule.time}` });
-      const next = { ...selected, date: reschedule.date, time: reschedule.time, status: 'rescheduled' };
+      if (newKey !== oldKey) {
+        const locked = await claimSlot(database, clinicId, newKey, selected.id);
+        if (!locked) {
+          toast.error('الساعة الجديدة محجوزة. اختاري ساعة ثانية.');
+          return;
+        }
+        claimed = true;
+      }
+      try {
+        await patch(selected, {
+          date: reschedule.date,
+          time: reschedule.time,
+          status: 'rescheduled',
+          slotKey: newKey,
+        }, { action: 'rescheduled', by: 'staff', from: `${selected.date} ${selected.time}`, to: `${reschedule.date} ${reschedule.time}` });
+      } catch (err) {
+        if (claimed) await releaseSlot(database, clinicId, newKey, selected.id).catch(() => {});
+        throw err;
+      }
+      if (claimed) await releaseSlot(database, clinicId, oldKey, selected.id).catch(() => {});
+      const next = { ...selected, date: reschedule.date, time: reschedule.time, status: 'rescheduled', slotKey: newKey };
       await deliverAppointmentReminder({
         clinicId,
         clinicName: clinicInfo?.name,
@@ -227,6 +259,10 @@ const AppointmentsCalendar = () => {
         branchId: branch?.id || '',
         branchName: branch?.name || '',
       }, { clinicPath, clinicId });
+      if (res.ok === false) {
+        toast.error(res.answer || 'الساعة محجوزة. اختاري ساعة ثانية.');
+        return;
+      }
       toast.success(res.answer || 'تسجّل الموعد');
       setCreating(false);
     } catch {
@@ -300,9 +336,9 @@ const AppointmentsCalendar = () => {
 
       <section aria-label="مؤشرات المواعيد" className="grid grid-cols-4 gap-1.5 sm:gap-4">
         {[
-          { label: 'مواعيد اليوم', short: 'اليوم', value: String(todayLive.length), note: `${pendingN} معلّق · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
+          { label: 'مواعيد اليوم', short: 'اليوم', value: String(todayLive.length), note: `${pendingN} ناطرة تأكيد · ${attendedN} حضرت`, accent: '#059669', width: '100%' },
           { label: 'نسبة التأكيد', short: 'التأكيد', value: todayLive.length ? `${confirmRate}%` : '—', note: 'من مواعيد اليوم غير الملغاة', accent: '#0FA3A3', width: `${confirmRate}%` },
-          { label: 'معلّقة', short: 'معلّقة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
+          { label: 'ناطرة تأكيد', short: 'ناطرة', value: String(pendingN), note: 'بانتظار التأكيد', accent: '#B45309', width: todayLive.length ? `${Math.round((pendingN / todayLive.length) * 100)}%` : '0%' },
           { label: 'حضرت', short: 'حضرت', value: String(attendedN), note: `من ${todayLive.length} موعد غير ملغى`, accent: '#059669', width: todayLive.length ? `${Math.round((attendedN / todayLive.length) * 100)}%` : '0%' },
         ].map((item) => (
           <div key={item.label} className="min-w-0 rounded-xl border border-[#DCEBE2] bg-white px-2 py-2 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-5">
@@ -331,7 +367,7 @@ const AppointmentsCalendar = () => {
         <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
           <select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} aria-label="تصفية الفريق" className="h-8 shrink-0 rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3]">
             <option value="all">كل الفريق</option>
-            {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {staff.map((s) => <option key={s.id} value={s.id}>{specialistLabel(s)}</option>)}
             {dayApts.some((a) => !a.specialistId) && <option value="none">بدون تعيين</option>}
           </select>
           <div className="no-scrollbar inline-flex min-w-0 flex-1 items-center justify-between gap-1 overflow-x-auto rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1 sm:flex-none sm:justify-start">
@@ -348,7 +384,7 @@ const AppointmentsCalendar = () => {
           <table className="w-full text-[12.5px]">
             <thead>
               <tr className="border-b border-[#E4EAEE] text-[10.5px] font-bold tracking-wide text-[#94A3B8]">
-                {['العميلة', 'الخدمة', 'الموعد', 'المختصة', 'الحالة'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-bold">{h}</th>)}
+                {['الزبونة', 'الخدمة', 'الموعد', 'المختصة', 'الحالة'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-bold">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDF1F4]">
@@ -400,7 +436,7 @@ const AppointmentsCalendar = () => {
                     </div>
                     {row.length === 0 ? (
                       <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-[#E4EAEE] bg-[#FAFCFC] px-3 py-2">
-                        <span className="text-[11px] text-[#94A3B8]">شاغر في هذا الوقت</span>
+                        <span className="text-[11px] text-[#94A3B8]">وقت فاضي هون</span>
                         {hasCap('ops') && <Link to="/appointments/gaps" className="text-[10.5px] font-bold text-[#0E7490] hover:text-[#059669]">أوقات فاضية اليوم ←</Link>}
                       </div>
                     ) : (
@@ -417,7 +453,7 @@ const AppointmentsCalendar = () => {
                             >
                               <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: c.accent }} />
                               <div className="flex items-start justify-between gap-2 ps-1.5">
-                                <p className="truncate text-[13px] font-bold text-[#0F172A]">{a.customerName || 'عميلة'}</p>
+                                <p className="truncate text-[13px] font-bold text-[#0F172A]">{a.customerName || 'زبونة'}</p>
                                 <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold" style={{ background: c.soft, color: c.ink, borderColor: c.softBorder }}>{c.label}</span>
                               </div>
                               <p className="mt-1 truncate ps-1.5 text-[11px] text-[#64748B]">{a.service || '—'}{a.specialistName ? ` · ${a.specialistName}` : ''}</p>
@@ -472,7 +508,7 @@ const AppointmentsCalendar = () => {
                       className="relative w-full overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-start hover:border-[#CBD5E1]"
                     >
                       <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: c.accent }} />
-                      <span className="block ps-2 text-[12.5px] font-bold text-[#0F172A]">{a.customerName || 'عميلة'}</span>
+                      <span className="block ps-2 text-[12.5px] font-bold text-[#0F172A]">{a.customerName || 'زبونة'}</span>
                       <span className="mt-0.5 block ps-2 text-[11px] text-[#64748B]">{a.time || '—'}{a.service ? ` · ${a.service}` : ''}</span>
                     </button>
                   );
@@ -519,7 +555,7 @@ const AppointmentsCalendar = () => {
                 </>
               )}
               {selected.manageToken && (
-                <a href={manageUrl(clinicId, selected.manageToken)} target="_blank" rel="noreferrer" className="rounded-lg border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">رابط العميلة</a>
+                <a href={manageUrl(clinicId, selected.manageToken)} target="_blank" rel="noreferrer" className="rounded-lg border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">رابط الزبونة</a>
               )}
               <button type="button" onClick={() => setHistoryFor(selected)} className="rounded-lg border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">السجل</button>
               <button type="button" onClick={() => window.open(`https://wa.me/${waDigits(selected.phoneNumber)}`, '_blank')} aria-label="واتساب" className="grid h-8 w-8 place-items-center rounded-lg border border-[#C9EEE0] bg-[#ECFDF5] text-[#059669] transition-colors hover:border-[#059669]">
@@ -566,7 +602,7 @@ const AppointmentsCalendar = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4">
           <div className="w-full max-w-md space-y-2.5 rounded-xl border border-[#E4EAEE] bg-white p-5" dir="rtl">
             <h3 className="text-[14px] font-extrabold">موعد جديد</h3>
-            <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="اسم العميلة" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />
+            <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="اسم الزبونة" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />
             <input value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} placeholder="الهاتف" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" dir="ltr" />
             <input value={draft.service} onChange={(e) => setDraft({ ...draft, service: e.target.value })} placeholder="الخدمة" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />
             <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />

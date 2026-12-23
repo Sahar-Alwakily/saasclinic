@@ -17,7 +17,7 @@ export default function SectionBlog({ settings = {} }) {
       <section id="blog" className={skin.wrap}>
         <div className={skin.inner}>
           <p className={skin.kicker} style={{ color: skin.primaryColor }}>نصائح العناية</p>
-          <h2 className={skin.title}>{settings.title || 'المدونة'}</h2>
+          <h2 className={skin.title}>{settings.title === 'المدونة' ? 'المقالات' : settings.title || 'المقالات'}</h2>
           {list.length === 0 ? (
             <p className="opacity-60 text-sm">لم تُنشر مقالات بعد.</p>
           ) : (
@@ -53,7 +53,7 @@ export default function SectionBlog({ settings = {} }) {
     <section id="blog" className="px-2 sm:px-6 my-20" dir="rtl">
       <div className="text-center mb-10">
         <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold" style={{ color: primaryColor }}>
-          {settings.title || 'اكتشفي أحدث المدونات'}
+          {settings.title === 'المدونة' ? 'اكتشفي أحدث المقالات' : settings.title || 'اكتشفي أحدث المقالات'}
         </h2>
       </div>
       {list.length === 0 ? (
@@ -65,7 +65,7 @@ export default function SectionBlog({ settings = {} }) {
               <div className="w-32 h-32 sm:w-40 sm:h-40 overflow-hidden rounded-full mb-4 border-2 flex items-center justify-center" style={{ borderColor: withAlpha(primaryColor, 0.35) }}>
                 {(blog.imageUrl || blog.image)
                   ? <img className="w-full h-full object-cover" src={blog.imageUrl || blog.image} alt="" />
-                  : <span className="text-xs text-gray-400">مدونة</span>}
+                  : <span className="text-xs text-gray-400">مقالات</span>}
               </div>
               <h3 className="text-lg sm:text-xl font-semibold" style={{ color: primaryColor }}>{blog.title || 'بدون عنوان'}</h3>
               {blog.createdAt && (

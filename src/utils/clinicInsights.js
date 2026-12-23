@@ -167,8 +167,8 @@ export function interventionAlerts({
     list.push({
       id: 'pending',
       tone: 'gold',
-      title: `${tasks.pending.length} حجز تحتاج تأكيد العميلة`,
-      detail: 'العميلة لم تؤكد الحضور بعد — أرسلي تذكيراً اليوم.',
+      title: `${tasks.pending.length} حجز تحتاج تأكيد الزبونة`,
+      detail: 'الزبونة لم تؤكد الحضور بعد — أرسلي تذكيراً اليوم.',
       to: '/appointments',
     });
   }
@@ -187,7 +187,7 @@ export function interventionAlerts({
       id: 'wait',
       tone: 'mint',
       title: `${waiting.length} لسا ناطرة مقابل أوقات فاضية اليوم`,
-      detail: 'أول عميلة تقبل العرض تسكر الساعة.',
+      detail: 'أول زبونة تقبل العرض تسكر الساعة.',
       to: '/appointments/waitlist',
     });
   }
@@ -205,7 +205,7 @@ export function interventionAlerts({
       id: 'remind',
       tone: 'lilac',
       title: `${tasks.followups.length} تذكير مستحق`,
-      detail: 'مواعيد مؤكدة أو معلّقة دخلت نافذة التذكير.',
+      detail: 'مواعيد مؤكدة أو ناطرة تأكيد دخلت نافذة التذكير.',
       to: '/appointments/reminders',
     });
   }
@@ -244,7 +244,7 @@ export function interventionAlerts({
     list.push({
       id: 'lapsed',
       tone: 'lilac',
-      title: `${inactive.length} عميلة بلا زيارة مسجّلة منذ 90 يوماً`,
+      title: `${inactive.length} زبونة بلا زيارة مسجّلة منذ 90 يوماً`,
       detail: 'مرشحات لحملة استرجاع إن كان الرقم غير موقوف.',
       to: '/winback',
     });
@@ -333,7 +333,7 @@ export function occupancyInsights({ appointments = [], schedules = {}, branches 
     tips.push(`ساعة ${peakHour.label} الأكثر ازدحاماً (${peakHour.count} حجز) — ثبّتي تأكيداً مبكراً قبلها.`);
   }
   if (todayFill != null) {
-    tips.push(`امتلاء جدول اليوم ${todayFill}% (${todayBooked} محجوز / ${gapsToday.length} شاغر).`);
+    tips.push(`امتلاء جدول اليوم ${todayFill}% (${todayBooked} محجوز / ${gapsToday.length} وقت فاضي).`);
   }
   if (sample.length < 8) {
     tips.push('الازدحام تقريبي: العيّنة أقل من 8 حجوزات في 60 يوماً.');
@@ -378,7 +378,7 @@ function detectIntent(question, forced) {
   // "تدخل" تحوي "دخل" — نستثنيها حتى لا تنحرف أسئلة "شو محتاج تدخل" نحو الإيراد
   if (n.includes('ايراد') || /(?<!ت)دخل/.test(n) || n.includes('فلوس') || (n.includes('مقارن') && n.includes('شهر'))) return 'rev';
   if (n.includes('حضور') || n.includes('غياب') || n.includes('غاب')) return 'attend';
-  if (n.includes('شاغر') || n.includes('فراغ') || n.includes('انتظار')) return 'gap';
+  if (n.includes('فاضي') || n.includes('شاغر') || n.includes('فراغ') || n.includes('انتظار')) return 'gap';
   if (n.includes('تدخل') || n.includes('اليوم')) return 'today';
   if (book) return 'book';
   return 'generic';
@@ -450,9 +450,9 @@ export function answerFromData(question, { health, tasks, appointments = [], ser
   } else if (kind === 'gap') {
     answer = `أوقات فاضية اليوم: ${t.gaps.length}. لسا ناطرة: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
   } else if (kind === 'today') {
-    answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد العميلة، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
+    answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد الزبونة، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
   } else if (kind === 'book') {
-    answer = `حجوزات الفترة الحالية ${curr.total || 0} (مؤكد ${curr.confirmed || 0}، معلّق ${curr.pending || 0}، ملغي ${curr.cancelled || 0}).`;
+    answer = `حجوزات الفترة الحالية ${curr.total || 0} (مؤكد ${curr.confirmed || 0}، ناطرة تأكيد ${curr.pending || 0}، ملغي ${curr.cancelled || 0}).`;
   } else {
     answer = `حجوزات ${curr.total || 0} · حضور ${curr.attendRate == null ? '—' : `${curr.attendRate}%`}.`;
   }
@@ -463,20 +463,25 @@ export function answerFromData(question, { health, tasks, appointments = [], ser
 export function siteStatus({ clinicInfo, clinicId, services = [], blog = [] }) {
   const info = clinicInfo || {};
   const url = clinicId && typeof window !== 'undefined' ? `${window.location.origin}/book/${clinicId}` : clinicId ? `/book/${clinicId}` : '';
+  // كل ناقص إله زر بيودي لمكانه؛ وSEO مو من حساب الجاهزية
   const checks = [
-    { id: 'name', ok: !!info.name, label: 'اسم العيادة' },
-    { id: 'theme', ok: !!info.storeTheme, label: 'شكل الموقع' },
-    { id: 'hero', ok: !!(info.heroTitle || info.storeDescription), label: 'كلام الموقع' },
-    { id: 'wa', ok: !!info.whatsapp, label: 'رقم واتساب' },
-    { id: 'seoT', ok: !!info.seoTitle, label: 'عنوان بجوجل' },
-    { id: 'seoD', ok: !!info.seoDescription, label: 'وصف بجوجل' },
-    { id: 'logo', ok: !!info.logoUrl, label: 'صورة العيادة' },
+    { id: 'name', ok: !!String(info.name || '').trim(), label: 'اسم العيادة', to: '/settings' },
+    { id: 'theme', ok: !!info.storeTheme, label: 'شكل الموقع', to: '/website?tab=shape' },
+    { id: 'hero', ok: !!(String(info.heroTitle || '').trim() || String(info.storeDescription || '').trim()), label: 'كلام الموقع', to: '/website?tab=shape' },
+    { id: 'wa', ok: !!String(info.whatsapp || '').trim(), label: 'رقم واتساب', to: '/settings?tab=integrations' },
+    { id: 'logo', ok: !!(info.logoUrl || info.heroImage), label: 'صورة العيادة', to: '/website?tab=shape' },
+    { id: 'services', ok: (services || []).length >= 1, label: 'خدمة وحدة عالأقل', to: '/services?new=1' },
   ];
+  const missing = checks.filter((c) => !c.ok);
   const thinServices = (services || []).filter((s) => !s.description);
   return {
     url,
     theme: info.storeTheme || 'غير محدد',
+    // غياب websitePublished عند العيادات القديمة يعني منشور، زي ما كان
     published: info.websitePublished !== false && !!info.name,
+    websitePublished: info.websitePublished !== false,
+    missing,
+    missingCount: missing.length,
     domainNote: 'الرابط الحالي مسار وَرَفَ | WARAFA `/book/{معرّف}` — لا دومين مخصص مخزّن بعد.',
     checks,
     ready: checks.filter((c) => c.ok).length,

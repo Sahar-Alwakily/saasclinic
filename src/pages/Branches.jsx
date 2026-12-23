@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { ref, onValue, push, set, remove } from 'firebase/database';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ref, onValue, push, set, update, remove } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { withinBranchLimit } from '../config/plans';
-import { FaTrash, FaTimes } from 'react-icons/fa';
+import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import TeamNav from '../components/team/TeamNav';
 import TeamStatStrip from '../components/team/TeamStatStrip';
@@ -17,6 +18,9 @@ const Branches = () => {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openedEditRef = useRef('');
 
   const [form, setForm] = useState({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
 
@@ -32,29 +36,63 @@ const Branches = () => {
     return () => unsub();
   }, [clinicPath]);
 
+  const openAdd = () => {
+    setEditingId(null);
+    setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
+    setShowModal(true);
+  };
+
+  const openEdit = (branch) => {
+    setEditingId(branch.id);
+    setForm({
+      name: branch.name || '',
+      phone: branch.phone || '',
+      address: branch.address || '',
+      whatsapp: branch.whatsapp || '',
+      hours: branch.hours || '',
+    });
+    setShowModal(true);
+  };
+
+  // رابط مباشر من قائمة التجهيز: /branches?edit=<id> بيفتح تعديل الفرع
+  useEffect(() => {
+    const editId = searchParams.get('edit');
+    if (!editId || loading || openedEditRef.current === editId) return;
+    const branch = branches.find((b) => b.id === editId);
+    if (!branch) return;
+    openedEditRef.current = editId;
+    openEdit(branch);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, branches, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSave = async (e) => {
     e.preventDefault();
     if (!form.name || !form.phone) return toast.error('اكتبي اسم الفرع وتلفونه');
-    if (!isSupport && !withinBranchLimit(clinicInfo, branches.length, planConfig)) {
+    if (!editingId && !isSupport && !withinBranchLimit(clinicInfo, branches.length, planConfig)) {
       return toast.error(`باقتك بتسمح بـ ${Number.isFinite(plan?.maxBranches) ? plan.maxBranches : '—'} فروع بس`);
     }
 
+    const payload = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      address: form.address || '',
+      whatsapp: form.whatsapp || '',
+      hours: form.hours || '',
+    };
     try {
-      const branchesRef = ref(database, clinicPath('branches'));
-      const newRef = push(branchesRef);
-      await set(newRef, {
-        name: form.name,
-        phone: form.phone,
-        address: form.address || '',
-        whatsapp: form.whatsapp || '',
-        hours: form.hours || '',
-        createdAt: Date.now()
-      });
-      toast.success('انضاف الفرع');
+      if (editingId) {
+        await update(ref(database, clinicPath(`branches/${editingId}`)), payload);
+        toast.success('تسجل الفرع');
+      } else {
+        const newRef = push(ref(database, clinicPath('branches')));
+        await set(newRef, { ...payload, createdAt: Date.now() });
+        toast.success('انضاف الفرع');
+      }
       setShowModal(false);
+      setEditingId(null);
       setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
     } catch {
-      toast.error('ما انضاف الفرع، جربي مرة ثانية');
+      toast.error(editingId ? 'ما تسجل الفرع، جربي مرة ثانية' : 'ما انضاف الفرع، جربي مرة ثانية');
     }
   };
 
@@ -92,7 +130,7 @@ const Branches = () => {
               if (!isSupport && !withinBranchLimit(clinicInfo, branches.length, planConfig)) {
                 return toast.error('وصلتي حد الفروع بباقتك');
               }
-              setShowModal(true);
+              openAdd();
             }}
             className={`${primary} ms-auto`}
           >
@@ -141,6 +179,15 @@ const Branches = () => {
                       <p className="mt-0.5 truncate text-[11.5px] leading-relaxed text-[#5F6F7E]" dir="ltr">{branch.phone}</p>
                     </div>
                   </div>
+                  <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(branch)}
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#059669]"
+                    aria-label={`عدلي ${branch.name}`}
+                  >
+                    <FaPen className="text-[11px]" />
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => handleDelete(branch.id, e)}
@@ -149,6 +196,7 @@ const Branches = () => {
                   >
                     <FaTrash className="text-[11px]" />
                   </button>
+                  </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-1.5">
                   {facts.map(([label, value]) => (
@@ -168,7 +216,7 @@ const Branches = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden ${card}`} dir="rtl">
             <div className="flex shrink-0 items-center justify-between border-b border-[#DCEBE2] px-5 py-4">
-              <h3 className="text-[16px] font-extrabold">فرع جديد</h3>
+              <h3 className="text-[16px] font-extrabold">{editingId ? 'عدلي فرعك' : 'فرع جديد'}</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
@@ -197,7 +245,7 @@ const Branches = () => {
               </label>
 
               <button type="submit" className="mt-1 w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">
-                احفظي الفرع
+                {editingId ? 'احفظي التعديل' : 'احفظي الفرع'}
               </button>
             </form>
           </div>

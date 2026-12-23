@@ -1,4 +1,4 @@
-/** مواقع التواصل والحجز من بيانات العيادة الحقيقية فقط — بدون رسائل لوحة التحكم. */
+/** مواقع التواصل والحجز من بيانات العيادة الحقيقية فقط — بدون رسائل مساحة العمل. */
 
 export function publicEmail(clinic = {}) {
   const email = String(clinic.contactEmail || clinic.publicEmail || clinic.email || '').trim();

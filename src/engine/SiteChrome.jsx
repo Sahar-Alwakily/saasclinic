@@ -30,12 +30,12 @@ const NAV_LABELS = {
   about: 'عن العيادة',
   whyChooseUs: 'لماذا نحن',
   products: 'المنتجات',
-  blog: 'المدونة',
+  blog: 'المقالات',
   faq: 'الأسئلة الشائعة',
   branches: 'الفروع',
   contact: 'اتصل بنا',
   whatsappCta: 'واتساب',
-  testimonials: 'آراء العميلات',
+  testimonials: 'آراء الزبونات',
 };
 
 const NAV_ORDER = ['hero', 'services', 'doctors', 'about', 'whyChooseUs', 'products', 'blog', 'faq', 'branches', 'contact', 'whatsappCta', 'testimonials'];
@@ -61,7 +61,7 @@ function SitePolicies({ clinic, primaryColor }) {
   if (!items.length) return null;
   return (
     <section id="policies" className="relative z-10 max-w-7xl mx-auto px-5 py-12">
-      <h2 className="font-bold text-xl mb-4">سياسات العيادة</h2>
+      <h2 className="font-bold text-xl mb-4">قوانين العيادة</h2>
       <div className="grid md:grid-cols-2 gap-3">
         {items.map((item) => (
           <article key={item.id} className="rounded-2xl border p-4" style={{ borderColor: withAlpha(primaryColor, 0.2) }}>

@@ -19,7 +19,7 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
-    return { answer: `انضافت ${action.firstName} ${action.lastName || ''}`.trim() + '.' };
+    return { ok: true, answer: `انضافت ${action.firstName} ${action.lastName || ''}`.trim() + '.' };
   }
   if (action.type === 'addProduct') {
     const row = push(ref(database, clinicPath('products')));
@@ -30,34 +30,39 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       imageUrl: '',
       createdAt: Date.now(),
     });
-    return { answer: `انضاف منتج ${action.title}.` };
+    return { ok: true, answer: `انضاف منتج ${action.title}.` };
   }
   if (action.type === 'addAppointment') {
     const key = slotKey(action.branchId, '', action.date, action.time);
     const aptRef = push(ref(database, clinicPath('appointments')));
     const locked = await claimSlot(database, clinicId, key, aptRef.key);
-    if (!locked) return { answer: 'الساعة محجوزة. اختاري ساعة ثانية.' };
+    if (!locked) return { ok: false, code: 'slot_conflict', answer: 'الساعة محجوزة. اختاري ساعة ثانية.' };
     const token = makeToken();
-    await set(aptRef, {
-      customerName: action.name,
-      phoneNumber: action.phone || '',
-      service: action.service || '',
-      serviceId: action.serviceId || '',
-      specialistId: '',
-      specialistName: '',
-      date: action.date,
-      time: action.time,
-      branchId: action.branchId,
-      branchName: action.branchName || '',
-      status: 'pending',
-      extraConfirmRequired: false,
-      manageToken: token,
-      slotKey: key,
-      createdAt: Date.now(),
-      history: appendHistory({}, { action: 'created', by: 'staff', status: 'pending' }),
-    });
-    await set(ref(database, clinicPath(`manageTokens/${token}`)), { appointmentId: aptRef.key });
-    return { answer: `تسجّل حجز ${action.name} بتاريخ ${action.date} الساعة ${action.time}.` };
+    try {
+      await set(aptRef, {
+        customerName: action.name,
+        phoneNumber: action.phone || '',
+        service: action.service || '',
+        serviceId: action.serviceId || '',
+        specialistId: '',
+        specialistName: '',
+        date: action.date,
+        time: action.time,
+        branchId: action.branchId,
+        branchName: action.branchName || '',
+        status: 'pending',
+        extraConfirmRequired: false,
+        manageToken: token,
+        slotKey: key,
+        createdAt: Date.now(),
+        history: appendHistory({}, { action: 'created', by: 'staff', status: 'pending' }),
+      });
+      await set(ref(database, clinicPath(`manageTokens/${token}`)), { appointmentId: aptRef.key });
+    } catch (err) {
+      await releaseSlot(database, clinicId, key, aptRef.key).catch(() => {});
+      throw err;
+    }
+    return { ok: true, answer: `تسجّل حجز ${action.name} بتاريخ ${action.date} الساعة ${action.time}.` };
   }
   if (action.type === 'cancelAppointments') {
     for (const apt of action.appointments || []) {
@@ -83,7 +88,7 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       });
     }
     const n = (action.appointments || []).length;
-    return { answer: `انلغى ${n} حجز يوم ${action.label}.` };
+    return { ok: true, answer: `انلغى ${n} حجز يوم ${action.label}.` };
   }
   if (action.type === 'updateCustomer') {
     const patch = { updatedAt: Date.now() };
@@ -93,73 +98,81 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       patch.lastName = action.lastName || '';
     }
     await update(ref(database, clinicPath(`customers/${action.id}`)), patch);
-    return { answer: 'انحفظ تعديل العميلة.' };
+    return { ok: true, answer: 'انحفظ تعديل الزبونة.' };
   }
   if (action.type === 'deleteCustomer') {
     await remove(ref(database, clinicPath(`customers/${action.id}`)));
-    return { answer: `انحذف ملف ${action.name}.` };
+    return { ok: true, answer: `انحذف ملف ${action.name}.` };
   }
   if (action.type === 'updateProduct') {
     const patch = { updatedAt: Date.now() };
     if (action.title) patch.title = action.title;
     if (action.price != null) patch.price = action.price;
     await update(ref(database, clinicPath(`products/${action.id}`)), patch);
-    return { answer: 'انحفظ تعديل المنتج.' };
+    return { ok: true, answer: 'انحفظ تعديل المنتج.' };
   }
   if (action.type === 'deleteProduct') {
     await remove(ref(database, clinicPath(`products/${action.id}`)));
-    return { answer: `انحذف منتج ${action.title}.` };
+    return { ok: true, answer: `انحذف منتج ${action.title}.` };
   }
   if (action.type === 'updateAppointment') {
     const apt = action.appointment;
     const date = action.date || apt.date;
     const time = action.time || apt.time;
     const moved = date !== apt.date || time !== apt.time;
-    let key = apt.slotKey || slotKey(apt.branchId, apt.specialistId, apt.date, apt.time);
-    if (moved) {
-      const nextKey = slotKey(apt.branchId, apt.specialistId, date, time);
+    const oldKey = apt.slotKey || slotKey(apt.branchId, apt.specialistId, apt.date, apt.time);
+    const nextKey = moved ? slotKey(apt.branchId, apt.specialistId, date, time) : oldKey;
+    const claimNew = moved && nextKey !== oldKey;
+    if (claimNew) {
       const locked = await claimSlot(database, clinicId, nextKey, apt.id);
-      if (!locked) return { answer: 'الساعة الجديدة محجوزة.' };
-      await releaseSlot(database, clinicId, key, apt.id);
-      key = nextKey;
+      if (!locked) return { ok: false, code: 'slot_conflict', answer: 'الساعة الجديدة محجوزة.' };
     }
-    await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
-      date,
-      time,
-      slotKey: key,
-      service: action.service || apt.service || '',
-      serviceId: action.serviceId || apt.serviceId || '',
-      status: moved ? 'rescheduled' : (apt.status || 'pending'),
-      history: appendHistory(apt, { action: moved ? 'rescheduled' : 'edited', by: 'staff' }),
-    });
-    return { answer: moved ? `انتقل حجز ${apt.name} إلى ${date} الساعة ${time}.` : `تغيّرت خدمة حجز ${apt.name}.` };
+    try {
+      await update(ref(database, clinicPath(`appointments/${apt.id}`)), {
+        date,
+        time,
+        slotKey: nextKey,
+        service: action.service || apt.service || '',
+        serviceId: action.serviceId || apt.serviceId || '',
+        status: moved ? 'rescheduled' : (apt.status || 'pending'),
+        history: appendHistory(apt, { action: moved ? 'rescheduled' : 'edited', by: 'staff' }),
+      });
+    } catch (err) {
+      if (claimNew) await releaseSlot(database, clinicId, nextKey, apt.id).catch(() => {});
+      throw err;
+    }
+    if (claimNew) await releaseSlot(database, clinicId, oldKey, apt.id).catch(() => {});
+    return { ok: true, answer: moved ? `انتقل حجز ${apt.name} إلى ${date} الساعة ${time}.` : `تغيّرت خدمة حجز ${apt.name}.` };
   }
   if (action.type === 'deletePost') {
     await remove(ref(database, clinicPath(`blog/${action.id}`)));
-    return { answer: `انحذف مقال ${action.title}.` };
+    return { ok: true, answer: `انحذف مقال ${action.title}.` };
   }
   if (action.type === 'updatePost') {
     await update(ref(database, clinicPath(`blog/${action.id}`)), { content: action.content, updatedAt: Date.now() });
-    return { answer: 'انحفظ تعديل المقال.' };
+    return { ok: true, answer: 'انحفظ تعديل المقال.' };
   }
   if (action.type === 'cancelOrder') {
     const extra = { status: 'cancelled', deliveryStatus: 'cancelled', updatedAt: Date.now() };
     await update(ref(database, clinicPath(`orders/${action.id}`)), extra);
     await update(ref(database, `platform/productOrders/${action.id}`), extra);
-    return { answer: `انلغى طلب ${action.name}.` };
+    return { ok: true, answer: `انلغى طلب ${action.name}.` };
   }
   if (action.type === 'setPublished') {
-    await update(ref(database, clinicPath('info')), { websitePublished: action.value });
-    return { answer: action.value ? 'الموقع منشور.' : 'الموقع مخفي.' };
+    await update(ref(database), {
+      [`clinics/${clinicId}/info/websitePublished`]: action.value,
+      [`meta/clinics/${clinicId}/websitePublished`]: action.value,
+    });
+    return { ok: true, answer: action.value ? 'الموقع منشور.' : 'الموقع مخفي.' };
   }
   if (action.type === 'setPolicy') {
     await update(ref(database, clinicPath('info')), { [action.key]: action.text });
-    return { answer: 'انحفظت السياسة على الموقع.' };
+    return { ok: true, answer: 'انحفظت القوانين على الموقع.' };
   }
   if (action.type === 'addPost') {
     const row = push(ref(database, clinicPath('blog')));
     await set(row, { title: action.title, content: action.content, imageUrl: '', createdAt: Date.now() });
-    return { answer: `اننشر مقال «${action.title}».` };
+    return { ok: true, answer: `اننشر مقال «${action.title}».` };
   }
   throw new Error('unknown-action');
 }

@@ -70,7 +70,7 @@ const Billing = () => {
     { label: 'الباقة', value: plan?.name || '—', note: plan?.id === 'trial' ? `تجربة ${PLANS.trial.durationDays} يوماً` : 'الاشتراك الحالي', accent: '#059669' },
     { label: 'مبيعات المنتجات', value: `${productSales.toLocaleString('ar')} ₪`, note: 'من طلبات غير ملغاة', accent: '#B45309' },
     { label: 'طلبات المنتجات', value: String(orders.length), note: 'في كتالوج العيادة', accent: '#0FA3A3' },
-    { label: 'العربون', value: settings.depositPolicyEnabled ? 'مفعّل' : 'غير مفعّل', note: settings.depositNote || 'سياسة الحجز', accent: '#64748B' },
+    { label: 'العربون', value: settings.depositPolicyEnabled ? 'مفعّل' : 'غير مفعّل', note: settings.depositNote || 'قوانين الحجز', accent: '#64748B' },
   ];
 
   if (BILLING_LOCKED) {
@@ -89,7 +89,7 @@ const Billing = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">الإعدادات</p>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">الباقة تقفل وتفتح أقسام الكونسول. بوابة الدفع غير مربوطة بعد.</p>
+          <p className="mt-1 text-[12.5px] text-[#64748B]">الباقة تقفل وتفتح أقسام مساحة العمل. بوابة الدفع غير مربوطة بعد.</p>
         </div>
         <Link to="/support" className={ghost}>طلبات المنصة</Link>
       </header>
@@ -112,7 +112,7 @@ const Billing = () => {
       </section>
 
       <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">سياسة العربون</h2>
+        <h2 className="text-[15px] font-bold">قوانين العربون</h2>
         <p className="mt-1 text-[13px] text-[#64748B]">
           {settings.depositPolicyEnabled ? 'مفعّلة' : 'غير مفعّلة'} — {settings.depositNote}
         </p>

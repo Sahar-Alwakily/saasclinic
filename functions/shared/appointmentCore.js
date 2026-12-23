@@ -14,7 +14,7 @@ export const DEFAULT_APT_SETTINGS = {
   extraConfirmEnabled: true,
   highValueAmount: 250,
   depositPolicyEnabled: false,
-  depositNote: 'العربون يُطبَّق يدوياً وفق سياسة العيادة، دون خصم آلي.',
+  depositNote: 'العربون يُطبَّق يدوياً وفق قوانين العيادة، دون خصم آلي.',
   cancellationPolicy: 'يمكن إلغاء أو تغيير الموعد قبل 24 ساعة عبر رابط التأكيد. التأخير أكثر من 15 دقيقة قد يتطلب إعادة جدولة حسب توفر العيادة.',
   waitlistOfferMinutes: 30,
   messageCost: 0.4,

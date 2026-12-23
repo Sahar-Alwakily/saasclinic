@@ -64,7 +64,7 @@ export function numbersReportHtml(report) {
     ['حضور', health.curr.attended, health.prev.attended, ''],
     ['غياب', health.curr.noshow, health.prev.noshow, ''],
     ['إلغاء', health.curr.cancelled, health.prev.cancelled, ''],
-    ['معلّق', health.curr.pending, health.prev.pending, ''],
+    ['ناطرة تأكيد', health.curr.pending, health.prev.pending, ''],
     ['مؤكد', health.curr.confirmed, health.prev.confirmed, ''],
     ['نسبة الحضور', health.curr.attendRate == null ? '—' : `${health.curr.attendRate}%`, health.prev.attendRate == null ? '—' : `${health.prev.attendRate}%`, deltaTextSafe(health.deltas.attend)],
   ];
@@ -82,18 +82,18 @@ export function numbersReportHtml(report) {
   const backRows = returns.cameBack.map((j) => [j.displayName, j.phone, j.visitCount, j.daysSince, j.lastService || '—']);
   const awayRows = returns.stayedAway.map((j) => [j.displayName, j.phone, j.daysSince, j.thresholdDays, j.doNotContact ? 'طلبت عدم التواصل' : 'منقطعة']);
   return [
-    block('تغيّر الحجوزات', `<p>من ${esc(w.thisStart)} إلى ${esc(w.thisEnd)} مقابل ${esc(w.prevStart)} إلى ${esc(w.prevEnd)}.</p><p>الحجوزات: ${esc(deltaTextSafe(health.deltas.book))}.</p>${table(['البند', 'الفترة الحالية', 'الفترة السابقة', 'التغيّر'], shiftRows)}<p>اليوم: ${today.total} موعد، معلّق ${today.pending}، ملغى ${today.cancelled}، حضر ${today.attended}.</p>`),
+    block('تغيّر الحجوزات', `<p>من ${esc(w.thisStart)} إلى ${esc(w.thisEnd)} مقابل ${esc(w.prevStart)} إلى ${esc(w.prevEnd)}.</p><p>الحجوزات: ${esc(deltaTextSafe(health.deltas.book))}.</p>${table(['البند', 'الفترة الحالية', 'الفترة السابقة', 'التغيّر'], shiftRows)}<p>اليوم: ${today.total} موعد، ناطرة تأكيد ${today.pending}، ملغى ${today.cancelled}، حضر ${today.attended}.</p>`),
     block('الحجوزات مع الحملات', `<p>حجوزات مربوطة بحملة: ${campaigns.linked}. حجوزات بلا حملة: ${campaigns.plain}.</p><p>عمودا قبل/بعد يعدّان الحجوزات التي أُنشئت خلال 30 يوماً قبل إطلاق الحملة و30 يوماً بعده.</p>${table(['الحملة', 'الحالة', 'مستهدفات', 'حجوزات الحملة', 'حضور', 'رسائل وصلت', 'فشل', 'قبل 30 يوم', 'بعد 30 يوم'], campRows)}`),
     block('عروض للزبونات', `<ul>
       <li>حملات ${marketing.campaigns}، منها نشطة ${marketing.active} وبانتظار المراجعة ${marketing.review}</li>
       <li>رسائل ${marketing.messages}، وصلت ${marketing.sent}، فشلت ${marketing.failed}، قُرئت ${marketing.read}</li>
       <li>عروض ${marketing.offers}، معتمد ${marketing.approvedOffers}</li>
       <li>عروض جماعية ${marketing.groupOffers}، مفتوحة ${marketing.openGroups}</li>
-      <li>مقالات المدونة ${marketing.blog}</li>
+      <li>المقالات ${marketing.blog}</li>
       <li>طلبات المنتجات ${marketing.orders}</li>
     </ul>`),
-    block('عميلات عُدن', table(['العميلة', 'الهاتف', 'الزيارات', 'منذ آخر زيارة (يوم)', 'آخر خدمة'], backRows)),
-    block('عميلات لم يَعدن', table(['العميلة', 'الهاتف', 'أيام الغياب', 'حد الانقطاع', 'الحالة'], awayRows)),
+    block('زبونات عُدن', table(['الزبونة', 'الهاتف', 'الزيارات', 'منذ آخر زيارة (يوم)', 'آخر خدمة'], backRows)),
+    block('زبونات لم يَعدن', table(['الزبونة', 'الهاتف', 'أيام الغياب', 'حد الانقطاع', 'الحالة'], awayRows)),
   ].join('');
 }
 
@@ -104,7 +104,7 @@ function deltaTextSafe(n) {
 }
 
 export function filesReportHtml(files) {
-  if (!files.length) return '<p>لا ملفات عميلات.</p>';
+  if (!files.length) return '<p>لا ملفات زبونات.</p>';
   return files.map((c) => {
     const stamps = c.stamps.length
       ? c.stamps.map((s) => {

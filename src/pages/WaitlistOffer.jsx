@@ -60,7 +60,7 @@ const WaitlistOffer = () => {
     <div dir="rtl" className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-md mx-auto bg-white rounded-3xl p-6 space-y-3">
         <p className="text-xs text-gray-400">{clinic?.name}</p>
-        <h1 className="text-xl font-bold">عرض موعد شاغر</h1>
+        <h1 className="text-xl font-bold">عرض وقت فاضي</h1>
         <p>{offer.service} — {offer.date} {offer.time}</p>
         {offer.expiresAt && <p className="text-xs text-gray-500">المهلة حتى {new Date(offer.expiresAt).toLocaleString('ar')}</p>}
         {msg && <p className="text-sm text-emerald-700">{msg}</p>}

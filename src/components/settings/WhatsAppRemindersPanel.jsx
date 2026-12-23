@@ -16,6 +16,7 @@ const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-
 const SAMPLE_BY_EVENT = {
   waitlist: { 3: '28/10/2026 10:00 ص', 4: 'رابط الموافقة' },
   followup: { 3: 'زيارة سابقة', 4: 'رابط الحجز' },
+  winback: { 3: 'عرض رجوع: خصم 20% حتى 2026-12-31 · أوقات فاضية: الخميس 25/12 الساعة 10:00 ص', 4: 'رابط الحجز مع العرض' },
 };
 
 const statusTone = {
@@ -65,18 +66,18 @@ const TemplateCard = ({ ev, rec, clinicName, policy = {}, ruleText, onToggle }) 
   );
 };
 
-// رسالة «متابعة بعد الزيارة» مكانها صفحة زبونات غابوا، مو التذكيرات والقواعد.
+// رسالة الرجوع مكانها صفحة زبونات غابوا، مو التذكيرات والقواعد. بتنبعت بس بعد موافقة واتساب عليها كرسالة تسويقية؛ قبلها الرسالة الكاملة يدوية.
 export const FollowupMessageCard = () => {
   const { clinicPath, clinicId, clinicInfo } = useClinic();
   const [record, setRecord] = useState(null);
 
   useEffect(() => {
     if (!clinicPath) return undefined;
-    return onValue(ref(database, clinicPath('waReminderTemplates/followup')), (s) => setRecord(s.val()));
+    return onValue(ref(database, clinicPath('waReminderTemplates/winback')), (s) => setRecord(s.val()));
   }, [clinicPath]);
 
-  const ev = WA_REMINDER_EVENTS.find((e) => e.id === 'followup');
-  const rec = mergeTemplateRecord('followup', record);
+  const ev = WA_REMINDER_EVENTS.find((e) => e.id === 'winback');
+  const rec = mergeTemplateRecord('winback', record);
 
   const saveLocal = async (eventId, patch) => {
     try {
@@ -117,7 +118,7 @@ const WhatsAppRemindersPanel = ({ policy = {} }) => {
 
   const cards = useMemo(
     () => WA_REMINDER_EVENTS
-      .filter((ev) => ev.id !== 'followup')
+      .filter((ev) => ev.id !== 'followup' && ev.id !== 'winback')
       .map((ev) => ({ ev, rec: mergeTemplateRecord(ev.id, records[ev.id]) })),
     [records],
   );

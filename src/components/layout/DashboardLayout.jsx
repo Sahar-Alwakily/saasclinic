@@ -122,7 +122,7 @@ const DashboardLayout = () => {
           )}
           {trialExpired && (
             <div className="mx-4 sm:mx-6 mt-3 rounded-2xl bg-[#fff7ed] text-[#c2410c] text-sm px-4 py-2.5 flex flex-wrap justify-between gap-2 border border-[#ffedd5] dark:bg-[#422006] dark:text-[#fdba74] dark:border-[#78350f]">
-              <span>انتهت الفترة التجريبية. الكونسول مفتوح حتى ربط الدفع.</span>
+              <span>انتهت الفترة التجريبية. مساحة العمل مفتوحة حتى ربط الدفع.</span>
               <Link to="/billing" className="font-semibold text-[#111827] dark:text-[#E8EEEA]">الباقات</Link>
             </div>
           )}

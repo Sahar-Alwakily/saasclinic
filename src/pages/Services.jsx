@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ref, onValue, push, set, update, remove } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import { SERVICE_CATEGORIES } from '../constants/clinicCare';
+import { isOwner, specialistLabel, specialistsFrom } from '../utils/specialists';
 
 const emptyServiceForm = {
   title: '',
@@ -28,7 +30,7 @@ function durationLabel(value) {
 }
 
 function categoryName(id) {
-  if (id === 'cosmetica') return 'كوسميتيكا';
+  if (id === 'all') return 'كل الجلسات';
   return SERVICE_CATEGORIES.find((c) => c.id === id)?.name || 'عام';
 }
 
@@ -36,6 +38,9 @@ const Services = () => {
   const { clinicPath } = useClinic();
   const [services, setServices] = useState([]);
   const [users, setUsers] = useState([]);
+  const [usersLoaded, setUsersLoaded] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openedNewRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -65,17 +70,29 @@ const Services = () => {
           const val = snap.val();
           const list = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
           setUsers(list);
+          setUsersLoaded(true);
         })
       : () => {};
 
     return () => { unsubServ(); unsubUsers(); };
   }, [clinicPath]);
 
+  const staff = specialistsFrom(users);
+  const ownerSpecialist = staff.find(isOwner);
+
   const openAdd = () => {
     setEditingId(null);
-    setForm(emptyServiceForm);
+    setForm({ ...emptyServiceForm, specialistId: ownerSpecialist?.id || '' });
     setShowModal(true);
   };
+
+  // رابط مباشر من قائمة التجهيز: /services?new=1 بيفتح خدمة جديدة معبّاة عليكي
+  useEffect(() => {
+    if (searchParams.get('new') !== '1' || !usersLoaded || openedNewRef.current) return;
+    openedNewRef.current = true;
+    openAdd();
+    setSearchParams({}, { replace: true });
+  }, [searchParams, usersLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEditService = (item) => {
     const faqs = Array.isArray(item.faqs) && item.faqs.length
@@ -147,7 +164,6 @@ const Services = () => {
     [services, cat],
   );
 
-  const staff = users.filter((u) => u.role !== 'admin');
   const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]';
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
@@ -250,7 +266,7 @@ const Services = () => {
                 <select value={form.specialistId} onChange={(e) => setForm({ ...form, specialistId: e.target.value })} className={field}>
                   <option value="">لسا ما تعينت</option>
                   {[...staff, ...users.filter((u) => u.id === form.specialistId && !staff.some((s) => s.id === u.id))].map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}{s.category ? ` · ${SERVICE_CATEGORIES.find((c) => c.id === s.category)?.name || s.category}` : ''}</option>
+                    <option key={s.id} value={s.id}>{specialistLabel(s)}{s.category ? ` · ${categoryName(s.category)}` : ''}</option>
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامها.</p>

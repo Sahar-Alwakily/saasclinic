@@ -46,6 +46,16 @@ export const WA_REMINDER_EVENTS = [
     defaultBody: 'مرحباً {{1}}، فضي وقت في {{2}} بتاريخ {{3}}. إذا بناسبك وافقي من هون: {{4}}',
   },
   {
+    // Winback is marketing, not utility: own template, MARKETING approval.
+    // {{3}} = concise offer+slots, {{4}} = booking link with ?wb=<campaignId>.
+    id: 'winback',
+    label: 'رسالة رجوع (عرض)',
+    event: 'winback.offer',
+    approvalNameSuffix: 'winback',
+    category: 'MARKETING',
+    defaultBody: 'مرحباً {{1}}، معك {{2}}. {{3}} للحجز: {{4}}',
+  },
+  {
     id: 'followup',
     label: 'متابعة بعد الزيارة',
     event: 'patient.followup',
@@ -81,7 +91,7 @@ export function sanitizeApprovalName(clinicId, eventId) {
 
 export function fillTemplateVars({ patientName, clinicName, date, time }) {
   return {
-    1: String(patientName || '').trim() || 'عميلتنا',
+    1: String(patientName || '').trim() || 'زبونتنا',
     2: String(clinicName || '').trim() || 'العيادة',
     3: String(date || '').trim() || '—',
     4: String(time || '').trim() || '—',
@@ -176,6 +186,9 @@ export function policyBindingForEvent(eventId, settings) {
   if (eventId === 'followup') {
     return { bound: true, rule: 'بتنبعت بعد الزيارة، وإذا واتساب ما وافقت عليها بتنبعت يدوي.' };
   }
+  if (eventId === 'winback') {
+    return { bound: true, rule: 'بتنبعت للزبونات اللي غابوا مع العرض. إذا لسا ما توافق عليها، الرسالة الكاملة بتنبعت يدوي بواتساب.' };
+  }
   return { bound: false, rule: '' };
 }
 
@@ -251,7 +264,7 @@ export function defaultTemplateRecord(eventId) {
     enabled: true,
     body: def?.defaultBody || '',
     language: 'ar',
-    category: 'UTILITY',
+    category: def?.category || 'UTILITY',
     contentSid: '',
     approvalStatus: 'draft',
     approvalName: '',

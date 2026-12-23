@@ -11,13 +11,13 @@ export function ownerKind(question) {
   const n = foldAr(question);
   if (!n) return null;
   if (/(?:احذف|امسح)/.test(n) && /خدم|فرع|موظف|جلس|علاج/.test(n)) return 'pageDelete';
-  if (/سياسه/.test(n) || /خصوص|عربون/.test(n)) return 'policyRead';
+  if (/سياسه|قوانين|قانون/.test(n) || /خصوص|عربون/.test(n)) return 'policyRead';
   if (/مين/.test(n) && /جاي|جايه|عندي|اليوم|بكرا|بكره|يوم|حجز|موعد|دور|جدول|اسماء/.test(n)) return 'who';
   if (/اقرب موعد|اقرب حجز/.test(n)) return 'nextVisit';
   if (/يوم فاضي|ايام فاضيه|وين فاضي|اي يوم فاضي/.test(n)) return 'quiet';
   if (/الاسبوع/.test(n) && /حجز|موعد|كيف|وضع|فاض|شغل/.test(n)) return 'weekScan';
   if (findPlace(n) && (/وين|كيف اوصل|من وين|بروح|بفتح|الاقي|مكان/.test(n) || /قوالب|قالب/.test(n)) && !/بكرا|بكره|اليوم|كم|عدد|فيه|جاي/.test(n)) return 'where';
-  if (/كم عميل|عدد العميل|بلا جلس|بدون جلس|ما عندها جلس|ما الهم جلس/.test(n)) return 'roster';
+  if (/كم عميل|كم زبون|عدد العميل|عدد الزبون|بلا جلس|بدون جلس|ما عندها جلس|ما الهم جلس/.test(n)) return 'roster';
   if (/شو الخدمات|الخدمات|كم خدمه|اسماء الخدمات/.test(n)) return 'setup';
   if (/الفروع|كم فرع|شو الفروع|اي الفروع/.test(n)) return 'setup';
   if (/شو بتقدر|شو بتعرف|ساعديني|كيف اضيف|كيف الغي|كيف ادور|شو اسال/.test(n)) return 'guide';
@@ -36,8 +36,8 @@ const PLACES = [
   { keys: ['المواعيد المتاحه', 'الساعات الفاضي', 'اوقات فاضيه', 'الأوقات الفاضية', 'وقت فاضي'], path: '/appointments/gaps', label: 'أوقات فاضية', trail: 'المواعيد ← أوقات فاضية', note: '' },
   { keys: ['دوام الموظف', 'جدول الدوام'], path: '/appointments/schedule', label: 'الدوام', trail: 'الفريق والفروع ← دوام الموظفين', note: '' },
   { keys: ['حضور الموظفات', 'حضور العاملات'], path: '/appointments/attendance', label: 'الحضور', trail: 'المواعيد ← الحضور', note: '' },
-  { keys: ['سياسات الموقع', 'سياسه الموقع'], path: '/website?tab=policies', label: 'السياسات', trail: 'موقع العيادة ← السياسات', note: '' },
-  { keys: ['المدونه', 'المقالات'], path: '/website?tab=blog', label: 'المدونة', trail: 'موقع العيادة ← المدونة', note: '' },
+  { keys: ['قوانين الموقع', 'القوانين', 'سياسات الموقع', 'سياسه الموقع'], path: '/website?tab=policies', label: 'القوانين', trail: 'موقع العيادة ← القوانين', note: '' },
+  { keys: ['المدونه', 'المقالات'], path: '/website?tab=blog', label: 'المقالات', trail: 'موقع العيادة ← المقالات', note: '' },
   { keys: ['طلبيات', 'طلبات المنتجات'], path: '/products?tab=orders', label: 'الطلبيات', trail: 'المنتجات ← الطلبيات', note: '' },
   { keys: ['التقارير', 'تقرير'], path: '/reports', label: 'التقارير', trail: 'التقارير', note: 'من مجموعة الإعدادات بالقائمة.' },
   { keys: ['الموظفات', 'الفريق'], path: '/staff', label: 'الموظفات', trail: 'الفريق والفروع ← الموظفات', note: '' },
@@ -47,7 +47,7 @@ const PLACES = [
   { keys: ['زبونات غابوا', 'غابوا', 'استرجاع العميلات', 'استرجاع الزبونات'], path: '/winback', label: 'زبونات غابوا', trail: 'زبونات غابوا', note: '' },
   { keys: ['موقع العياده', 'صفحه الحجز'], path: '/website', label: 'الموقع', trail: 'موقع العيادة ← معلومات الموقع', note: '' },
   { keys: ['الحجوزات', 'التقويم'], path: '/appointments', label: 'الحجوزات', trail: 'المواعيد ← الحجوزات', note: '' },
-  { keys: ['العميلات', 'ملفات العميلات'], path: '/customers', label: 'العميلات', trail: 'العميلات ← كل العميلات', note: '' },
+  { keys: ['الزبونات', 'ملفات الزبونات', 'العميلات', 'ملفات العميلات'], path: '/customers', label: 'الزبونات', trail: 'الزبونات ← كل الزبونات', note: '' },
   { keys: ['الخدمات'], path: '/services', label: 'الخدمات', trail: 'الخدمات', note: '' },
   { keys: ['المنتجات', 'الكتالوج'], path: '/products', label: 'المنتجات', trail: 'المنتجات ← الكتالوج', note: '' },
 ];
@@ -111,10 +111,10 @@ export function answerOwner(brief, question) {
 
   if (kind === 'pageDelete') {
     return {
-      answer: 'حذف الخدمة والفرع والموظفة والجلسة والعلاج من الصفحة نفسها. من الشات ينحذف ملف العميلة والمنتج والمقال، وينلغى الطلب أو حجز اليوم.',
+      answer: 'حذف الخدمة والفرع والموظفة والجلسة والعلاج من الصفحة نفسها. من الشات ينحذف ملف الزبونة والمنتج والمقال، وينلغى الطلب أو حجز اليوم.',
       links: [
         { path: '/services', label: 'الخدمات' },
-        { path: '/customers', label: 'العميلات' },
+        { path: '/customers', label: 'الزبونات' },
       ],
     };
   }
@@ -124,11 +124,11 @@ export function answerOwner(brief, question) {
     const hit = POLICY_FIELDS.find((item) => n.includes(item[0]));
     const text = hit ? String(brief.policies?.[hit[1]] || '').trim() : '';
     if (!hit) {
-      return { answer: 'السياسات أربع: الخصوصية، الاسترجاع، الحجوزات، والعربون.', links: [{ path: '/website?tab=policies', label: 'السياسات' }] };
+      return { answer: 'القوانين أربع: الخصوصية، الاسترجاع، الحجوزات، والعربون.', links: [{ path: '/website?tab=policies', label: 'القوانين' }] };
     }
     return {
-      answer: text ? `${hit[2]}: ${text.slice(0, 280)}` : `${hit[2]} فاضية. اكتبي النص من سياسات الموقع.`,
-      links: [{ path: '/website?tab=policies', label: 'السياسات' }],
+      answer: text ? `${hit[2]}: ${text.slice(0, 280)}` : `${hit[2]} فاضية. اكتبي النص من قوانين الموقع.`,
+      links: [{ path: '/website?tab=policies', label: 'القوانين' }],
     };
   }
 
@@ -142,7 +142,7 @@ export function answerOwner(brief, question) {
     const first = rows[0];
     return {
       answer: first
-        ? `أقرب حجز ${first.date} الساعة ${first.time || '—'} · ${first.name || 'عميلة'}${first.service ? ` · ${first.service}` : ''}.`
+        ? `أقرب حجز ${first.date} الساعة ${first.time || '—'} · ${first.name || 'زبونة'}${first.service ? ` · ${first.service}` : ''}.`
         : 'ما في حجز مفتوح جاي.',
       links: calendar,
     };
@@ -178,13 +178,13 @@ export function answerOwner(brief, question) {
       return {
         answer: empty.length
           ? `بلا جلسات مختومة: ${empty.slice(0, 8).map((person) => person.name).join('، ')}.`
-          : 'كل العميلات عندهن جلسة مختومة.',
-        links: [{ path: '/customers', label: 'العميلات' }],
+          : 'كل الزبونات عندهن جلسة مختومة.',
+        links: [{ path: '/customers', label: 'الزبونات' }],
       };
     }
     return {
-      answer: `عندك ${people.length} عميلة.`,
-      links: [{ path: '/customers', label: 'العميلات' }],
+      answer: `عندك ${people.length} زبونة.`,
+      links: [{ path: '/customers', label: 'الزبونات' }],
     };
   }
 
@@ -209,8 +209,8 @@ export function answerOwner(brief, question) {
       answer: [
         'احكي عادي ومن السجل:',
         'مين جاي اليوم، أو يوم الأحد، أو أقرب موعد.',
-        'دوري على اسم العميلة، أو رقمها.',
-        'اضيفي عميلة الاسم رقم 05…',
+        'دوري على اسم الزبونة، أو رقمها.',
+        'اضيفي زبونة الاسم رقم 05…',
         'اضيفي حجز لاسم يوم الأحد الساعة 4 خدمة ليزر.',
         'الغي حجز الاسم، أو الغي الحجوزات يوم الأحد.',
         'عدلي رقمها، سعر المنتج، أو خدمة الحجز.',
@@ -224,7 +224,7 @@ export function answerOwner(brief, question) {
     const today = brief.todayBookings || {};
     const tasks = brief.tasks || {};
     const { open, sum } = money(brief.orders);
-    const lines = [`اليوم ${today.total || 0} حجز، معلّق ${today.pending || (tasks.pending || []).length}.`];
+    const lines = [`اليوم ${today.total || 0} حجز، ناطرة تأكيد ${today.pending || (tasks.pending || []).length}.`];
     if ((tasks.gaps || []).length) lines.push(`فاضي اليوم ${(tasks.gaps || []).length} ساعة.`);
     if (brief.waiting) lines.push(`بالانتظار ${brief.waiting}.`);
     if ((tasks.noshowToday || []).length) lines.push(`غياب اليوم ${tasks.noshowToday.length}.`);

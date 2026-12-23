@@ -22,7 +22,8 @@ export async function deliverAppointmentReminder({
     if (data.ok) return { channel: 'twilio', ...data };
     if (canUseWaMeFallback(data) && openWaMeOnFallback && apt.phoneNumber) {
       const body = reminderBody(clinicName, apt, clinicId);
-      window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
+      const opened = window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
+      if (!opened) return { channel: 'none', error: 'popup_blocked', ...data };
       return { channel: 'wa.me', fallback: true, ...data };
     }
     if (data.skipped) return { channel: 'blocked', ...data };
@@ -34,8 +35,10 @@ export async function deliverAppointmentReminder({
 }
 
 export async function deliverUtilityNotice({ clinicId, eventId, toPhone, vars, idempotencyKey }) {
-  const phone = String(toPhone || '').trim().replace(/[\s()-]/g, '');
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) return { ok: false, skipped: 'not_e164' };
+  // Stored numbers are often local (05x…): normalize to +972… instead of rejecting.
+  const digits = waDigits(toPhone);
+  const phone = digits ? `+${digits}` : '';
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) return { ok: false, skipped: 'invalid_phone' };
   try {
     const fn = httpsCallable(functions, 'sendClinicUtilityNotice');
     const res = await fn({ clinicId, eventId, toPhone: phone, vars, idempotencyKey });
