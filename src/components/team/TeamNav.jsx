@@ -14,7 +14,7 @@ const TeamNav = () => {
   return (
     <nav
       aria-label="أقسام الفريق"
-      className="grid w-full grid-cols-4 gap-1 rounded-full border border-[#E7F5EE] bg-white p-1 shadow-[0_2px_12px_rgba(5,150,105,0.06)] sm:inline-flex sm:w-auto"
+      className="grid w-full grid-cols-4 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:inline-flex sm:w-auto"
     >
       {TABS.map((tab) => {
         const active = tab.exact
@@ -28,7 +28,7 @@ const TeamNav = () => {
             className={`whitespace-nowrap rounded-full px-2 py-1.5 text-center text-[11px] font-bold transition-colors sm:px-3 sm:text-[11.5px] ${
               active
                 ? 'bg-[#059669] text-white'
-                : 'text-[#64748B] hover:bg-[#F0FDF9] hover:text-[#047857]'
+                : 'text-[#5F6F7E] hover:bg-[#F2FAF6] hover:text-[#047857]'
             }`}
           >
             {tab.label}

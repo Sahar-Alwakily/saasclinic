@@ -259,18 +259,18 @@ export function WaitlistView() {
   const staffName = (id) => d.staff.find((s) => s.id === id)?.name;
   const branchName = (id) => d.branches.find((b) => b.id === id)?.name;
   const filters = [
-    { id: 'waiting', label: 'لسا ناطرة', n: waiting.length },
-    { id: 'offered', label: 'وصلها عرض', n: offered.length },
-    { id: 'booked', label: 'أخذت موعد', n: booked.length },
-    { id: 'all', label: 'الكل', n: d.waitlist.length },
+    { id: 'waiting', label: 'لسا ناطرة', short: 'ناطرة', n: waiting.length },
+    { id: 'offered', label: 'وصلها عرض', short: 'عرض', n: offered.length },
+    { id: 'booked', label: 'أخذت موعد', short: 'أخذت', n: booked.length },
+    { id: 'all', label: 'الكل', short: 'الكل', n: d.waitlist.length },
   ];
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const softField = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white';
   const stats = [
-    { label: 'لسا ناطرة', value: waiting.length, note: 'بانتظار وقت مناسب', accent: '#B45309' },
-    { label: 'وصلها عرض', value: offered.length, note: `وقت الرد ${d.settings.waitlistOfferMinutes} د`, accent: '#059669' },
-    { label: 'أخذت موعد', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#047857' },
-    { label: 'أوقات فاضية', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#059669' },
+    { label: 'لسا ناطرة', short: 'ناطرة', value: waiting.length, note: 'بانتظار وقت مناسب', accent: '#B45309' },
+    { label: 'وصلها عرض', short: 'عرض', value: offered.length, note: `وقت الرد ${d.settings.waitlistOfferMinutes} د`, accent: '#059669' },
+    { label: 'أخذت موعد', short: 'أخذت', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#047857' },
+    { label: 'أوقات فاضية', short: 'فاضية', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#059669' },
   ];
 
   return (
@@ -291,9 +291,10 @@ export function WaitlistView() {
       <section aria-label="مؤشرات زبونات بدون موعد" className="grid grid-cols-4 gap-2 sm:gap-3">
         {stats.map((it) => (
           <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
-            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+            <p className="flex items-center gap-1 whitespace-nowrap text-[10.5px] font-bold text-[#4B5D6E] sm:gap-1.5 sm:truncate sm:text-[12px]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
-              {it.label}
+              <span className="sm:hidden">{it.short || it.label}</span>
+              <span className="hidden sm:inline">{it.label}</span>
             </p>
             <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: it.accent }}>{it.value}</p>
             <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{it.note}</p>
@@ -345,9 +346,10 @@ export function WaitlistView() {
                   key={f.id}
                   type="button"
                   onClick={() => setFilter(f.id)}
-                  className={`min-w-0 truncate rounded-full px-1 py-1.5 text-[11px] font-bold transition sm:px-2 sm:text-[12px] ${filter === f.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}
+                  className={`min-w-0 whitespace-nowrap rounded-full px-0.5 py-1.5 text-[10.5px] font-bold transition sm:truncate sm:px-2 sm:text-[12px] ${filter === f.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}
                 >
-                  {f.label} <span className="tabular-nums">{f.n}</span>
+                  <span className="sm:hidden">{f.short}</span>
+                  <span className="hidden sm:inline">{f.label}</span> <span className="tabular-nums">{f.n}</span>
                 </button>
               ))}
             </div>

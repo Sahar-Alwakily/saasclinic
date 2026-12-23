@@ -6,7 +6,7 @@ import { useClinic } from '../context/ClinicContext';
 import { parseHolidayDates } from '../utils/scheduleSlots';
 import TeamNav from '../components/team/TeamNav';
 import TeamStatStrip from '../components/team/TeamStatStrip';
-import { FaUserTie, FaMapMarkerAlt, FaClock, FaChevronLeft } from 'react-icons/fa';
+import { FaUserTie, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 
 const Team = () => {
   const { clinicPath } = useClinic();
@@ -36,6 +36,7 @@ const Team = () => {
       label: 'الموظفات',
       value: staff.length,
       hint: 'حساب كل موظفة وقسمها وفرعها.',
+      fact: 'موظفات شغالات',
       cta: 'افتحي الموظفات',
       accent: '#059669',
       icon: FaUserTie,
@@ -45,6 +46,7 @@ const Team = () => {
       label: 'الدوام والعطل',
       value: scheduleCount,
       hint: 'أيام الدوام وساعاته لكل فرع.',
+      fact: 'دوام مكتوب',
       cta: 'عدلي الدوام',
       accent: '#059669',
       icon: FaClock,
@@ -54,18 +56,23 @@ const Team = () => {
       label: 'الفروع',
       value: branches.length,
       hint: 'عنوان كل فرع ورقمه.',
+      fact: 'فروع العيادة',
       cta: 'افتحي الفروع',
       accent: '#059669',
       icon: FaMapMarkerAlt,
     },
   ];
 
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
-      <header className="space-y-2">
-        <span className="inline-flex whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:text-[12.5px]">موظفات ودوام وفروع</span>
-        <TeamNav />
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
+      <header className="flex flex-nowrap items-center gap-2">
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">موظفات ودوام وفروع</span>
+        <span className="ms-auto inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11px] font-bold text-[#334155] sm:px-3.5 sm:text-[12.5px]">{staff.length} موظفة · {branches.length} فرع</span>
       </header>
+
+      <TeamNav />
 
       <TeamStatStrip
         items={[
@@ -76,45 +83,49 @@ const Team = () => {
         ]}
       />
 
-      <div className="grid gap-3 md:grid-cols-3">
-        {cards.map((card) => {
-          const Icon = card.icon;
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {cards.map((cardItem) => {
+          const Icon = cardItem.icon;
           return (
             <Link
-              key={card.to}
-              to={card.to}
-              className="group relative overflow-hidden rounded-3xl border border-[#E7F5EE] bg-white p-3.5 shadow-[0_2px_12px_rgba(5,150,105,0.06)] transition-colors hover:border-[#C9EEE0] sm:p-4"
+              key={cardItem.to}
+              to={cardItem.to}
+              className={`${card} flex min-w-0 flex-col p-4 transition hover:border-[#A7F3D0]`}
             >
-              <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: card.accent }} />
-              <div className="flex items-start justify-between gap-3 ps-1.5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#ECFDF5]" style={{ color: card.accent }}>
-                      <Icon className="text-[11px]" />
-                    </span>
-                    <p className="text-[12.5px] font-bold text-[#334155]">{card.label}</p>
-                  </div>
-                  <p className="mt-2 text-[24px] font-bold leading-none tabular-nums sm:text-[32px] sm:font-light" style={{ color: card.accent }}>
-                    {card.value}
-                  </p>
-                  <p className="mt-2 hidden text-[10.5px] text-[#94A3B8] sm:block">{card.hint}</p>
-                </div>
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E7F5EE] text-[#94A3B8] transition-colors group-hover:border-[#059669] group-hover:text-[#047857]">
-                  <FaChevronLeft className="text-[9px]" />
+              <div className="flex min-w-0 items-start gap-2.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[#047857]">
+                  <Icon className="text-[13px]" />
                 </span>
+                <div className="min-w-0">
+                  <h3 className="truncate text-[15px] font-extrabold">{cardItem.label}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#5F6F7E]">{cardItem.hint}</p>
+                </div>
               </div>
-              <p className="mt-2.5 border-t border-[#E7F5EE] ps-1.5 pt-2 text-[11px] font-bold text-[#047857]">{card.cta}</p>
+              <dl className="mt-3 grid grid-cols-2 gap-1.5">
+                <div className="min-w-0 rounded-2xl bg-[#F2FAF6] px-3 py-2">
+                  <dt className="text-[10.5px] font-bold text-[#5F6F7E]">{cardItem.fact}</dt>
+                  <dd className="mt-0.5 truncate text-[12.5px] font-extrabold tabular-nums text-[#047857]">{cardItem.value}</dd>
+                </div>
+                <div className="min-w-0 rounded-2xl bg-[#F2FAF6] px-3 py-2">
+                  <dt className="text-[10.5px] font-bold text-[#5F6F7E]">افتحيها</dt>
+                  <dd className="mt-0.5 truncate text-[12.5px] font-extrabold text-[#047857]">{cardItem.cta}</dd>
+                </div>
+              </dl>
             </Link>
           );
         })}
       </div>
 
-      <section className="rounded-3xl border border-[#E7F5EE] bg-white px-4 py-3.5 shadow-[0_2px_12px_rgba(5,150,105,0.06)] sm:px-5 sm:py-4">
-        <h2 className="text-[13px] font-extrabold">كيف الدوام بيأثر عالمواعيد؟</h2>
-        <div className="mt-2 grid gap-2.5 text-[11.5px] text-[#64748B] md:grid-cols-3">
-          <p><span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> أيام دوام الموظفة وساعاتها هي الأوقات اللي الزبونة بتقدر تحجز عندها.</p>
-          <p><span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> بيوم عطلة الموظفة ما بينحجز عندها.</p>
-          <p><span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#B45309]" /> وبيوم عطلة العيادة ما في حجز بالعيادة كلها.</p>
+      <section className={`${card} p-4`}>
+        <h2 className="text-[15px] font-extrabold">كيف الدوام بيأثر عالمواعيد؟</h2>
+        <div className="mt-3 grid gap-1.5 md:grid-cols-3">
+          {[
+            'أيام دوام الموظفة وساعاتها هي الأوقات اللي الزبونة بتقدر تحجز عندها.',
+            'بيوم عطلة الموظفة ما بينحجز عندها.',
+            'وبيوم عطلة العيادة ما في حجز بالعيادة كلها.',
+          ].map((text) => (
+            <p key={text} className="rounded-2xl bg-[#F2FAF6] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#5F6F7E]">{text}</p>
+          ))}
         </div>
       </section>
     </div>
