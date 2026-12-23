@@ -238,7 +238,7 @@ const Settings = () => {
                 [`اسم ${place}`, savedProfile.name],
                 [`تلفون ${place}`, savedProfile.phone, true],
                 ['إيميلك', savedProfile.ownerEmail, true],
-                ['نوع شغلك', providerType?.name || 'عيادة تجميل وليزر'],
+                ['نوع شغلك', providerType?.name || 'عيادة تجميل'],
               ].map(([label, val, ltr], i) => (
                 <div key={label} className={`min-w-0 rounded-2xl bg-[#F2FAF6] px-3.5 py-3 ${i === 0 ? 'col-span-2' : ''}`}>
                   <dt className="truncate text-[11px] font-bold text-[#4B5D6E]">{label}</dt>

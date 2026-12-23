@@ -24,6 +24,14 @@ describe('providerTypes', () => {
     }
   });
 
+  it('health & beauty types are exactly the nine Sahar approved', () => {
+    expect(activeProviderTypes().map((t) => t.name)).toEqual([
+      'عيادة تجميل', 'عيادة عناية بالبشرة والليزر', 'عيادة أسنان',
+      'عيادة طبية / أطباء', 'مختبر وفحوصات', 'صيدلية', 'صالون',
+      'رياضة ولياقة', 'استوديو تصوير',
+    ]);
+  });
+
   it('only health & beauty types are active for registration', () => {
     const types = activeProviderTypes();
     expect(types.length).toBeGreaterThan(5);

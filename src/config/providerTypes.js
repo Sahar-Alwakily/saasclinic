@@ -22,16 +22,16 @@ const NO_CARE = { treatments: false, health: false, products: true, articles: tr
 
 export const PROVIDER_TYPES = [
   {
-    id: 'aesthetic-clinic', group: 'health-beauty', name: 'عيادة تجميل وليزر',
+    id: 'aesthetic-clinic', group: 'health-beauty', name: 'عيادة تجميل',
     place: 'العيادة', features: { ...ALL_ON },
     serviceCategories: [
-      { id: 'laser', name: 'ليزر' }, { id: 'vitamins', name: 'فيتامينات' },
+      { id: 'vitamins', name: 'فيتامينات' },
       { id: 'cosmetica', name: 'كوسميتيكا' }, { id: 'beauty', name: 'تجميل' },
       { id: 'general', name: 'عام' },
     ],
   },
   {
-    id: 'skincare', group: 'health-beauty', name: 'عناية بالبشرة وليزر',
+    id: 'skincare', group: 'health-beauty', name: 'عيادة عناية بالبشرة والليزر',
     place: 'العيادة', features: { ...ALL_ON },
     serviceCategories: [
       { id: 'laser', name: 'ليزر' }, { id: 'cosmetica', name: 'كوسميتيكا' },
@@ -51,11 +51,6 @@ export const PROVIDER_TYPES = [
     serviceCategories: [{ id: 'general', name: 'عام' }],
   },
   {
-    id: 'physio', group: 'health-beauty', name: 'علاج طبيعي',
-    place: 'العيادة', features: { ...ALL_ON },
-    serviceCategories: [{ id: 'general', name: 'عام' }],
-  },
-  {
     id: 'lab', group: 'health-beauty', name: 'مختبر وفحوصات',
     place: 'المختبر', features: { treatments: false, health: true, products: true, articles: false },
     serviceCategories: [{ id: 'general', name: 'فحوصات' }],
@@ -66,24 +61,10 @@ export const PROVIDER_TYPES = [
     serviceCategories: [{ id: 'general', name: 'عام' }],
   },
   {
-    id: 'salon', group: 'health-beauty', name: 'صالون شعر وأظافر',
+    id: 'salon', group: 'health-beauty', name: 'صالون',
     place: 'الصالون', features: { ...NO_CARE },
     serviceCategories: [
       { id: 'hair', name: 'شعر' }, { id: 'nails', name: 'أظافر' },
-      { id: 'beauty', name: 'عناية' }, { id: 'general', name: 'عام' },
-    ],
-  },
-  {
-    id: 'massage', group: 'health-beauty', name: 'مساج وعناية بالقدمين',
-    place: 'المكان', features: { ...NO_CARE },
-    serviceCategories: [
-      { id: 'beauty', name: 'عناية' }, { id: 'general', name: 'عام' },
-    ],
-  },
-  {
-    id: 'spa', group: 'health-beauty', name: 'حمام بخار وساونا',
-    place: 'المكان', features: { ...NO_CARE },
-    serviceCategories: [
       { id: 'beauty', name: 'عناية' }, { id: 'general', name: 'عام' },
     ],
   },
