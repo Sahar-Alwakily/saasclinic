@@ -148,16 +148,6 @@ const Services = () => {
   );
 
   const staff = users.filter((u) => u.role !== 'admin');
-  const withSpecialist = services.filter((s) => s.specialistId).length;
-  const withDuration = services.filter((s) => s.duration).length;
-  const withPrice = services.filter((s) => s.price !== undefined && s.price !== null && String(s.price).trim() !== '').length;
-
-  const kpis = [
-    { label: 'الخدمات', shortLabel: 'الخدمات', value: String(services.length), note: 'بتطلع بالحجز', accent: '#059669' },
-    { label: 'معها مختصة', shortLabel: 'مختصة', value: String(withSpecialist), note: withSpecialist === services.length ? 'كل خدمة معها مختصة' : `${services.length - withSpecialist} بدون مختصة`, accent: '#047857' },
-    { label: 'مدتها مكتوبة', shortLabel: 'مدة', value: String(withDuration), note: withDuration === services.length ? 'المدة مكتوبة على كل خدمة' : `${services.length - withDuration} بدون مدة`, accent: '#B45309' },
-    { label: 'سعرها مكتوب', shortLabel: 'سعر', value: String(withPrice), note: withPrice === services.length ? 'كلها بسعر واضح' : `${services.length - withPrice} بدون سعر`, accent: '#059669' },
-  ];
   const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]';
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
@@ -173,16 +163,6 @@ const Services = () => {
         <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">كل الخدمات</span>
         <button type="button" onClick={openAdd} className={`${primary} ms-auto`}>+ خدمة جديدة</button>
       </header>
-
-      <section aria-label="مؤشرات الخدمات" className="grid grid-cols-4 gap-2 sm:gap-3">
-        {kpis.map((k) => (
-          <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
-            <p className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-[#4B5D6E] sm:gap-1.5 sm:truncate sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} /><span className="sm:hidden">{k.shortLabel}</span><span className="hidden sm:inline">{k.label}</span></p>
-            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: k.accent }}>{k.value}</p>
-            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{k.note}</p>
-          </div>
-        ))}
-      </section>
 
       <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>الكل {services.length}</button>
