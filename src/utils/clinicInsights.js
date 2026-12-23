@@ -186,7 +186,7 @@ export function interventionAlerts({
     list.push({
       id: 'wait',
       tone: 'mint',
-      title: `${waiting.length} في الانتظار مقابل مواعيد متاحة اليوم`,
+      title: `${waiting.length} لسا ناطرة مقابل أوقات فاضية اليوم`,
       detail: 'أول عميلة تقبل العرض تسكر الساعة.',
       to: '/appointments/waitlist',
     });
@@ -327,7 +327,7 @@ export function occupancyInsights({ appointments = [], schedules = {}, branches 
     tips.push(`${peakDay.name} أعلى يوم حجزاً في آخر 60 يوماً (${peakDay.count}) — لا تخفّضي الدوام فيه دون مراجعة.`);
   }
   if (sample.length >= 5 && quietDay && quietDay.count < (peakDay?.count || 0)) {
-    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض المواعيد المتاحة على زبونات بدون موعد أو لحملة عودة.`);
+    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض الأوقات الفاضية على زبونات بدون موعد أو لحملة عودة.`);
   }
   if (peakHour?.count) {
     tips.push(`ساعة ${peakHour.label} الأكثر ازدحاماً (${peakHour.count} حجز) — ثبّتي تأكيداً مبكراً قبلها.`);
@@ -399,7 +399,7 @@ function factLine(health) {
 export function answerFromData(question, { health, tasks, appointments = [], services = [], waitlist = [], occupancy, intent } = {}) {
   const q = String(question || '').trim();
   if (!q && !intent) {
-    return { answer: 'اكتبي سؤالاً عن الحجوزات أو الحضور أو المواعيد المتاحة.', facts: [], missing: [] };
+    return { answer: 'اكتبي سؤالاً عن المواعيد أو الحضور أو الأوقات الفاضية.', facts: [], missing: [] };
   }
   const curr = health?.curr || {};
   const prev = health?.prev || {};
@@ -448,7 +448,7 @@ export function answerFromData(question, { health, tasks, appointments = [], ser
       ? `الذروة: ${pd?.name || '—'} / ${ph?.label || '—'} (${occupancy.sample} حجز). الأهدأ ${qd?.name || '—'}. امتلاء اليوم ${occupancy.todayFill == null ? '—' : `${occupancy.todayFill}%`}.`
       : 'لا حجوزات كافية في آخر 60 يوماً لحساب الازدحام.';
   } else if (kind === 'gap') {
-    answer = `مواعيد متاحة اليوم: ${t.gaps.length}. في الانتظار: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
+    answer = `أوقات فاضية اليوم: ${t.gaps.length}. لسا ناطرة: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
   } else if (kind === 'today') {
     answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد العميلة، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
   } else if (kind === 'book') {

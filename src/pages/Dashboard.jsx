@@ -265,7 +265,7 @@ const Dashboard = () => {
   const railTasks = [
     { to: '/appointments', label: 'بانتظار التأكيد', count: tasks.pending.length, tone: tasks.pending.length ? AMBER : GREEN },
     { to: '/appointments/attendance', label: 'غياب اليوم', count: tasks.noshowToday.length, tone: tasks.noshowToday.length ? RED : GREEN },
-    ...(hasCap('ops') ? [{ to: '/appointments/gaps', label: 'مواعيد متاحة', count: tasks.gaps.length, tone: TEAL }] : []),
+    ...(hasCap('ops') ? [{ to: '/appointments/gaps', label: 'أوقات فاضية', count: tasks.gaps.length, tone: TEAL }] : []),
     ...(hasCap('winback') ? [{ to: '/winback', label: 'رسائل فاشلة', count: tasks.failed.length, tone: tasks.failed.length ? RED : GREEN }] : []),
   ];
 

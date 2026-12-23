@@ -9,7 +9,7 @@ import { FaBars } from 'react-icons/fa';
 
 const TITLES = [
   ['/appointments/waitlist', 'زبونات بدون موعد'],
-  ['/appointments/gaps', 'المواعيد المتاحة'],
+  ['/appointments/gaps', 'أوقات فاضية'],
   ['/appointments/reminders', 'التذكيرات والقواعد'],
   ['/appointments/schedule', 'دوام الموظفات'],
   ['/appointments/attendance', 'الحضور'],

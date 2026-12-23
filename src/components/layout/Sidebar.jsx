@@ -32,7 +32,7 @@ const NAV = [
     children: [
       { to: '/appointments', label: 'كل المواعيد' },
       { to: '/appointments/waitlist', label: 'زبونات بدون موعد', cap: 'ops' },
-      { to: '/appointments/gaps', label: 'المواعيد المتاحة', cap: 'ops' },
+      { to: '/appointments/gaps', label: 'أوقات فاضية', cap: 'ops' },
       { to: '/appointments/reminders', label: 'التذكيرات والقواعد', cap: 'ops' },
       { to: '/appointments/attendance', label: 'الحضور' },
     ],

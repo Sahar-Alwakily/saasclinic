@@ -145,7 +145,7 @@ function useAptDesk() {
 
   const sendOffers = async (vacancy) => {
     const ranked = rankWaitlist(waitlist, vacancy).slice(0, 5);
-    if (!ranked.length) return toast.info('لا تطابق بين زبونات بدون موعد');
+    if (!ranked.length) return toast.info('ما في زبونة يناسبها هالوقت');
     const expiresAt = Date.now() + Number(settings.waitlistOfferMinutes || 30) * 60000;
     let manualFallbacks = 0;
     let blockedNotices = 0;
@@ -185,7 +185,7 @@ function useAptDesk() {
       });
       if (!notice.ok) {
         if (canUseWaMeFallback(notice)) {
-          const body = `شاغر مناسب لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. للقبول خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
+          const body = `فضي وقت لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. إذا بناسبك ردّي خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
           window.open(`https://wa.me/${waDigits(entry.phone)}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
           manualFallbacks += 1;
         } else {
@@ -202,7 +202,7 @@ function useAptDesk() {
   };
 
   const offerFromGap = async (gap) => {
-    if (!rankWaitlist(waitlist, gap).length) return toast.info('لا تطابق بين زبونات بدون موعد');
+    if (!rankWaitlist(waitlist, gap).length) return toast.info('ما في زبونة يناسبها هالوقت');
     const rec = {
       open: true,
       date: gap.date,
@@ -524,30 +524,44 @@ export function GapsView() {
     { id: 'tomorrow', label: 'غداً', n: tomGaps.length },
     { id: 'cancelled', label: 'بعد إلغاء', n: vacancies.length },
   ];
+  const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
+  const stats = [
+    { label: 'فاضية اليوم', value: d.gapsToday.length, note: 'أوقات ما فيها موعد', accent: '#059669' },
+    { label: 'فاضية غداً', value: d.gapsTom.length, note: 'من دوام الموظفات', accent: '#047857' },
+    { label: 'بعد إلغاء', value: d.openVacancies.length, note: 'جاهزة للعرض', accent: '#B45309' },
+    { label: 'لسا ناطرة', value: waiting, note: 'بدها وقت يناسبها', accent: '#059669' },
+  ];
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link to="/appointments" className="text-[11px] font-bold tracking-wide text-[#94A3B8] hover:text-[#0E7490]">المواعيد ←</Link>
-        </div>
-        <Link to="/appointments/waitlist" className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">زبونات بدون موعد</Link>
+      <header className="flex items-center gap-2">
+        <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">زبونات بدون موعد</Link>
       </header>
 
-      <StatStrip
-        items={[
-          { label: 'فراغ اليوم', value: d.gapsToday.length, note: 'ساعات فارغة قابلة للحجز', accent: '#0FA3A3' },
-          { label: 'فراغ غداً', value: d.gapsTom.length, note: 'من دوام الفريق', accent: '#059669' },
-          { label: 'بعد إلغاء', value: d.openVacancies.length, note: 'شواغر مفتوحة للعرض', accent: '#B45309' },
-          { label: 'في الانتظار', value: waiting, note: 'ينتظرن شاغراً مناسباً', accent: '#0E7490' },
-        ]}
-      />
+      <section aria-label="مؤشرات الأوقات الفاضية" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {stats.map((it) => (
+          <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
+            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
+              {it.label}
+            </p>
+            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: it.accent }}>{it.value}</p>
+            <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{it.note}</p>
+          </div>
+        ))}
+      </section>
 
-      <div className={`${panel} flex flex-wrap items-center justify-between gap-2 px-3 py-2.5`}>
-        <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
+      <div className="flex items-center gap-2">
+        <div className="grid flex-1 grid-cols-3 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1">
           {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={seg(tab === t.id)}>
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`min-w-0 truncate rounded-full px-1 py-1.5 text-[11.5px] font-bold transition sm:text-[12.5px] ${tab === t.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}
+            >
               {t.label} <span className="tabular-nums">{t.n}</span>
             </button>
           ))}
@@ -556,7 +570,7 @@ export function GapsView() {
           value={staffFilter}
           onChange={(e) => setStaffFilter(e.target.value)}
           aria-label="تصفية الفريق"
-          className="h-8 rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3]"
+          className="h-10 shrink-0 rounded-full border border-[#DCEBE2] bg-white px-3 text-[12px] font-bold text-[#334155] outline-none focus:border-[#059669]"
         >
           <option value="all">كل الفريق</option>
           {staffList.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -564,52 +578,52 @@ export function GapsView() {
       </div>
 
       {tab === 'cancelled' && (
-        <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <section className="grid gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
           {vacancies.map((v) => {
             const n = matchCount(v);
             return (
-              <article key={v.id} className="relative overflow-hidden rounded-xl border border-[#E4EAEE] bg-white p-4">
+              <article key={v.id} className={`${card} relative overflow-hidden p-4`}>
                 <span className="absolute inset-y-0 start-0 w-[3px] bg-[#B45309]" />
                 <div className="ps-1.5">
-                  <p className="text-[13px] font-bold text-[#0F172A]">{v.service || 'ساعة شاغرة'}</p>
-                  <p className="mt-1 text-[11px] tabular-nums text-[#64748B]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
-                  <p className="mt-1.5 text-[10.5px] text-[#94A3B8]">{n} عميلة في الانتظار تناسب هذا الموعد</p>
+                  <p className="truncate text-[13.5px] font-extrabold text-[#0F172A]">{v.service || 'وقت فاضي'}</p>
+                  <p className="mt-1 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
+                  <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{n} زبونة يناسبها هالوقت</p>
                   <button
                     type="button"
                     onClick={() => d.sendOffers(v)}
                     disabled={!n}
-                    className="mt-3 w-full rounded-lg bg-[#059669] py-1.5 text-[11.5px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-40"
+                    className="mt-3 w-full rounded-full bg-[#059669] py-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40"
                   >
-                    إرسال عروض · {d.settings.waitlistOfferMinutes} د
+                    اعرضي الوقت عليهن · وقت الرد {d.settings.waitlistOfferMinutes} د
                   </button>
                 </div>
               </article>
             );
           })}
           {!vacancies.length && (
-            <div className={`${panel} md:col-span-2 xl:col-span-3`}>
-              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على زبونات بدون موعد." />
+            <div className={`${card} px-4 py-8 text-center md:col-span-2 xl:col-span-3`}>
+              <p className="text-[13px] font-bold text-[#334155]">ما في وقت فاضي من إلغاء هسا</p>
+              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أول ما يلتغي موعد بيبين هون عشان تعرضيه على زبونات بدون موعد.</p>
             </div>
           )}
         </section>
       )}
 
       {tab !== 'cancelled' && (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {groups.map((row) => (
-            <section key={`${row.date}-${row.specialistId}-${row.branchId}`} className={`${panel} overflow-hidden`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4EAEE] px-4 py-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ECFEFF] text-[11.5px] font-bold text-[#0E7490]">
-                    {(row.specialistName || 'ع').trim().charAt(0)}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-bold text-[#0F172A]">{row.specialistName}</p>
-                    <p className="text-[10.5px] text-[#94A3B8]">{row.date}{row.branchName ? ` · ${row.branchName}` : ''} · {row.slots.length} ساعة</p>
-                  </div>
+            <section key={`${row.date}-${row.specialistId}-${row.branchId}`} className={`${card} overflow-hidden`}>
+              <div className="flex items-center gap-2.5 border-b border-[#E3EFE7] px-4 py-3">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#047857]">
+                  {(row.specialistName || 'ع').trim().charAt(0)}
                 </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-extrabold text-[#0F172A]">{row.specialistName}</p>
+                  <p className="truncate text-[11px] tabular-nums text-[#5F6F7E]">{row.date}{row.branchName ? ` · ${row.branchName}` : ''}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[#047857]">{row.slots.length} وقت فاضي</span>
               </div>
-              <div className="flex flex-wrap gap-2 p-4">
+              <div className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 lg:grid-cols-6">
                 {row.slots.map((slot) => {
                   const n = matchCount(slot);
                   return (
@@ -617,13 +631,13 @@ export function GapsView() {
                       key={`${slot.time}-${slot.specialistId}`}
                       type="button"
                       onClick={() => d.offerFromGap(slot)}
-                      className={`min-w-[6.5rem] rounded-lg border px-3 py-2 text-start transition-colors ${
-                        n ? 'border-[#C6EEEE] bg-[#ECFEFF] hover:border-[#0FA3A3]' : 'border-[#E4EAEE] bg-white hover:border-[#CBD5E1]'
+                      className={`min-w-0 rounded-2xl border px-2 py-2.5 text-center transition ${
+                        n ? 'border-[#C9EEE0] bg-[#ECFDF5] hover:border-[#059669]' : 'border-[#E3EFE7] bg-[#F7FBF8] hover:border-[#A7F3D0]'
                       }`}
                     >
-                      <p className="text-[12px] font-bold tabular-nums text-[#0F172A]">{slot.time}</p>
-                      <p className={`mt-0.5 text-[10.5px] ${n ? 'font-bold text-[#0E7490]' : 'text-[#94A3B8]'}`}>
-                        {n ? `${n} في الانتظار` : 'بدون تطابق'}
+                      <p className="text-[13px] font-extrabold tabular-nums text-[#0F172A]">{slot.time}</p>
+                      <p className={`mt-0.5 truncate text-[10.5px] ${n ? 'font-bold text-[#047857]' : 'text-[#94A3B8]'}`}>
+                        {n ? `${n} زبونة يناسبها` : 'ما في زبونة'}
                       </p>
                     </button>
                   );
@@ -632,8 +646,9 @@ export function GapsView() {
             </section>
           ))}
           {!groups.length && (
-            <div className={panel}>
-              <EmptyNote title="لا ساعات فارغة في هذا اليوم" hint="الفراغ يُحسب من دوام الموظفات ناقص المواعيد غير الملغاة." />
+            <div className={`${card} px-4 py-8 text-center`}>
+              <p className="text-[13px] font-bold text-[#334155]">ما في أوقات فاضية بهاليوم</p>
+              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">بنحسبها من دوام الموظفات ناقص المواعيد اللي ما التغت.</p>
             </div>
           )}
         </div>

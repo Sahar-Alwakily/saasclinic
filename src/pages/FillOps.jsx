@@ -226,8 +226,8 @@ const FillOps = () => {
         <div className="space-y-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Kpi label="مواعيد تحتاج تأكيد" value={unconfirmed.length} accent="#A67C2D" hint="العميلة لم تؤكد الحضور" />
-            <Kpi label="مواعيد متاحة اليوم" value={gapsToday.length} accent="#658B83" hint="مواعيد لم تُحجز" />
-            <Kpi label="مواعيد متاحة غداً" value={gapsTom.length} accent="#658B83" hint="مواعيد لم تُحجز" />
+            <Kpi label="أوقات فاضية اليوم" value={gapsToday.length} accent="#658B83" hint="مواعيد لم تُحجز" />
+            <Kpi label="أوقات فاضية غداً" value={gapsTom.length} accent="#658B83" hint="مواعيد لم تُحجز" />
             <Kpi label="غياب بدون إشعار" value={risks.length} accent="#B4534A" hint="احتمال عدم حضور" />
           </div>
 
@@ -322,7 +322,7 @@ const FillOps = () => {
             <button className="w-full py-3 rounded-xl bg-[#658B83] text-[#042f24] font-bold">إضافة زبونة بدون موعد</button>
           </form>
           <div className="space-y-3">
-            <h3 className="font-product text-xl">مواعيد متاحة للملء</h3>
+            <h3 className="font-product text-xl">أوقات فاضية للعرض</h3>
             {openVacancies.map((v) => {
               const matches = rankWaitlist(waitlist, v);
               return (
@@ -334,7 +334,7 @@ const FillOps = () => {
                 </div>
               );
             })}
-            {!openVacancies.length && <div className="saas-card p-8 text-sm text-stone-500">لا مواعيد متاحة للعرض الآن. تظهر هنا فور إلغاء حجز.</div>}
+            {!openVacancies.length && <div className="saas-card p-8 text-sm text-stone-500">ما في أوقات فاضية للعرض هسا. بتظهر هون أول ما يلتغي موعد.</div>}
             <div className="saas-card p-4">
               <h4 className="text-xs font-bold text-stone-400 mb-2">زبونات بدون موعد</h4>
               {waitlist.map((w) => (
