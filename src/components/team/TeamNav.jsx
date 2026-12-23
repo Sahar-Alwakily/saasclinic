@@ -2,9 +2,9 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const TABS = [
-  { to: '/team', label: 'نظرة عامة', exact: true },
+  { to: '/team', label: 'نظرة', exact: true },
   { to: '/staff', label: 'الموظفات' },
-  { to: '/appointments/schedule', label: 'الدوام والعطل' },
+  { to: '/appointments/schedule', label: 'الدوام' },
   { to: '/branches', label: 'الفروع' },
 ];
 
@@ -14,7 +14,7 @@ const TeamNav = () => {
   return (
     <nav
       aria-label="أقسام الفريق"
-      className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[#E4EAEE] bg-white p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
+      className="grid w-full grid-cols-4 gap-1 rounded-full border border-[#E7F5EE] bg-white p-1 shadow-[0_2px_12px_rgba(5,150,105,0.06)] sm:inline-flex sm:w-auto"
     >
       {TABS.map((tab) => {
         const active = tab.exact
@@ -25,10 +25,10 @@ const TeamNav = () => {
             key={tab.to}
             to={tab.to}
             aria-current={active ? 'page' : undefined}
-            className={`rounded-lg px-3 py-1.5 text-center text-[11.5px] font-bold transition-colors ${
+            className={`whitespace-nowrap rounded-full px-2 py-1.5 text-center text-[11px] font-bold transition-colors sm:px-3 sm:text-[11.5px] ${
               active
-                ? 'bg-[#ECFEFF] text-[#0E7490]'
-                : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#334155]'
+                ? 'bg-[#059669] text-white'
+                : 'text-[#64748B] hover:bg-[#F0FDF9] hover:text-[#047857]'
             }`}
           >
             {tab.label}

@@ -4,10 +4,10 @@ import { buildJourneys, mergeSettings } from './winback';
 const DAY = 86400000;
 
 export function deltaText(n) {
-  if (n == null) return 'ما في فترة سابقة كافية للمقارنة';
-  if (n === 0) return 'نفس الفترة السابقة';
-  if (n > 0) return `زيادة ${n}%`;
-  return `انخفاض ${Math.abs(n)}%`;
+  if (n == null) return 'ما في شهر ماضي للمقارنة';
+  if (n === 0) return 'زي الشهر الماضي';
+  if (n > 0) return `زادت ${n}% عن الشهر الماضي`;
+  return `نقصت ${Math.abs(n)}% عن الشهر الماضي`;
 }
 
 export function campaignBookingReport(appointments = [], campaigns = [], messages = []) {

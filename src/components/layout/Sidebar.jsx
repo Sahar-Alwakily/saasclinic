@@ -91,7 +91,7 @@ const NAV = [
     children: [
       { to: '/staff', label: 'الموظفات' },
       { to: '/appointments/schedule', label: 'دوام الموظفات' },
-      { to: '/branches', label: 'الفروع والجداول' },
+      { to: '/branches', label: 'الفروع' },
     ],
   },
   { to: '/billing', label: 'المدفوعات', icon: FaCreditCard, admin: true, locked: BILLING_LOCKED },
