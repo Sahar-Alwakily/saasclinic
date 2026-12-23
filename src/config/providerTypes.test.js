@@ -24,12 +24,19 @@ describe('providerTypes', () => {
     }
   });
 
-  it('health & beauty types are exactly the nine Sahar approved', () => {
+  it('health & beauty types are exactly the ten Sahar approved', () => {
     expect(activeProviderTypes().map((t) => t.name)).toEqual([
       'عيادة تجميل', 'عيادة عناية بالبشرة والليزر', 'عيادة أسنان',
       'عيادة طبية / أطباء', 'مختبر وفحوصات', 'صيدلية', 'صالون',
-      'رياضة ولياقة', 'استوديو تصوير',
+      'حمام وساونا', 'رياضة ولياقة', 'استوديو تصوير',
     ]);
+  });
+
+  it('bath & sauna gets no treatment tracking and no health tab, but products', () => {
+    const spa = { providerType: 'spa' };
+    expect(providerHasFeature(spa, 'treatments')).toBe(false);
+    expect(providerHasFeature(spa, 'health')).toBe(false);
+    expect(providerHasFeature(spa, 'products')).toBe(true);
   });
 
   it('only health & beauty types are active for registration', () => {

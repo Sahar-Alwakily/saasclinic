@@ -69,6 +69,13 @@ export const PROVIDER_TYPES = [
     ],
   },
   {
+    id: 'spa', group: 'health-beauty', name: 'حمام وساونا',
+    place: 'المكان', features: { ...NO_CARE },
+    serviceCategories: [
+      { id: 'beauty', name: 'عناية' }, { id: 'general', name: 'عام' },
+    ],
+  },
+  {
     id: 'fitness', group: 'health-beauty', name: 'رياضة ولياقة',
     place: 'النادي', features: { treatments: false, health: true, products: true, articles: true },
     serviceCategories: [

@@ -15,7 +15,7 @@ const STAFF_CATEGORIES = ['laser', 'vitamins', 'cosmetica', 'beauty', 'all'];
 // أنواع الصحة والجمال بس مفعّلة هسا؛ غيرها بينرفض وبيرجع للافتراضي
 const PROVIDER_TYPES = [
   'aesthetic-clinic', 'skincare', 'dental', 'medical', 'lab',
-  'pharmacy', 'salon', 'fitness', 'photo-studio',
+  'pharmacy', 'salon', 'spa', 'fitness', 'photo-studio',
 ];
 
 function assertPassword(password) {
