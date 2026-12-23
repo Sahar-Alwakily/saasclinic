@@ -6,6 +6,7 @@ import { useClinic } from '../context/ClinicContext';
 import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import { SERVICE_CATEGORIES } from '../constants/clinicCare';
+import { serviceCategoriesFor } from '../config/providerTypes';
 import { isOwner, specialistLabel, specialistsFrom } from '../utils/specialists';
 
 const emptyServiceForm = {
@@ -29,13 +30,15 @@ function durationLabel(value) {
   return text;
 }
 
-function categoryName(id) {
-  if (id === 'all') return 'كل الجلسات';
-  return SERVICE_CATEGORIES.find((c) => c.id === id)?.name || 'عام';
+function categoryName(id, categories = SERVICE_CATEGORIES) {
+  if (id === 'all') return 'كل الخدمات';
+  return categories.find((c) => c.id === id)?.name
+    || SERVICE_CATEGORIES.find((c) => c.id === id)?.name || 'عام';
 }
 
 const Services = () => {
-  const { clinicPath } = useClinic();
+  const { clinicPath, clinicInfo } = useClinic();
+  const categories = serviceCategoriesFor(clinicInfo);
   const [services, setServices] = useState([]);
   const [users, setUsers] = useState([]);
   const [usersLoaded, setUsersLoaded] = useState(false);
@@ -141,7 +144,7 @@ const Services = () => {
       toast.success(editingId ? 'تسجلت' : 'انضافت الخدمة');
       setShowModal(false);
       setEditingId(null);
-      setForm(emptyServiceForm);
+      setForm({ ...emptyServiceForm, category: categories[0]?.id || 'general' });
     } catch {
       toast.error('ما انحفظت، جربي مرة ثانية');
     }
@@ -182,8 +185,8 @@ const Services = () => {
 
       <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>الكل {services.length}</button>
-        {SERVICE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>{categoryName(c.id)} {services.filter((s) => s.category === c.id).length}</button>
+        {categories.map((c) => (
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>{categoryName(c.id, categories)} {services.filter((s) => s.category === c.id).length}</button>
         ))}
       </div>
 
@@ -198,7 +201,7 @@ const Services = () => {
             const linked = users.find((s) => s.id === item.specialistId);
             const specialist = item.specialistName || linked?.name || '';
             const facts = [
-              ['النوع', categoryName(item.category)],
+              ['النوع', categoryName(item.category, categories)],
               ['المدة', durationLabel(item.duration)],
               ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'السعر بالعيادة'],
               ['مين بتعملها', specialist || (item.specialistId ? 'معها مختصة' : 'لسا ما تعينت')],
@@ -249,7 +252,7 @@ const Services = () => {
               <div>
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">النوع</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={field}>
-                  {SERVICE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{categoryName(c.id)}</option>)}
+                  {categories.map((c) => <option key={c.id} value={c.id}>{categoryName(c.id, categories)}</option>)}
                 </select>
               </div>
               <div>
@@ -266,7 +269,7 @@ const Services = () => {
                 <select value={form.specialistId} onChange={(e) => setForm({ ...form, specialistId: e.target.value })} className={field}>
                   <option value="">لسا ما تعينت</option>
                   {[...staff, ...users.filter((u) => u.id === form.specialistId && !staff.some((s) => s.id === u.id))].map((s) => (
-                    <option key={s.id} value={s.id}>{specialistLabel(s)}{s.category ? ` · ${categoryName(s.category)}` : ''}</option>
+                    <option key={s.id} value={s.id}>{specialistLabel(s)}{s.category ? ` · ${categoryName(s.category, categories)}` : ''}</option>
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامها.</p>

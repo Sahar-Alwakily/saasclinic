@@ -6,6 +6,7 @@ import { useClinic } from '../context/ClinicContext';
 import { toast, ToastContainer } from 'react-toastify';
 import { FaBuilding, FaSave, FaPlug, FaWhatsapp, FaPen, FaTimes } from 'react-icons/fa';
 import WhatsAppConnectPanel from '../components/settings/WhatsAppConnectPanel';
+import { PROVIDER_GROUPS, activeProviderTypes, resolveProviderType } from '../config/providerTypes';
 
 const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
@@ -17,11 +18,12 @@ const pillIdle = 'flex min-w-0 items-center justify-center gap-1.5 whitespace-no
 const SOCIAL_LABELS = { whatsapp: 'واتساب', facebook: 'فيسبوك', instagram: 'إنستغرام', tiktok: 'تيك توك' };
 
 const Settings = () => {
-  const { clinicInfo, clinicPath } = useClinic();
+  const { clinicInfo, clinicPath, providerType } = useClinic();
+  const place = providerType?.place || 'العيادة';
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'profile');
   const [loading, setLoading] = useState(false);
-  const [profileData, setProfileData] = useState({ name: '', phone: '', ownerEmail: '' });
+  const [profileData, setProfileData] = useState({ name: '', phone: '', ownerEmail: '', providerType: 'aesthetic-clinic' });
   const [editingProfile, setEditingProfile] = useState(false);
   const [social, setSocial] = useState({ whatsapp: '', facebook: '', instagram: '', tiktok: '' });
 
@@ -31,6 +33,7 @@ const Settings = () => {
         name: clinicInfo.name || '',
         phone: clinicInfo.phone || '',
         ownerEmail: clinicInfo.ownerEmail || '',
+        providerType: resolveProviderType(clinicInfo).id,
       });
       setSocial({
         whatsapp: clinicInfo.whatsapp || '',
@@ -61,6 +64,7 @@ const Settings = () => {
     name: clinicInfo?.name || '',
     phone: clinicInfo?.phone || '',
     ownerEmail: clinicInfo?.ownerEmail || '',
+    providerType: resolveProviderType(clinicInfo).id,
   };
 
   const filledSocial = useMemo(
@@ -72,31 +76,31 @@ const Settings = () => {
 
   const kpis = [
     {
-      label: 'بيانات العيادة',
-      short: 'العيادة',
+      label: `بيانات ${place}`,
+      short: place,
       value: profileComplete ? 'كاملة' : 'ناقصة',
-      note: savedProfile.name || 'اسم العيادة',
+      note: savedProfile.name || `اسم ${place}`,
       accent: profileComplete ? '#059669' : '#B45309',
     },
     {
       label: 'واتساب',
       short: 'واتساب',
       value: (social.whatsapp || clinicInfo?.whatsapp)?.trim() ? 'مربوط' : 'ما انربط',
-      note: 'رقم واتساب العيادة',
+      note: `رقم واتساب ${place}`,
       accent: (social.whatsapp || clinicInfo?.whatsapp)?.trim() ? '#059669' : '#B45309',
     },
     {
       label: 'حسابات التواصل',
       short: 'حسابات',
       value: `${filledSocial}/4`,
-      note: 'مكتوبة ببيانات العيادة',
+      note: `مكتوبة ببيانات ${place}`,
       accent: '#059669',
     },
     {
       label: 'قوانين الموقع',
       short: 'القوانين',
       value: 'بالموقع',
-      note: 'من موقع العيادة',
+      note: `من موقع ${place}`,
       accent: '#059669',
     },
   ];
@@ -120,9 +124,11 @@ const Settings = () => {
         name: profileData.name.trim(),
         phone: profileData.phone.trim(),
         ownerEmail: profileData.ownerEmail.trim(),
+        providerType: profileData.providerType,
+        providerGroup: 'health-beauty',
       });
       setEditingProfile(false);
-      toast.success('تسجلت بيانات العيادة');
+      toast.success(`تسجلت بيانات ${place}`);
     } catch {
       toast.error('ما تسجلت، جربي مرة ثانية');
     } finally {
@@ -179,8 +185,8 @@ const Settings = () => {
       <div className="grid grid-cols-3 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
         <button type="button" onClick={() => goTab('profile')} className={activeTab === 'profile' ? pillActive : pillIdle}>
           <FaBuilding className="shrink-0 text-[11px]" />
-          <span className="truncate sm:hidden">العيادة</span>
-          <span className="hidden truncate sm:inline">بيانات العيادة</span>
+          <span className="truncate sm:hidden">{place}</span>
+          <span className="hidden truncate sm:inline">بيانات {place}</span>
         </button>
         <button type="button" onClick={() => goTab('whatsapp')} className={activeTab === 'whatsapp' ? pillActive : pillIdle}>
           <FaWhatsapp className="shrink-0 text-[11px]" /> واتساب
@@ -198,7 +204,7 @@ const Settings = () => {
         {activeTab === 'integrations' && (
           <section className={`${card} space-y-3 p-4`}>
             <h2 className="text-[15px] font-extrabold">حسابات التواصل</h2>
-            <p className="text-[12px] text-[#5F6F7E]">اكتبي رقم واتساب وروابط حسابات العيادة.</p>
+            <p className="text-[12px] text-[#5F6F7E]">اكتبي رقم واتساب وروابط حسابات {place}.</p>
             {['whatsapp', 'facebook', 'instagram', 'tiktok'].map((key) => (
               <label key={key} className="block text-[12px] font-bold text-[#4B5D6E]">
                 {SOCIAL_LABELS[key]}
@@ -221,7 +227,7 @@ const Settings = () => {
             <div className="flex flex-nowrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[14px] font-extrabold text-[#047857]">{(savedProfile.name || 'ع').trim().charAt(0) || 'ع'}</span>
-                <h2 className="truncate text-[15px] font-extrabold">بيانات العيادة</h2>
+                <h2 className="truncate text-[15px] font-extrabold">بيانات {place}</h2>
               </div>
               <button type="button" onClick={startProfileEdit} className={ghost}>
                 <FaPen className="text-[10px]" /> عدلي البيانات
@@ -229,9 +235,10 @@ const Settings = () => {
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-2">
               {[
-                ['اسم العيادة', savedProfile.name],
-                ['تلفون العيادة', savedProfile.phone, true],
+                [`اسم ${place}`, savedProfile.name],
+                [`تلفون ${place}`, savedProfile.phone, true],
                 ['إيميلك', savedProfile.ownerEmail, true],
+                ['نوع شغلك', providerType?.name || 'عيادة تجميل وليزر'],
               ].map(([label, val, ltr], i) => (
                 <div key={label} className={`min-w-0 rounded-2xl bg-[#F2FAF6] px-3.5 py-3 ${i === 0 ? 'col-span-2' : ''}`}>
                   <dt className="truncate text-[11px] font-bold text-[#4B5D6E]">{label}</dt>
@@ -247,17 +254,36 @@ const Settings = () => {
         {activeTab === 'profile' && editingProfile && (
           <section className={`${card} space-y-3 p-4`}>
             <div className="flex flex-nowrap items-center justify-between gap-2">
-              <h2 className="truncate text-[15px] font-extrabold">عدلي بيانات العيادة</h2>
+              <h2 className="truncate text-[15px] font-extrabold">عدلي بيانات {place}</h2>
               <button type="button" onClick={cancelProfileEdit} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-bold text-[#B91C1C]">
                 <FaTimes className="text-[10px]" /> الغي التعديل
               </button>
             </div>
             <label className="block text-[12px] font-bold text-[#4B5D6E]">
-              اسم العيادة
+              اسم {place}
               <input type="text" value={profileData.name} onChange={(e) => setProfileData({ ...profileData, name: e.target.value })} className={`${field} mt-1`} />
             </label>
+            <div>
+              <p className="text-[12px] font-bold text-[#4B5D6E]">شو نوع شغلك؟ (الصحة والجمال)</p>
+              <p className="mt-0.5 text-[11px] text-[#5F6F7E]">على حسب نوعك بينعرض لك اللي بيناسبك بس.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {activeProviderTypes().map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setProfileData({ ...profileData, providerType: t.id })}
+                    className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${profileData.providerType === t.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0]'}`}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] text-[#9ca3af]">
+                {PROVIDER_GROUPS.filter((g) => !g.active).map((g) => g.name).join(' · ')} — قريباً 🔒
+              </p>
+            </div>
             <label className="block text-[12px] font-bold text-[#4B5D6E]">
-              تلفون العيادة
+              تلفون {place}
               <input type="tel" value={profileData.phone} onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })} className={`${field} mt-1`} dir="ltr" />
             </label>
             <label className="block text-[12px] font-bold text-[#4B5D6E]">

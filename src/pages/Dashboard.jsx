@@ -45,7 +45,7 @@ const DAY_SHORT = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خم
 const linkTone = 'font-bold text-[#0FA3A3] hover:text-[#059669]';
 
 const Dashboard = () => {
-  const { clinicInfo, clinicPath, clinicId, loadingClinic, userRole, userCategory, hasCap } = useClinic();
+  const { clinicInfo, clinicPath, clinicId, loadingClinic, userRole, userCategory, hasCap, hasFeature = () => true } = useClinic();
   const navigate = useNavigate();
 
   const [appointments, setAppointments] = useState([]);
@@ -512,7 +512,8 @@ const Dashboard = () => {
             </section>
           )}
 
-          {/* المتجر */}
+          {/* المتجر — بس للنوع اللي عنده منتجات */}
+          {hasFeature('products') && (
           <section className={panel}>
             <div className="flex items-center justify-between border-b border-[#E4EAEE] px-5 py-3.5">
               <h2 className="text-[14px] font-extrabold">المتجر</h2>
@@ -534,6 +535,7 @@ const Dashboard = () => {
               <p className="pb-1 text-[9.5px] text-[#94A3B8]">تنبيه المخزون عند ٥ وحدات أو أقل</p>
             </div>
           </section>
+          )}
 
           {/* مهام سريعة */}
           <section className={panel}>

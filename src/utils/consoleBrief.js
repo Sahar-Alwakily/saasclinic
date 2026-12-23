@@ -15,13 +15,13 @@ export const CONSOLE_PAGES = [
   { path: '/customers', label: 'الزبونات', about: 'الملفات الطبية، الجلسات، التوقيع' },
   { path: '/treatments', label: 'متابعة العلاجات', about: 'مراحل أثناء/بعد العلاج وتعليمات الخدمات', cap: 'treatments' },
   { path: '/services', label: 'الخدمات', about: 'جلسات العيادة: الاسم والمدة والمختصة' },
-  { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات الزبونات' },
+  { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات الزبونات', feature: 'products' },
   { path: '/website', label: 'موقع العيادة', about: 'معلومات الصفحة والمقالات وإظهارها أو إخفاؤها' },
   { path: '/assistant', label: 'مساعدة ذكية', about: 'محادثات الزبونات عالواتساب', cap: 'assistant' },
   { path: '/winback', label: 'زبونات غابوا', about: 'حملات الرجوع وأكثر رسائل بالشهر', cap: 'winback' },
   { path: '/marketing', label: 'عروض للزبونات', about: 'حملات وعروض', cap: 'marketing' },
   { path: '/website?tab=blog', label: 'المقالات', about: 'مقالات الموقع وإظهارها أو إخفاؤها' },
-  { path: '/products?tab=orders', label: 'طلبيات المنتجات', about: 'طلبات متجر المنتجات' },
+  { path: '/products?tab=orders', label: 'طلبيات المنتجات', about: 'طلبات متجر المنتجات', feature: 'products' },
       { path: '/reports', label: 'التقارير', about: 'حضور وحجوزات من السجل' },
   { path: '/staff', label: 'الموظفات', about: 'حسابات الفريق' },
   { path: '/branches', label: 'الفروع والجداول', about: 'الفروع وساعات الدوام' },
@@ -45,6 +45,7 @@ export function buildConsoleBrief({
   clinicId,
   plan,
   hasCap = () => false,
+  hasFeature = () => true,
   appointments = [],
   customers = [],
   services = [],
@@ -86,7 +87,7 @@ export function buildConsoleBrief({
   const occupancy = occupancyInsights({ appointments, schedules, branches });
   const alerts = interventionAlerts({ appointments, customers, waitlist, tasks, health });
   const site = siteStatus({ clinicInfo, clinicId, services, blog });
-  const pages = CONSOLE_PAGES.filter((p) => !p.cap || hasCap(p.cap));
+  const pages = CONSOLE_PAGES.filter((p) => (!p.cap || hasCap(p.cap)) && (!p.feature || hasFeature(p.feature)));
   const waiting = (waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length;
 
   const facts = {

@@ -26,8 +26,9 @@ function formatWhen(value) {
 const CustomerProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { clinicPath, hasCap } = useClinic();
+  const { clinicPath, hasCap, hasFeature = () => true } = useClinic();
   const careEnabled = hasCap('treatments');
+  const healthEnabled = hasFeature('health');
 
   const [customer, setCustomer] = useState(null);
   const [services, setServices] = useState([]);
@@ -81,8 +82,8 @@ const CustomerProfile = () => {
   }, [id, clinicPath, customer?.phone]);
 
   useEffect(() => {
-    if (!careEnabled) setActiveTab('medical');
-  }, [careEnabled]);
+    if (!careEnabled) setActiveTab(healthEnabled ? 'medical' : 'waraf');
+  }, [careEnabled, healthEnabled]);
 
   const sortedSessions = useMemo(
     () => [...(customer?.sessions || [])].sort((a, b) => new Date(b.recordedAt || 0) - new Date(a.recordedAt || 0)),
@@ -314,13 +315,18 @@ const CustomerProfile = () => {
   if (loading) return <div className="flex justify-center py-20"><div className="h-10 w-10 animate-spin rounded-full border-2 border-[#DCEBE2] border-t-[#059669]" /></div>;
   if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">ما لقينا هالزبونة</div>;
 
-  const tabs = careEnabled
-    ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات'], ['waraf', `مواعيدها ${warafBookings.length}`], ['medical', 'صحتها'], ['notes', 'ملاحظات']]
-    : [['waraf', `مواعيدها ${warafBookings.length}`], ['medical', 'صحتها'], ['notes', 'ملاحظات']];
-  const kpis = [
+  const tabs = [
+    ...(careEnabled ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات']] : []),
+    ['waraf', `مواعيدها ${warafBookings.length}`],
+    ...(healthEnabled ? [['medical', 'صحتها']] : []),
+    ['notes', 'ملاحظات'],
+  ];
+  const kpis = careEnabled ? [
     { label: 'جلساتها', value: String(sortedSessions.length), note: 'بملفها', accent: '#059669' },
     { label: 'علاجاتها', value: String(treatmentsList.length), note: 'كل علاجاتها', accent: '#059669' },
     { label: 'بعد العلاج', value: String(afterCount), note: 'لسا بالمتابعة', accent: '#B45309' },
+  ] : [
+    { label: 'مواعيدها', value: String(warafBookings.length), note: 'كل مواعيدها', accent: '#059669' },
   ];
 
   return (
@@ -366,7 +372,7 @@ const CustomerProfile = () => {
         </div>
       </header>
 
-      <section aria-label="أرقام ملفها" className="grid grid-cols-3 gap-2 sm:gap-3">
+      <section aria-label="أرقام ملفها" className={`grid gap-2 sm:gap-3 ${kpis.length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
             <p className="flex items-center gap-1.5 truncate text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
@@ -533,7 +539,7 @@ const CustomerProfile = () => {
           </div>
         )}
 
-        {activeTab === 'medical' && (
+        {healthEnabled && activeTab === 'medical' && (
           <div className="space-y-3">
             <div className="flex sm:justify-end">
               <button type="button" onClick={() => setShowMedicalForm(true)} className={`${primary} flex-1 sm:flex-none`}>عدلي صحتها</button>

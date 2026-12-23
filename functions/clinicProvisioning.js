@@ -12,6 +12,11 @@ import {
 const db = () => getDatabase();
 const auth = () => getAuth();
 const STAFF_CATEGORIES = ['laser', 'vitamins', 'cosmetica', 'beauty', 'all'];
+// أنواع الصحة والجمال بس مفعّلة هسا؛ غيرها بينرفض وبيرجع للافتراضي
+const PROVIDER_TYPES = [
+  'aesthetic-clinic', 'skincare', 'dental', 'medical', 'physio', 'lab',
+  'pharmacy', 'salon', 'massage', 'spa', 'fitness', 'photo-studio',
+];
 
 function assertPassword(password) {
   if (String(password || '').length < 6) {
@@ -53,6 +58,7 @@ export const registerClinic = onCall(async (request) => {
   const clinicName = cleanText(data.clinicName, 120);
   const ownerName = cleanText(data.ownerName, 120);
   const phone = cleanText(data.phone, 40);
+  const providerType = PROVIDER_TYPES.includes(data.providerType) ? data.providerType : 'aesthetic-clinic';
 
   if (!isValidEmail(email)) throw new HttpsError('invalid-argument', 'البريد الإلكتروني غير صالح');
   assertPassword(password);
@@ -74,6 +80,8 @@ export const registerClinic = onCall(async (request) => {
 
   const clinicInfo = {
     name: clinicName,
+    providerType,
+    providerGroup: 'health-beauty',
     ownerName,
     ownerEmail: email,
     phone,
@@ -102,6 +110,8 @@ export const registerClinic = onCall(async (request) => {
       },
       [`meta/clinics/${clinicId}`]: {
         name: clinicName,
+        providerType,
+        providerGroup: 'health-beauty',
         ownerEmail: email,
         ownerName,
         phone,

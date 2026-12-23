@@ -3,6 +3,7 @@ import { ref, onValue } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useAuth } from './AuthContext';
 import { mergePlan, hasCap as planHasCap, isTrialExpired } from '../config/plans';
+import { providerHasFeature, resolveProviderType } from '../config/providerTypes';
 
 const ClinicContext = createContext(null);
 
@@ -58,8 +59,16 @@ export const ClinicProvider = ({ children }) => {
   const clinicPath = clinicId ? buildClinicPath : null;
   const plan = useMemo(() => mergePlan(clinicInfo, planConfig), [clinicInfo, planConfig]);
   const isSupport = userRole === 'support';
+  const providerType = resolveProviderType(clinicInfo);
+  // ميزة ما بتناسب نوع المزوّد ما بتنعرض أصلاً، حتى لو الباقة بتسمح
+  // (مثلاً الصالون ما إله متابعة علاجات)
+  const hasFeature = useCallback(
+    (feature) => userRole === 'support' || providerHasFeature(clinicInfo, feature),
+    [clinicInfo, userRole],
+  );
   const hasCap = useCallback((cap) => {
     if (userRole === 'support') return true;
+    if (cap === 'treatments' && !providerHasFeature(clinicInfo, 'treatments')) return false;
     return planHasCap(clinicInfo, cap, planConfig);
   }, [clinicInfo, planConfig, userRole]);
   const trialExpired = isTrialExpired(clinicInfo);
@@ -76,6 +85,8 @@ export const ClinicProvider = ({ children }) => {
         isAdmin: userRole === 'admin' || userRole === 'support',
         isSupport,
         plan,
+        providerType,
+        hasFeature,
         hasCap,
         trialExpired,
         planConfig,

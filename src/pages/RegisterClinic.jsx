@@ -5,6 +5,7 @@ import { auth, functions } from '../APIFirebase/firebase';
 import { useNavigate, Link } from 'react-router-dom';
 import { getPlan } from '../config/plans';
 import { useLocale } from '../context/LocaleContext';
+import { PROVIDER_GROUPS, activeProviderTypes } from '../config/providerTypes';
 
 const Icon = ({ name, className = '' }) => (
   <span className={`ms ${className}`} aria-hidden="true">{name}</span>
@@ -18,7 +19,7 @@ const RegisterClinic = () => {
   const trialDays = getPlan('trial').durationDays;
   const arabic = lang === 'ar';
   const [form, setForm] = useState({
-    clinicName: '', ownerName: '', email: '', password: '', phone: '',
+    clinicName: '', ownerName: '', email: '', password: '', phone: '', providerType: 'aesthetic-clinic',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,7 @@ const RegisterClinic = () => {
         email: form.email.trim(),
         password: form.password,
         phone: form.phone.trim(),
+        providerType: form.providerType,
       });
       // The callable creates the identity records; the client only signs in.
       await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
@@ -125,6 +127,25 @@ const RegisterClinic = () => {
             {error && <div className="bg-[#FDF2F0] text-[#B83A2E] text-sm p-3 rounded-xl mt-4" role="alert">{error}</div>}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-[#1E2229]">شو نوع شغلك؟ (الصحة والجمال) <span className="text-rose-500">*</span></p>
+                <p className="mt-0.5 text-[11px] text-[#6B7280]">على حسب نوعك بينعرض لك اللي بيناسبك بس.</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {activeProviderTypes().map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setForm({ ...form, providerType: t.id })}
+                      className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${form.providerType === t.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0]'}`}
+                    >
+                      {t.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-[#9ca3af]">
+                  {PROVIDER_GROUPS.filter((g) => !g.active).map((g) => g.name).join(' · ')} — قريباً 🔒
+                </p>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field icon="storefront" label={t('register.clinic')} required>
                   <input type="text" onChange={update('clinicName')} required className={fieldClass} />

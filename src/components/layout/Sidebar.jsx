@@ -53,6 +53,7 @@ const NAV = [
     label: 'المنتجات',
     icon: FaBoxOpen,
     admin: true,
+    feature: 'products',
     children: [
       { to: '/products', label: 'كل المنتجات' },
       { to: '/orders', label: 'الطلبيات' },
@@ -60,13 +61,13 @@ const NAV = [
   },
   {
     to: '/website',
-    label: 'موقع العيادة',
+    label: 'موقع العيادة', placeLabel: 'موقع',
     icon: FaGlobe,
     admin: true,
     children: [
       { to: '/website', label: 'معلومات الموقع' },
       { to: '/website?tab=policies', label: 'القوانين' },
-      { to: '/website?tab=blog', label: 'المقالات' },
+      { to: '/website?tab=blog', label: 'المقالات', feature: 'articles' },
     ],
   },
   { to: '/assistant', label: 'مساعدة ذكية', icon: FaRobot, admin: true, cap: 'assistant' },
@@ -101,7 +102,7 @@ const NAV = [
     icon: FaCog,
     admin: true,
     children: [
-      { to: '/settings', label: 'بيانات العيادة' },
+      { to: '/settings', label: 'بيانات العيادة', placeLabel: 'بيانات' },
       { to: '/settings?tab=whatsapp', label: 'واتساب' },
       { to: '/settings?tab=integrations', label: 'حسابات التواصل' },
     ],
@@ -109,7 +110,7 @@ const NAV = [
 ];
 
 const Sidebar = () => {
-  const { clinicInfo, isAdmin, hasCap = () => false } = useClinic();
+  const { clinicInfo, isAdmin, hasCap = () => false, hasFeature = () => true, providerType } = useClinic();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
@@ -132,11 +133,19 @@ const Sidebar = () => {
     navigate('/login');
   };
 
+  const place = providerType?.place || 'العيادة';
+  const withPlace = (item) => (item.placeLabel ? { ...item, label: `${item.placeLabel} ${place}` } : item);
   const visible = NAV.filter((item) => {
     if (item.group) return true;
-    return (!item.admin || isAdmin) && (!item.cap || hasCap(item.cap));
+    return (!item.admin || isAdmin) && (!item.cap || hasCap(item.cap))
+      && (!item.feature || hasFeature(item.feature));
   }).map((item) => (
-    item.group ? item : { ...item, children: item.children?.filter((c) => !c.cap || hasCap(c.cap)) }
+    item.group ? item : {
+      ...withPlace(item),
+      children: item.children
+        ?.filter((c) => (!c.cap || hasCap(c.cap)) && (!c.feature || hasFeature(c.feature)))
+        .map(withPlace),
+    }
   ));
 
   const groups = [];

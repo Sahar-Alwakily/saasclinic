@@ -10,7 +10,7 @@ function listFrom(snap) {
 }
 
 export function useClinicSnapshot(pathname) {
-  const { clinicPath, clinicId, clinicInfo, loadingClinic, userRole, userCategory, plan, hasCap } = useClinic();
+  const { clinicPath, clinicId, clinicInfo, loadingClinic, userRole, userCategory, plan, hasCap, hasFeature } = useClinic();
   const [appointments, setAppointments] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [services, setServices] = useState([]);
@@ -55,6 +55,7 @@ export function useClinicSnapshot(pathname) {
       clinicId,
       plan,
       hasCap,
+      hasFeature,
       appointments,
       customers,
       services,
@@ -67,7 +68,7 @@ export function useClinicSnapshot(pathname) {
       orders,
       products,
     }),
-    [pathname, clinicInfo, clinicId, plan, hasCap, appointments, customers, services, schedules, branches, waitlist, messages, blog, settings, orders, products],
+    [pathname, clinicInfo, clinicId, plan, hasCap, hasFeature, appointments, customers, services, schedules, branches, waitlist, messages, blog, settings, orders, products],
   );
 
   return brief;
