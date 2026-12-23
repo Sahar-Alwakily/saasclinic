@@ -9,7 +9,7 @@ import {
   FaWhatsapp, FaPause, FaPlay, FaStop, FaSync, FaBan, FaEllipsisV, FaCog, FaPlus, FaPaperPlane,
 } from 'react-icons/fa';
 import {
-  mergeSettings, DEFAULT_WINBACK_SETTINGS, CATEGORY_LABELS, buildJourneys, rankOpportunities,
+  mergeSettings, DEFAULT_WINBACK_SETTINGS, clinicCategories, buildJourneys, rankOpportunities,
   groupLapsed, buildMessage, firstOpenSlots, waDigits, suggestSegments, campaignMetrics,
   channelInsights, monthlyReport, normalizePhone,
 } from '../utils/winback';
@@ -812,11 +812,11 @@ function AdvancedModal({
             <label className="text-[13px] font-bold text-[#64748B]">كم يوم بدون زيارة نعتبرها غايبة
               <input type="number" value={settingsForm.defaultLapseDays} onChange={(e) => setSettingsForm({ ...settingsForm, defaultLapseDays: Number(e.target.value) })} className={`${field} mt-1`} />
             </label>
-            {Object.keys(CATEGORY_LABELS).map((cat) => (
-              <label key={cat} className="block text-[13px] font-bold text-[#64748B]">غياب {CATEGORY_LABELS[cat]}
-                <input type="number" value={settingsForm.lapseByCategory?.[cat] ?? ''} onChange={(e) => setSettingsForm({ ...settingsForm, lapseByCategory: { ...settingsForm.lapseByCategory, [cat]: Number(e.target.value) } })} className={`${field} mt-1`} />
+            {clinicCategories(services).length ? clinicCategories(services).map(({ id: cat, label }) => (
+              <label key={cat} className="block text-[13px] font-bold text-[#64748B]">غياب {label}
+                <input type="number" value={settingsForm.lapseByCategory?.[cat] ?? DEFAULT_WINBACK_SETTINGS.lapseByCategory[cat] ?? settingsForm.defaultLapseDays} onChange={(e) => setSettingsForm({ ...settingsForm, lapseByCategory: { ...settingsForm.lapseByCategory, [cat]: Number(e.target.value) } })} className={`${field} mt-1`} />
               </label>
-            ))}
+            )) : <p className="text-[13px] text-[#64748B]">ما في خدمات بعد، بينحسب الغياب العام اللي فوق. ضيفي خدمات وبتبين أنواعها هون.</p>}
             <div className="flex flex-wrap gap-3 text-sm">
               {['whatsapp', 'sms', 'email'].map((ch) => (
                 <label key={ch} className="flex items-center gap-1">

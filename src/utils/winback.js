@@ -3,7 +3,7 @@ import { GONE_STATUSES } from './statuses';
 
 export const DEFAULT_WINBACK_SETTINGS = {
   defaultLapseDays: 60,
-  lapseByCategory: { laser: 45, vitamins: 30, cosmetica: 40, beauty: 50, all: 60 },
+  lapseByCategory: { laser: 45, vitamins: 30, cosmetica: 40, beauty: 50, general: 60 },
   channels: { whatsapp: true, sms: false, email: false },
   reminderEnabled: true,
   reminderAfterDays: 3,
@@ -19,10 +19,18 @@ export const DEFAULT_WINBACK_SETTINGS = {
 export const CATEGORY_LABELS = {
   laser: 'ليزر',
   vitamins: 'فيتامينات',
-  cosmetica: 'קוסמטיקה',
+  cosmetica: 'كوسميتيكا',
   beauty: 'تجميل',
-  all: 'عام',
+  general: 'عام',
 };
+
+// أقسام قواعد الإرسال من أنواع خدمات العيادة الفعلية بس، مو قائمة ثابتة
+export function clinicCategories(services) {
+  const present = [...new Set((services || []).map((s) => (s.category === 'all' ? 'general' : s.category)).filter(Boolean))];
+  const known = Object.keys(CATEGORY_LABELS).filter((cat) => present.includes(cat));
+  const extra = present.filter((cat) => !CATEGORY_LABELS[cat]);
+  return [...known, ...extra].map((id) => ({ id, label: CATEGORY_LABELS[id] || id }));
+}
 
 export function normalizePhone(phone) {
   const d = String(phone || '').replace(/\D/g, '');
@@ -42,10 +50,14 @@ export function waDigits(phone) {
 }
 
 export function mergeSettings(raw) {
+  const lapse = { ...(raw?.lapseByCategory || {}) };
+  // إعدادات قديمة خزنت «عام» تحت all، والخدمات بتستعمل general
+  if (lapse.general == null && lapse.all != null) lapse.general = lapse.all;
+  delete lapse.all;
   return {
     ...DEFAULT_WINBACK_SETTINGS,
     ...(raw || {}),
-    lapseByCategory: { ...DEFAULT_WINBACK_SETTINGS.lapseByCategory, ...(raw?.lapseByCategory || {}) },
+    lapseByCategory: { ...DEFAULT_WINBACK_SETTINGS.lapseByCategory, ...lapse },
     channels: { ...DEFAULT_WINBACK_SETTINGS.channels, ...(raw?.channels || {}) },
   };
 }
@@ -81,9 +93,11 @@ function hashPhone(phone) {
 
 export function lapseDaysFor(serviceTitle, category, services, settings) {
   const svc = (services || []).find((s) => s.title === serviceTitle || s.id === serviceTitle);
-  const cat = category || svc?.category;
+  const rawCat = category || svc?.category;
+  const cat = rawCat === 'all' ? 'general' : rawCat;
   const map = settings.lapseByCategory || {};
   if (cat && map[cat] != null && map[cat] !== '') return Number(map[cat]);
+  if (cat === 'general' && map.all != null && map.all !== '') return Number(map.all);
   return Number(settings.defaultLapseDays || 60);
 }
 
