@@ -14,7 +14,8 @@ const DEFAULT_B = 'اشتقنالك. رجعي هالأسبوع، وفي خصم �
 
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]';
 const chipRose = 'rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-bold text-[#B91C1C]';
-const chipSky = 'rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-1 text-[11px] font-bold text-[#0369A1]';
+const chipSky = chipMint;
+const card = 'rounded-3xl border border-[#E7F5EE] bg-white shadow-[0_2px_12px_rgba(5,150,105,0.06)]';
 
 const Marketing = () => {
   const { clinicPath, clinicId } = useClinic();
@@ -53,16 +54,16 @@ const Marketing = () => {
   const failedTotal = useMemo(() => messages.filter((x) => x.status === 'failed').length, [messages]);
 
   const kpis = [
-    { label: 'الحملات', value: String(campaigns.length), note: 'من استرجاع العميلات', accent: '#059669' },
-    { label: 'مقالات المدونة', value: String(blog.length), note: 'في موقع العيادة', accent: '#0FA3A3' },
-    { label: 'طلبات المنتجات', value: String(orders.length), note: 'مبيعات من الكتالوج', accent: '#B45309' },
+    { label: 'الحملات', value: String(campaigns.length), note: 'من زبونات غابوا', accent: '#059669' },
+    { label: 'مقالات', value: String(blog.length), note: 'بموقع العيادة', accent: '#059669' },
+    { label: 'طلبيات', value: String(orders.length), note: 'طلبات منتجات', accent: '#B45309' },
   ];
 
   const createGroupOffer = async (e) => {
     e.preventDefault();
     const title = draft.title.trim();
     const goal = Math.max(2, Number(draft.goal) || 10);
-    if (!title) return toast.error('اسم العرض مطلوب');
+    if (!title) return toast.error('اكتبي اسم العرض');
     if (!clinicPath) return;
     setSaving(true);
     try {
@@ -75,9 +76,9 @@ const Marketing = () => {
         createdAt: Date.now(),
       });
       setDraft({ title: '', discountType: 'percent', value: 15, goal: 10 });
-      toast.success('العرض بانتظار الموافقات');
+      toast.success('انعمل العرض، ناطر موافقات');
     } catch {
-      toast.error('تعذّر حفظ العرض');
+      toast.error('ما انحفظ العرض، جربي كمان');
     } finally {
       setSaving(false);
     }
@@ -87,7 +88,7 @@ const Marketing = () => {
     const url = `${window.location.origin}/group/${clinicId}/${id}`;
     try {
       await navigator.clipboard.writeText(url);
-      toast.success('نُسخ رابط الموافقة');
+      toast.success('انسخ الرابط');
     } catch {
       toast.info(url);
     }
@@ -100,7 +101,7 @@ const Marketing = () => {
       await update(ref(database, clinicPath('marketingSettings')), { smartTargeting: next });
     } catch {
       setSmartTargeting(!next);
-      toast.error('تعذّر حفظ الاستهداف');
+      toast.error('ما انحفظ، جربي كمان');
     }
   };
 
@@ -112,9 +113,9 @@ const Marketing = () => {
         templateA,
         templateB,
       });
-      toast.success('حُفظت نسختا الرسالة');
+      toast.success('تسجلت الرسالتين');
     } catch {
-      toast.error('تعذّر حفظ المقارنة');
+      toast.error('ما انحفظت، جربي كمان');
     } finally {
       setSavingCompare(false);
     }
@@ -123,21 +124,20 @@ const Marketing = () => {
   return (
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header>
-        <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">نظرة الحملات</p>
-        <p className="mt-1 text-[12.5px] text-[#64748B]">الحملات، العروض الجماعية، تتبع الشركاء، واختبار رسائل التواصل.</p>
+      <header className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">عروض {groupOffers.length + offers.length}</span>
+        <span className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#64748B]">حملات {campaigns.length}</span>
       </header>
 
-      <section aria-label="مؤشرات التسويق" className="grid grid-cols-3 border-y border-[#E4EAEE]">
-        {kpis.map((k, i) => (
-          <div key={k.label} className={`px-5 py-4 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />
+      <section aria-label="عروض للزبونات" className="grid grid-cols-3 gap-2">
+        {kpis.map((k) => (
+          <div key={k.label} className={`${card} px-3 py-3`}>
+            <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold text-[#64748B]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />
               {k.label}
             </p>
-            <p className="mt-2 text-[32px] font-light leading-none tabular-nums tracking-tight">{k.value}</p>
-            <p className="mt-2 text-[11px] text-[#94A3B8]">{k.note}</p>
-            <span className="mt-2 block h-[2px] w-10 rounded-full" style={{ background: k.accent }} />
+            <p className="mt-1.5 text-[22px] font-extrabold leading-none tabular-nums">{k.value}</p>
+            <p className="mt-1.5 hidden text-[11px] text-[#94A3B8] sm:block">{k.note}</p>
           </div>
         ))}
       </section>
@@ -170,16 +170,16 @@ const Marketing = () => {
         </div>
       </div>
 
-      <section className="rounded-lg border border-[#E4EAEE] bg-white p-4">
+      <section className={`${card} p-4`}>
         <h2 className="text-[15px] font-bold">نتائج الحملات</h2>
-        <p className="mt-1 text-[12px] text-[#64748B]">ملخص رسائل كل حملة من سجل الاسترجاع.</p>
-        {campaigns.length === 0 && <p className="mt-6 text-center text-[12.5px] text-[#94A3B8]">لا حملات بعد.</p>}
-        <ul className="mt-4 divide-y divide-[#E4EAEE]">
+        <p className="mt-1 text-[12px] text-[#64748B]">ملخص رسائل كل حملة لزبونات غابوا.</p>
+        {campaigns.length === 0 && <p className="mt-6 text-center text-[12.5px] text-[#94A3B8]">ما في حملات بعد.</p>}
+        <ul className="mt-4 space-y-2">
           {campaigns.map((c) => {
             const rows = messages.filter((x) => x.campaignId === c.id);
             const failed = rows.filter((x) => x.status === 'failed').length;
             return (
-              <li key={c.id} className="py-3">
+              <li key={c.id} className="rounded-2xl bg-[#F0FDF9] px-3.5 py-3">
                 <p className="font-bold">{c.name || 'حملة'}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <span className={chipSky}>رسائل {rows.length}</span>
@@ -190,7 +190,7 @@ const Marketing = () => {
           })}
         </ul>
         {campaigns.length > 0 && failedTotal > 0 && (
-          <p className="mt-3 text-[11px] text-[#94A3B8]">إجمالي رسائل فاشلة عبر كل الحملات: {failedTotal}</p>
+          <p className="mt-3 text-[11px] text-[#94A3B8]">كل الرسائل اللي فشلت: {failedTotal}</p>
         )}
       </section>
     </div>

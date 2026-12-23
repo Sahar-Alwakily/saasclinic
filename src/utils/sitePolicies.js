@@ -1,8 +1,8 @@
 export const SITE_POLICIES = [
-  { id: 'privacy', key: 'privacyPolicy', label: 'الخصوصية', placeholder: 'كيف تُستخدم بيانات العميلة ورقمها.' },
-  { id: 'refund', key: 'refundPolicy', label: 'الاسترجاع', placeholder: 'متى يُسترجع المبلغ أو الجلسة، ومتى لا.' },
-  { id: 'booking', key: 'bookingPolicy', label: 'الحجوزات', placeholder: 'تأكيد الموعد، الإلغاء، والتأخير.' },
-  { id: 'deposit', key: 'depositPolicy', label: 'العربون', placeholder: 'قيمة العربون ومتى يُحسب أو يُرد.' },
+  { id: 'privacy', key: 'privacyPolicy', label: 'بيانات الزبونة', placeholder: 'شو بتعملي برقم الزبونة ومعلوماتها.' },
+  { id: 'refund', key: 'refundPolicy', label: 'رجوع المصاري', placeholder: 'إيمتى بترجعي المصاري أو الجلسة، وإيمتى لا.' },
+  { id: 'booking', key: 'bookingPolicy', label: 'الحجز والإلغاء', placeholder: 'تأكيد الموعد، الإلغاء، والتأخير.' },
+  { id: 'deposit', key: 'depositPolicy', label: 'العربون', placeholder: 'قديش العربون وإيمتى بينخصم أو بيرجع.' },
 ];
 
 export function policyText(clinic, settings, item) {

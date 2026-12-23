@@ -94,7 +94,7 @@ const Reports = () => {
   const download = (kind) => {
     const ok = kind === 'files'
       ? openReportPdf({ title: 'ملفات العميلات وجلسات الختم', clinicName, html: filesReportHtml(report.files) })
-      : openReportPdf({ title: 'تقرير المواعيد والتسويق', clinicName, html: numbersReportHtml(report) });
+      : openReportPdf({ title: 'تقرير المواعيد والعروض', clinicName, html: numbersReportHtml(report) });
     if (!ok) toast.error('تعذّر تجهيز ملف الطباعة. أعيدي المحاولة واختاري حفظ كـ PDF.');
   };
 
@@ -226,7 +226,7 @@ const Reports = () => {
       </section>
 
       <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">التسويق</h2>
+        <h2 className="text-[15px] font-bold">عروض للزبونات</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <Fact label="حملات" value={`${marketing.campaigns} · نشطة ${marketing.active}`} />
           <Fact label="رسائل" value={`${marketing.sent} وصلت · ${marketing.failed} فشلت · ${marketing.read} قُرئت`} />

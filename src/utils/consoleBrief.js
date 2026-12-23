@@ -17,9 +17,9 @@ export const CONSOLE_PAGES = [
   { path: '/services', label: 'الخدمات', about: 'جلسات العيادة: الاسم والمدة والمختصة' },
   { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات العميلات' },
   { path: '/website', label: 'موقع العيادة', about: 'معلومات الصفحة والمدونة وإظهارها أو إخفاؤها' },
-  { path: '/assistant', label: 'وَرَفَ الذكية', about: 'شات الكونسول ووارد واتساب المسجّل', cap: 'assistant' },
-  { path: '/winback', label: 'استرجاع العميلات', about: 'حملات العودة وحد التواصل', cap: 'winback' },
-  { path: '/marketing', label: 'التسويق', about: 'حملات، كوبونات', cap: 'marketing' },
+  { path: '/assistant', label: 'مساعدة ذكية', about: 'محادثات الزبونات عالواتساب', cap: 'assistant' },
+  { path: '/winback', label: 'زبونات غابوا', about: 'حملات الرجوع وأكثر رسائل بالشهر', cap: 'winback' },
+  { path: '/marketing', label: 'عروض للزبونات', about: 'حملات وعروض وكوبونات', cap: 'marketing' },
   { path: '/website?tab=blog', label: 'المدونة', about: 'مقالات الموقع وإظهارها أو إخفاؤها' },
   { path: '/products?tab=orders', label: 'طلبيات المنتجات', about: 'طلبات متجر المنتجات' },
       { path: '/reports', label: 'التقارير', about: 'حضور وحجوزات من السجل' },
@@ -344,8 +344,8 @@ export function spokenLocal(brief, question = '', history = []) {
           ? `1) ${t.gaps.length} شاغر بلا زبونات بدون موعد — سجّلي أسماء بدون موعد حتى ينملوا.`
           : '1) اليوم ما في شاغر محسوب؛ الزباين الجدد بينحجزوا من رابط الصفحة العامة.',
       hasPage(brief, '/winback')
-        ? '2) الاسترجاع: عميلات بلا زيارة 90 يوماً — هاد رجوع مش جمهور جديد.'
-        : '2) الاسترجاع مقفل على الباقة — رجوع العميلات من الفوترة إذا فتحتيه.',
+        ? '2) زبونات غابوا: بلا زيارة 90 يوم — هدول رجوع مش زبونات جداد.'
+        : '2) زبونات غابوا مقفلة على الباقة — بتفتح من الفوترة.',
       site.url
         ? `3) رابط الحجز العام: ${site.url}${missing.length ? ` — ناقص بالصفحة: ${missing.join('، ')}.` : ' — كمّلي الواتساب والوصف إذا ناقصين حتى يسهل الحجز.'}`
         : '3) افتحي موقع العيادة وقدّمي طلب تصميم حتى يصير رابط الحجز جاهز.',
@@ -354,7 +354,7 @@ export function spokenLocal(brief, question = '', history = []) {
       { path: '/ops', label: 'التشغيل' },
       { path: '/website', label: 'صفحة الحجز' },
     ];
-    if (hasPage(brief, '/winback')) links.push({ path: '/winback', label: 'الاسترجاع' });
+    if (hasPage(brief, '/winback')) links.push({ path: '/winback', label: 'زبونات غابوا' });
     return { answer: lines.join('\n'), links: uniqueLinks(links) };
   }
 
@@ -418,10 +418,10 @@ export function spokenLocal(brief, question = '', history = []) {
     if (t.pending?.length) { bits.push(`${t.pending.length} معلّق — أكّديهم من الحجوزات`); links.push({ path: '/appointments', label: 'الحجوزات' }); }
     if (t.gaps?.length && waiting) { bits.push(`${t.gaps.length} شاغر مقابل ${waiting} في الانتظار — أول من يقبل من التشغيل`); links.push({ path: '/ops', label: 'التشغيل' }); }
     else if (t.gaps?.length) { bits.push(`${t.gaps.length} شاغر وما في زبونات بدون موعد`); links.push({ path: '/ops', label: 'التشغيل' }); }
-    if (t.failed?.length) { bits.push(`${t.failed.length} رسالة فشلت`); links.push({ path: '/winback', label: 'الاسترجاع' }); }
+    if (t.failed?.length) { bits.push(`${t.failed.length} رسالة فشلت`); links.push({ path: '/winback', label: 'زبونات غابوا' }); }
   }
   if (kind === 'winback') {
-    bits.push(hasPage(brief, '/winback') ? 'الاسترجاع للي انقطعوا 90 يوماً من الملف.' : 'الاسترجاع مقفل على الباقة.');
+    bits.push(hasPage(brief, '/winback') ? 'زبونات غابوا للي انقطعوا 90 يوم.' : 'زبونات غابوا مقفلة على الباقة.');
     links.push({ path: hasPage(brief, '/winback') ? '/winback' : '/billing', label: hasPage(brief, '/winback') ? 'الاسترجاع' : 'الباقات' });
   }
   if (kind === 'site') {
@@ -495,7 +495,7 @@ export function localConsoleAnswer(question, brief) {
     if (t.noshowToday.length) lines.push(`غياب اليوم ${t.noshowToday.length}`);
     links.push({ path: '/appointments', label: 'حضور' });
   } else if (kind === 'winback') {
-    if (!hasPage(brief, '/winback')) { lines.push('الاسترجاع مقفل على الباقة'); links.push({ path: '/billing', label: 'باقات' }); }
+    if (!hasPage(brief, '/winback')) { lines.push('زبونات غابوا مقفلة على الباقة'); links.push({ path: '/billing', label: 'باقات' }); }
     else { lines.push('انقطاع 90 يوماً → استرجاع'); links.push({ path: '/winback', label: 'استرجاع' }); }
   } else if (kind === 'site') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);

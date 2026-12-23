@@ -16,12 +16,12 @@ import {
 import { deliverUtilityNotice } from '../utils/sendClinicWaReminder';
 import { canUseWaMeFallback } from '../utils/waFallback';
 
-const field = 'w-full rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px] outline-none focus:border-[#0FA3A3]';
-const card = 'rounded-lg border border-[#E4EAEE] bg-white';
-const primaryBtn = 'inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-2 text-[12.5px] font-bold text-white hover:bg-[#047857]';
-const pillActive = 'shrink-0 rounded-full border border-[#C6EEEE] bg-[#ECFEFF] px-3 py-1.5 text-[11.5px] font-bold text-[#0E7490]';
-const pillIdle = 'shrink-0 rounded-full border border-[#E4EAEE] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3]';
-const ghost = 'inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-3 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]';
+const field = 'w-full rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3.5 py-2.5 text-[13px] outline-none focus:border-[#059669]';
+const card = 'rounded-3xl border border-[#E7F5EE] bg-white shadow-[0_2px_12px_rgba(5,150,105,0.06)]';
+const primaryBtn = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3.5 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] sm:text-[12.5px]';
+const pillActive = 'flex-1 whitespace-nowrap rounded-full bg-[#059669] px-2 py-2 text-[12px] font-bold text-white sm:flex-none sm:px-4';
+const pillIdle = 'flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-bold text-[#64748B] transition hover:text-[#047857] sm:flex-none sm:px-4';
+const ghost = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D1FAE5] bg-white px-3.5 py-2 text-[12px] font-bold text-[#334155] transition hover:border-[#059669] hover:text-[#047857] sm:text-[12.5px]';
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-bold text-[#047857]';
 const chipGold = 'rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[10px] font-bold text-[#B45309]';
 const chipMuted = 'rounded-full border border-[#E4EAEE] bg-[#F4F7F8] px-2.5 py-0.5 text-[10px] font-bold text-[#64748B]';
@@ -35,7 +35,7 @@ const MAIN_TABS = [
 
 const ADVANCED_SECTIONS = [
   { id: 'offers', label: 'العروض' },
-  { id: 'auto', label: 'إرسال تلقائي' },
+  { id: 'auto', label: 'يبعت لحاله' },
   { id: 'advanced', label: 'مجموعات وأدوات' },
 ];
 
@@ -45,25 +45,25 @@ function starsForChance(pct) {
 }
 
 function journeyStatusBadge(j) {
-  if (j.upcoming?.length) return { label: 'موعد قادم', accent: '#B45309', chip: chipGold };
+  if (j.upcoming?.length) return { label: 'عندها موعد', accent: '#B45309', chip: chipGold };
   if (j.doNotContact) return { label: 'ما منبعتلها', accent: '#94A3B8', chip: chipMuted };
-  if (j.holdout) return { label: 'للمقارنة', accent: '#94A3B8', chip: chipMuted };
-  if (!j.eligible) return { label: 'وصلنا الحد', accent: '#DC2626', chip: chipRose };
+  if (j.holdout) return { label: 'للمقارنة بس', accent: '#94A3B8', chip: chipMuted };
+  if (!j.eligible) return { label: 'وصلت حد الرسائل', accent: '#DC2626', chip: chipRose };
   return { label: 'جاهزة', accent: '#059669', chip: chipMint };
 }
 
 function campaignAccent(status) {
   if (status === 'active') return '#059669';
-  if (status === 'review') return '#0FA3A3';
+  if (status === 'review') return '#059669';
   if (status === 'paused') return '#B45309';
   return '#94A3B8';
 }
 
 function campaignStatusLabel(status) {
-  if (status === 'review') return 'مسودة';
+  if (status === 'review') return 'لسا ما انبعتت';
   if (status === 'active') return 'شغالة';
-  if (status === 'paused') return 'متوقفة مؤقتاً';
-  if (status === 'stopped') return 'متوقفة';
+  if (status === 'paused') return 'واقفة شوي';
+  if (status === 'stopped') return 'واقفة';
   return status || '—';
 }
 
@@ -93,7 +93,7 @@ const Winback = () => {
   const [optOuts, setOptOuts] = useState({});
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState({});
-  const [draftName, setDraftName] = useState('حملة استرجاع');
+  const [draftName, setDraftName] = useState('حملة رجوع');
   const [draftChannel, setDraftChannel] = useState('whatsapp');
   const [draftOffer, setDraftOffer] = useState('');
   const [draftVariant, setDraftVariant] = useState(true);
@@ -178,9 +178,9 @@ const Winback = () => {
   const selectedJourneys = ranked.filter((j) => selected[j.phoneKey]);
 
   const contactWhatsApp = (journey) => {
-    if (journey.doNotContact) return toast.info('هذه العميلة طلبت عدم التواصل');
+    if (journey.doNotContact) return toast.info('هي طلبت ما نبعتلها');
     const digits = waDigits(journey.phone);
-    if (!digits) return toast.error('لا يوجد رقم واتساب');
+    if (!digits) return toast.error('ما في رقم واتساب');
     const clinic = clinicInfo?.name || 'العيادة';
     const text = `مرحبا ${journey.displayName}، معكِ ${clinic}. مرّ وقت على آخر زيارة، وحابين نحجزلكِ موعد لما يناسبك.`;
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
@@ -188,7 +188,7 @@ const Winback = () => {
 
   const bulkWhatsAppReady = () => {
     const list = ranked.filter((j) => j.eligible && !j.doNotContact);
-    if (!list.length) return toast.info('ما في عميلات جاهزين نبعتلهم اليوم');
+    if (!list.length) return toast.info('ما في زبونات جاهزات اليوم');
     list.slice(0, 5).forEach((j) => contactWhatsApp(j));
     if (list.length > 5) toast.info(`فُتح واتساب لـ 5 — الباقي ${list.length - 5} من القائمة`);
   };
@@ -201,12 +201,12 @@ const Winback = () => {
 
   const saveSettings = async () => {
     await set(ref(database, clinicPath('winbackSettings')), settingsForm);
-    toast.success('تم حفظ قواعد العيادة');
+    toast.success('تسجلت القواعد');
   };
 
   const saveOffer = async (e) => {
     e.preventDefault();
-    if (!offerForm.title) return toast.error('اسم العرض مطلوب');
+    if (!offerForm.title) return toast.error('اكتبي اسم العرض');
     const r = push(ref(database, clinicPath('winbackOffers')));
     await set(r, {
       ...offerForm,
@@ -214,7 +214,7 @@ const Winback = () => {
       usedBy: {},
       createdAt: Date.now(),
     });
-    toast.success('تم إنشاء العرض — بانتظار الاعتماد');
+    toast.success('انعمل العرض — ناطر موافقة');
     setOfferForm({ title: '', discountType: 'percent', value: 10, expiresAt: '', serviceId: '' });
   };
 
@@ -222,15 +222,15 @@ const Winback = () => {
     try {
       const fn = httpsCallable(functions, 'approveWinbackOffer');
       const res = await fn({ clinicId, offerId: offer.id });
-      if (res.data?.ok) toast.success(res.data.alreadyApproved ? 'العرض معتمد مسبقاً' : 'تم اعتماد العرض');
+      if (res.data?.ok) toast.success(res.data.alreadyApproved ? 'العرض موافق عليه أصلاً' : 'توافق عالعرض');
     } catch (err) {
-      toast.error(err.message || 'تعذّر اعتماد العرض');
+      toast.error(err.message || 'ما توافق عالعرض، جربي كمان');
     }
   };
 
   const createCampaign = async (status = 'review') => {
     const targets = (selectedJourneys.length ? selectedJourneys : ranked).filter((j) => j.eligible);
-    if (!targets.length) return toast.error('لا توجد عميلات مؤهلات في القائمة');
+    if (!targets.length) return toast.error('ما في زبونات جاهزات بالقائمة');
     const holdout = lapsed.filter((j) => j.holdout && !j.doNotContact).map((j) => j.phoneKey);
     const r = push(ref(database, clinicPath('winbackCampaigns')));
     await set(r, {
@@ -246,7 +246,7 @@ const Winback = () => {
     const nextSel = {};
     targets.forEach((j) => { nextSel[j.phoneKey] = true; });
     setSelected(nextSel);
-    toast.success(status === 'review' ? 'أُنشئت الحملة للمراجعة' : 'تم الحفظ');
+    toast.success(status === 'review' ? 'انعملت الحملة، شوفيها قبل الإرسال' : 'تسجلت');
     setShowNewCampaign(false);
     setTab('campaigns');
   };
@@ -255,7 +255,7 @@ const Winback = () => {
     if (campaign.status === 'active') return;
     const offer = offers.find((o) => o.id === campaign.offerId);
     if (offer && (!offer.adminApproved || (offer.expiresAt && new Date(offer.expiresAt) < new Date()))) {
-      return toast.error('العرض غير صالح أو غير موافق عليه');
+      return toast.error('العرض مو جاهز أو لسا ما توافق عليه');
     }
     const targets = journeys.filter((j) => (campaign.targetIds || []).includes(j.phoneKey));
     const now = Date.now();
@@ -285,19 +285,19 @@ const Winback = () => {
       });
     }));
     await update(ref(database, clinicPath(`winbackCampaigns/${campaign.id}`)), { status: 'active', launchedAt: now });
-    toast.success('الحملة نشطة. راجعي الرسائل وأرسلي عبر القناة المصرّح بها.');
+    toast.success('الحملة شغالة. شوفي الرسائل وابعتيها.');
   };
 
   const sendMessage = async (msg) => {
     const campaign = campaigns.find((c) => c.id === msg.campaignId);
-    if (campaign && ['stopped', 'paused'].includes(campaign.status)) return toast.error('الحملة متوقفة');
+    if (campaign && ['stopped', 'paused'].includes(campaign.status)) return toast.error('الحملة واقفة');
     const journey = journeys.find((j) => j.phoneKey === msg.phoneKey);
     if (journey?.doNotContact || journey?.winbackOptOut) {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out' });
-      return toast.info('أُوقف الإرسال: العميلة طلبت عدم التواصل');
+      return toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
     }
     if (['sent', 'delivered', 'read'].includes(msg.status) && !msg.forceReminder) {
-      return toast.info('تم الإرسال مسبقاً — لن نكرر الرسالة');
+      return toast.info('انبعتت قبل — ما منكررها');
     }
     const ch = msg.channel || 'whatsapp';
     if (ch === 'whatsapp' && settings.channels.whatsapp) {
@@ -307,7 +307,7 @@ const Winback = () => {
         toPhone: msg.phone,
         idempotencyKey: msg.id,
         vars: {
-          1: msg.name || 'عميلتنا',
+          1: msg.name || 'زبونتنا',
           2: clinicInfo?.name || 'العيادة',
           3: campaign?.title || 'زيارة سابقة',
           4: `${window.location.origin}/book/${clinicId}`,
@@ -315,7 +315,7 @@ const Winback = () => {
       });
       if (notice.skipped === 'opt_out') {
         await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out', attempt: (msg.attempt || 0) + 1 });
-        return toast.info('أُوقف الإرسال: العميلة طلبت عدم التواصل');
+        return toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
       }
       if (!notice.ok) {
         const manual = canUseWaMeFallback(notice);
@@ -327,12 +327,12 @@ const Winback = () => {
           lastError: notice.error || notice.skipped || 'provider_unavailable',
           attempt: (msg.attempt || 0) + 1,
         });
-        return toast.info(manual ? 'فُتح واتساب — سجّلي الحالة بعد الإرسال' : 'لم يُرسل القالب — راجعي الاعتماد أو حالة مزوّد الإرسال');
+        return toast.info(manual ? 'انفتح واتساب — سجلي شو صار بعد الإرسال' : 'ما انبعتت الرسالة — شوفي موافقتها');
       }
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'sent', sentAt: Date.now(), attempt: (msg.attempt || 0) + 1, channelResult: 'template' });
-      toast.success('أُرسل قالب المتابعة المعتمد');
+      toast.success('انبعتت رسالة المتابعة');
     } else {
-      toast.error('هذه القناة غير مفعّلة أو غير متصلة');
+      toast.error('هالطريقة مو شغالة');
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'failed', lastError: 'channel-disabled', attempt: (msg.attempt || 0) + 1, nextRetryAt: Date.now() + 3600000 });
     }
   };
@@ -347,11 +347,11 @@ const Winback = () => {
   const markStatus = (msg, status) => update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status, [`${status}At`]: Date.now() });
 
   const sendReminder = async (msg) => {
-    if (!settings.reminderEnabled) return toast.info('التذكير الثاني غير مفعّل في سياسة العيادة');
-    if (msg.reminderSent) return toast.info('تم إرسال تذكير واحد مسبقاً');
+    if (!settings.reminderEnabled) return toast.info('التذكير الثاني مو شغال بالقواعد');
+    if (msg.reminderSent) return toast.info('انبعت تذكير قبل');
     const launched = campaigns.find((c) => c.id === msg.campaignId)?.launchedAt || msg.sentAt || 0;
     const wait = Number(settings.reminderAfterDays || 3) * 86400000;
-    if (Date.now() - launched < wait) return toast.info('لم يمر زمن سياسة التذكير بعد');
+    if (Date.now() - launched < wait) return toast.info('لسا ما مرق وقت التذكير');
     if (msg.booked || msg.stoppedReason) return;
     await sendMessage({ ...msg, forceReminder: true, status: 'queued' });
     await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { reminderSent: true });
@@ -361,14 +361,14 @@ const Winback = () => {
     await update(ref(database, clinicPath(`winbackCampaigns/${id}`)), { status: 'stopped', stoppedAt: Date.now() });
     const open = messages.filter((m) => m.campaignId === id && ['queued', 'failed'].includes(m.status));
     await Promise.all(open.map((m) => update(ref(database, clinicPath(`winbackMessages/${m.id}`)), { status: 'stopped', stoppedReason: 'campaign-stopped' })));
-    toast.success('أُوقفت الحملة');
+    toast.success('وقفت الحملة');
   };
 
   const handoff = async (msg) => {
     const r = push(ref(database, clinicPath('winbackInbox')));
     await set(r, { messageId: msg.id, name: msg.name, phone: msg.phone, body: msg.body, createdAt: Date.now(), status: 'open' });
     await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { replied: true, handedOff: true });
-    toast.success('حُوّل لاستقبال العيادة');
+    toast.success('راحت للموظفة');
   };
 
   const optOut = async (journey) => {
@@ -376,7 +376,7 @@ const Winback = () => {
     if (journey.customerId) {
       await update(ref(database, clinicPath(`customers/${journey.customerId}`)), { winbackOptOut: true, doNotContact: true, optOutAt: Date.now() });
     }
-    toast.success('سُجّل الانسحاب ولن تُرسل رسائل');
+    toast.success('وقفنا رسائلها');
   };
 
   const applySegment = (seg) => {
@@ -384,7 +384,7 @@ const Winback = () => {
     ranked.filter((j) => seg.phones.includes(j.phoneKey)).forEach((j) => { next[j.phoneKey] = true; });
     setSelected(next);
     setTab('who');
-    toast.info('شُحنت المجموعة للمراجعة');
+    toast.info('جهزت المجموعة، شوفيها');
   };
 
   if (loading) {
@@ -395,27 +395,23 @@ const Winback = () => {
   const returnedThisMonth = appointments.filter((a) => (a.createdAt || 0) >= monthStart && a.campaignId).length;
 
   const whoKpis = [
-    { label: 'غائبين', value: String(lapsed.length), note: 'لم يزرن المركز منذ فترة.', accent: '#B45309' },
-    { label: 'جاهزات', value: String(ranked.length), note: 'ويمكنكِ إرسال الرسائل إليهن اليوم', accent: '#059669' },
-    { label: 'عدنَ خلال هذا الشهر', value: String(returnedThisMonth), note: 'حجزوا موعد من جديد', accent: '#0FA3A3' },
+    { label: 'غابوا', value: String(lapsed.length), note: 'ما إجوا من فترة', accent: '#B45309' },
+    { label: 'جاهزات', value: String(ranked.length), note: 'بينبعتلهم اليوم', accent: '#059669' },
+    { label: 'رجعوا', value: String(returnedThisMonth), note: 'حجزوا هالشهر', accent: '#059669' },
   ];
 
   return (
     <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">التواصل والعودة</p>
-          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">استعيدي عميلاتك المنقطعات عن الزيارة!</h1>
-          <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-[#64748B]">تابعي سجل الزيارات، وتعرّفي على العميلات اللاتي غبن عن مواعيدهن، وأرسلي لهن رسائل عبر واتساب، وتابعي نتائج حملاتك التسويقية بسهولة.</p>
-        </div>
+      <header className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">غابوا {lapsed.length}</span>
         <button type="button" onClick={() => setAdvancedOpen(true)} className={ghost}>
-          <FaCog className="text-[12px] text-[#0FA3A3]" />
-          إعدادات متقدمة
+          <FaCog className="text-[12px] text-[#059669]" />
+          إعدادات
         </button>
       </header>
 
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="flex gap-1 rounded-full border border-[#E7F5EE] bg-white p-1 shadow-[0_2px_12px_rgba(5,150,105,0.06)] sm:inline-flex">
         {MAIN_TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)} className={tab === t.id ? pillActive : pillIdle}>{t.label}</button>
         ))}
@@ -423,51 +419,49 @@ const Winback = () => {
 
       {tab === 'who' && (
         <div className="space-y-4">
-          <section aria-label="ملخص سريع" className="grid grid-cols-3 border-y border-[#E4EAEE]">
-            {whoKpis.map((k, i) => (
-              <div key={k.label} className={`px-5 py-4 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
-                <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]">
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />
+          <section aria-label="ملخص سريع" className="grid grid-cols-3 gap-2">
+            {whoKpis.map((k) => (
+              <div key={k.label} className={`${card} px-3 py-3`}>
+                <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold text-[#64748B]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />
                   {k.label}
                 </p>
-                <p className="mt-2 text-[32px] font-light leading-none tabular-nums tracking-tight">{k.value}</p>
-                <p className="mt-2 text-[11px] text-[#94A3B8]">{k.note}</p>
-                <span className="mt-2 block h-[2px] w-10 rounded-full" style={{ background: k.accent }} />
+                <p className="mt-1.5 text-[22px] font-extrabold leading-none tabular-nums">{k.value}</p>
+                <p className="mt-1.5 hidden text-[11px] text-[#94A3B8] sm:block">{k.note}</p>
               </div>
             ))}
           </section>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-nowrap gap-2">
             <button type="button" onClick={bulkWhatsAppReady} className={primaryBtn}>
-              <FaWhatsapp /> ابعثِ واتساب
+              <FaWhatsapp /> ابعتي واتساب للجاهزات
             </button>
             <button
               type="button"
               onClick={() => { prepareCampaignTargets(); setShowNewCampaign(true); setTab('campaigns'); }}
               className={ghost}
             >
-              حمّلي الجاهزين لحملة
+              جهزي حملة
             </button>
           </div>
 
           <div className="space-y-2">
             <p className="text-[13px] font-bold text-[#334155]">
-              الغائبات عن العيادة <span className="font-medium text-[#94A3B8]">{lapsed.length}</span>
+              زبونات غابوا <span className="font-medium text-[#94A3B8]">{lapsed.length}</span>
             </p>
             {lapsed.length === 0 && (
-              <div className="rounded-xl border border-[#E4EAEE] bg-white p-10 text-center text-[13px] text-[#64748B]">
-                ما في عميلات غائبين حسب مدة العيادة.
+              <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
+                ما في زبونات غابوا هسا.
               </div>
             )}
             {lapsed.map((j) => {
               const st = journeyStatusBadge(j);
               const initials = String(j.displayName || '?').trim().charAt(0);
               return (
-                <article key={j.phoneKey} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-3 transition-colors hover:border-[#CBD5E1]">
-                  <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: st.accent }} />
-                  <div className="flex flex-wrap items-start justify-between gap-3 ps-1.5">
+                <article key={j.phoneKey} className={`${card} px-3.5 py-3.5`}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#F4F7F8] text-[12px] font-extrabold text-[#0E7490]">{initials}</span>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[13px] font-extrabold text-[#047857]">{initials}</span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-[13px] font-bold text-[#0F172A]">{j.displayName}</h3>
@@ -475,7 +469,7 @@ const Winback = () => {
                         </div>
                         <p className="mt-0.5 text-[11px] text-[#64748B]" dir="ltr">{j.phone}</p>
                         {j.customerId && (
-                          <Link className="mt-1 inline-block text-[11px] font-bold text-[#0E7490] hover:underline" to={`/customers/${j.customerId}`}>الملف</Link>
+                          <Link className="mt-1 inline-block text-[11px] font-bold text-[#047857] hover:underline" to={`/customers/${j.customerId}`}>افتحي ملفها</Link>
                         )}
                       </div>
                     </div>
@@ -483,19 +477,19 @@ const Winback = () => {
                       <button type="button" onClick={() => contactWhatsApp(j)} className={ghost}>
                         <FaWhatsapp className="text-[#059669]" /> واتساب
                       </button>
-                      <button type="button" onClick={() => optOut(j)} className="inline-flex h-8 items-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 text-[11.5px] font-bold text-[#B91C1C]">
-                        <FaBan className="text-[10px]" /> انسحاب
+                      <button type="button" onClick={() => optOut(j)} className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 text-[11.5px] font-bold text-[#B91C1C]">
+                        <FaBan className="text-[10px]" /> وقفي رسائلها
                       </button>
                     </div>
                   </div>
-                  <div className="mt-3 grid gap-3 border-t border-[#EDF1F4] pt-3 ps-1.5 sm:grid-cols-2">
-                    <div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-2xl bg-[#F0FDF9] px-3 py-2">
                       <p className="text-[11px] text-[#94A3B8]">آخر زيارة</p>
-                      <p className="mt-1 text-[13px] font-bold text-[#334155]">من {j.daysSince} يوم</p>
+                      <p className="mt-0.5 text-[13px] font-bold text-[#334155]">من {j.daysSince} يوم</p>
                     </div>
-                    <div>
+                    <div className="rounded-2xl bg-[#F0FDF9] px-3 py-2">
                       <p className="text-[11px] text-[#94A3B8]">آخر خدمة</p>
-                      <p className="mt-1 text-[13px] font-bold text-[#334155]">{j.lastService || '—'}</p>
+                      <p className="mt-0.5 text-[13px] font-bold text-[#334155]">{j.lastService || '—'}</p>
                     </div>
                   </div>
                 </article>
@@ -505,13 +499,12 @@ const Winback = () => {
 
           {ranked.length > 0 && (
             <div className={`${card} p-4`}>
-              <h3 className="text-[15px] font-bold text-[#0F172A]">أولوية للتواصل اليوم</h3>
-              <p className="mt-1 text-[12px] text-[#64748B]">مرتّبين حسب فرصة ترجع.</p>
+              <h3 className="text-[15px] font-bold text-[#0F172A]">ابعتي لهدول اليوم</h3>
+              <p className="mt-1 text-[12px] text-[#64748B]">الأقرب يرجعوا أول.</p>
               <ul className="mt-3 space-y-2">
                 {ranked.map((j) => (
-                  <li key={j.phoneKey} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-3">
-                    <span className="absolute inset-y-0 start-0 w-[3px] bg-[#059669]" />
-                    <div className="flex flex-wrap items-center justify-between gap-2 ps-1.5">
+                  <li key={j.phoneKey} className="rounded-2xl bg-[#F0FDF9] px-3.5 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-[13px] font-bold">{j.displayName}</p>
                         <p className="text-[11px] text-[#64748B]">
@@ -520,7 +513,7 @@ const Winback = () => {
                       </div>
                       <div className="flex gap-2">
                         <button type="button" onClick={() => contactWhatsApp(j)} className={ghost}><FaWhatsapp className="text-[#059669]" /> واتساب</button>
-                        <button type="button" onClick={() => optOut(j)} className="text-[11px] font-bold text-[#B91C1C]">انسحاب</button>
+                        <button type="button" onClick={() => optOut(j)} className="whitespace-nowrap text-[11px] font-bold text-[#B91C1C]">وقفي رسائلها</button>
                       </div>
                     </div>
                   </li>
@@ -534,11 +527,11 @@ const Winback = () => {
       {tab === 'campaigns' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] font-bold text-[#334155]">الحملات النشطة والمسودات</p>
+            <p className="text-[13px] font-bold text-[#334155]">حملاتك</p>
             <button
               type="button"
               onClick={() => { setShowNewCampaign((v) => !v); if (!showNewCampaign) prepareCampaignTargets(); }}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#047857]"
+              className={primaryBtn}
             >
               <FaPlus className="text-[11px]" /> حملة جديدة
             </button>
@@ -552,7 +545,7 @@ const Winback = () => {
                 <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className={`${field} mt-1`} />
               </label>
               <label className="block text-[12px] font-bold text-[#64748B]">
-                طريقة التواصل
+                كيف تبعتي
                 <select value={draftChannel} onChange={(e) => setDraftChannel(e.target.value)} className={`${field} mt-1`}>
                   <option value="whatsapp">واتساب</option>
                   {settings.channels.sms && <option value="sms">رسالة نصية</option>}
@@ -560,7 +553,7 @@ const Winback = () => {
                 </select>
               </label>
               <label className="block text-[12px] font-bold text-[#64748B]">
-                عرض اختياري
+                عرض معها
                 <select value={draftOffer} onChange={(e) => setDraftOffer(e.target.value)} className={`${field} mt-1`}>
                   <option value="">بدون عرض</option>
                   {offers.filter((o) => o.adminApproved).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
@@ -570,12 +563,12 @@ const Winback = () => {
                 <input type="checkbox" checked={draftVariant} onChange={(e) => setDraftVariant(e.target.checked)} />
                 جربي رسالتين وشوفي أي وحدة أحسن
               </label>
-              <button type="button" onClick={() => createCampaign('review')} className={primaryBtn}>حفظ الحملة</button>
+              <button type="button" onClick={() => createCampaign('review')} className={primaryBtn}>احفظي الحملة</button>
             </div>
           )}
 
           {campaigns.length === 0 && !showNewCampaign && (
-            <div className="rounded-xl border border-[#E4EAEE] bg-white p-10 text-center text-[13px] text-[#64748B]">
+            <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
               ما في حملات بعد. اضغطي «حملة جديدة».
             </div>
           )}
@@ -584,22 +577,21 @@ const Winback = () => {
             const campMsgs = messages.filter((m) => m.campaignId === c.id);
             const accent = campaignAccent(c.status);
             return (
-              <article key={c.id} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white p-4">
-                <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: accent }} />
-                <div className="mb-3 flex flex-wrap items-start justify-between gap-2 ps-1">
+              <article key={c.id} className={`${card} p-4`}>
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-[16px] font-bold text-[#0F172A]">{c.name}</h3>
-                      <span className={c.status === 'active' ? chipMint : c.status === 'review' ? 'rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1]' : chipGold}>{campaignStatusLabel(c.status)}</span>
+                      <span className={c.status === 'active' ? chipMint : c.status === 'review' ? chipMint : chipGold}>{campaignStatusLabel(c.status)}</span>
                     </div>
                     <p className="mt-1 text-[12px] text-[#64748B]">
-                      {channelLabel(c.channel)} · عدد اللي رح نبعتلهم {(c.targetIds || []).length}
+                      {channelLabel(c.channel)} · رح نبعتلهم {(c.targetIds || []).length}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {c.status === 'review' && (
                       <button type="button" onClick={() => launchCampaign(c)} className={primaryBtn}>
-                        <FaPlay className="text-[10px]" /> ابدئي الإرسال
+                        <FaPlay className="text-[10px]" /> ابعتي هسا
                       </button>
                     )}
                     {c.status === 'active' && (
@@ -608,7 +600,7 @@ const Winback = () => {
                         onClick={() => update(ref(database, clinicPath(`winbackCampaigns/${c.id}`)), { status: 'paused' })}
                         className={ghost}
                       >
-                        <FaPause className="text-[10px]" /> إيقاف مؤقت
+                        <FaPause className="text-[10px]" /> وقفيها شوي
                       </button>
                     )}
                     {c.status === 'paused' && (
@@ -617,12 +609,12 @@ const Winback = () => {
                         onClick={() => update(ref(database, clinicPath(`winbackCampaigns/${c.id}`)), { status: 'active' })}
                         className={primaryBtn}
                       >
-                        <FaPlay className="text-[10px]" /> متابعة
+                        <FaPlay className="text-[10px]" /> كملي
                       </button>
                     )}
                     {c.status !== 'stopped' && (
-                      <button type="button" onClick={() => stopCampaign(c.id)} className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-bold text-[#B91C1C]">
-                        <FaStop className="text-[10px]" /> إيقاف نهائي
+                      <button type="button" onClick={() => stopCampaign(c.id)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-bold text-[#B91C1C]">
+                        <FaStop className="text-[10px]" /> وقفيها خالص
                       </button>
                     )}
                   </div>
@@ -648,11 +640,11 @@ const Winback = () => {
 
           {inbox.filter((i) => i.status === 'open').length > 0 && (
             <div className={`${card} p-4`}>
-              <h3 className="text-[15px] font-bold text-[#0F172A]">محادثات محوّلة للموظفة</h3>
+              <h3 className="text-[15px] font-bold text-[#0F172A]">بدها رد من الموظفة</h3>
               {inbox.filter((i) => i.status === 'open').map((i) => (
                 <div key={i.id} className="flex justify-between py-2 text-[13px]">
                   <span>{i.name} — {i.phone}</span>
-                  <button type="button" onClick={() => update(ref(database, clinicPath(`winbackInbox/${i.id}`)), { status: 'done' })} className="text-[11px] font-bold text-[#047857]">تم</button>
+                  <button type="button" onClick={() => update(ref(database, clinicPath(`winbackInbox/${i.id}`)), { status: 'done' })} className="rounded-full bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold text-[#047857]">خلصت</button>
                 </div>
               ))}
             </div>
@@ -699,9 +691,8 @@ function MessageRow({
   msg, msgMenuOpen, setMsgMenuOpen, sendMessage, retryFailed, markStatus, sendReminder, handoff,
 }) {
   return (
-    <div className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white p-3 text-[13px]">
-      <span className="absolute inset-y-0 start-0 w-[3px] bg-[#0FA3A3]" />
-      <div className="flex flex-wrap items-center justify-between gap-2 ps-1.5">
+    <div className="rounded-2xl bg-[#F0FDF9] p-3 text-[13px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-bold text-[#0F172A]">{msg.name}</p>
           <p className="text-[11px] text-[#64748B]">{variantLabel(msg.variant)}</p>
@@ -709,18 +700,18 @@ function MessageRow({
         <div className="flex flex-wrap items-center gap-2">
           {msg.status === 'queued' && (
             <button type="button" onClick={() => sendMessage(msg)} className={primaryBtn}>
-              <FaPaperPlane className="text-[10px]" /> إرسال
+              <FaPaperPlane className="text-[10px]" /> ابعتي
             </button>
           )}
           {msg.status === 'failed' && (
             <button type="button" onClick={() => retryFailed(msg)} className={ghost}>
-              <FaSync className="text-[10px]" /> إعادة
+              <FaSync className="text-[10px]" /> جربي كمان
             </button>
           )}
           {msg.status === 'sent' && (
             <>
               <button type="button" onClick={() => markStatus(msg, 'delivered')} className={ghost}>وصلت</button>
-              <button type="button" onClick={() => markStatus(msg, 'read')} className={ghost}>قُرئت</button>
+              <button type="button" onClick={() => markStatus(msg, 'read')} className={ghost}>قرأتها</button>
             </>
           )}
           <div className="relative">
@@ -728,16 +719,16 @@ function MessageRow({
               type="button"
               aria-label="خيارات إضافية"
               onClick={() => setMsgMenuOpen(msgMenuOpen === msg.id ? null : msg.id)}
-              className="rounded-lg border border-[#E4EAEE] bg-white px-2 py-2 text-[#64748B]"
+              className="rounded-full border border-[#D1FAE5] bg-white px-2.5 py-2 text-[#64748B]"
             >
               <FaEllipsisV />
             </button>
             {msgMenuOpen === msg.id && (
-              <div className="absolute end-0 z-10 mt-1 min-w-[160px] rounded-lg border border-[#E4EAEE] bg-white p-1 shadow-lg">
+              <div className="absolute end-0 z-10 mt-1 min-w-[160px] rounded-2xl border border-[#E7F5EE] bg-white p-1 shadow-lg">
                 {msg.status === 'sent' && (
-                  <button type="button" onClick={() => { sendReminder(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">تذكير مرة ثانية</button>
+                  <button type="button" onClick={() => { sendReminder(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">ذكريها كمان</button>
                 )}
-                <button type="button" onClick={() => { handoff(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">حوّليها للموظفة</button>
+                <button type="button" onClick={() => { handoff(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">خلي الموظفة ترد</button>
               </div>
             )}
           </div>
@@ -755,18 +746,18 @@ function AdvancedModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" dir="rtl" role="dialog" aria-modal="true" onClick={onClose}>
       <div
-        className="flex max-h-[min(92vh,900px)] w-full max-w-[1360px] flex-col overflow-hidden rounded-xl border border-[#E4EAEE] bg-[#F4F7F8] shadow-xl"
+        className="flex max-h-[min(92vh,900px)] w-full max-w-[1360px] flex-col overflow-hidden rounded-3xl border border-[#E7F5EE] bg-[#F6FBF8] shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E4EAEE] bg-white px-5 py-4">
           <div>
-            <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">استرجاع العميلات</p>
-            <h2 className="mt-1 text-[20px] font-extrabold tracking-tight text-[#0F172A]">إعدادات متقدمة</h2>
-            <p className="mt-1 text-[12px] text-[#64748B]">العروض، الإرسال التلقائي، والمجموعات الجاهزة.</p>
+            <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">زبونات غابوا</p>
+            <h2 className="mt-1 text-[20px] font-extrabold tracking-tight text-[#0F172A]">إعدادات</h2>
+            <p className="mt-1 text-[12px] text-[#64748B]">العروض، الإرسال لحاله، والمجموعات الجاهزة.</p>
           </div>
           <button type="button" onClick={onClose} className={ghost}>إغلاق</button>
         </header>
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#E4EAEE] bg-white px-5 py-2">
+        <div className="flex gap-1 border-b border-[#E7F5EE] bg-white px-4 py-2">
           {ADVANCED_SECTIONS.map((s) => (
             <button key={s.id} type="button" onClick={() => setAdvancedTab(s.id)} className={advancedTab === s.id ? pillActive : pillIdle}>{s.label}</button>
           ))}
@@ -775,22 +766,22 @@ function AdvancedModal({
         {advancedTab === 'offers' && (
           <div className="grid gap-4 md:grid-cols-2">
             <form onSubmit={saveOffer} className={`${card} space-y-3 p-4`}>
-              <h3 className="text-[15px] font-bold text-[#0F172A]">عرض عودة (موافقة الإدارة)</h3>
+              <h3 className="text-[15px] font-bold text-[#0F172A]">عرض رجوع</h3>
               <input value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} placeholder="اسم العرض" className={field} />
               <div className="flex gap-2">
                 <select value={offerForm.discountType} onChange={(e) => setOfferForm({ ...offerForm, discountType: e.target.value })} className={`flex-1 ${field}`}>
                   <option value="percent">نسبة خصم</option>
                   <option value="amount">قيمة ثابتة ₪</option>
                 </select>
-                <input type="number" value={offerForm.value} onChange={(e) => setOfferForm({ ...offerForm, value: e.target.value })} className="w-28 rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] px-3 py-2 text-[13px]" />
+                <input type="number" value={offerForm.value} onChange={(e) => setOfferForm({ ...offerForm, value: e.target.value })} className="w-28 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3 py-2.5 text-[13px]" />
               </div>
               <input type="date" value={offerForm.expiresAt} onChange={(e) => setOfferForm({ ...offerForm, expiresAt: e.target.value })} className={field} />
               <select value={offerForm.serviceId} onChange={(e) => setOfferForm({ ...offerForm, serviceId: e.target.value })} className={field}>
-                <option value="">كل الخدمات المؤهلة</option>
+                <option value="">كل الخدمات</option>
                 {services.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
-              <p className="text-xs text-[#B45309]">يُحفظ العرض بانتظار اعتماد الإدارة. لا تكتبي نتائج علاجية؛ العرض تنظيمي لجلسة محددة وينتهي بتاريخ الصلاحية.</p>
-              <button type="submit" className={`w-full ${primaryBtn} justify-center py-2.5`}>حفظ العرض</button>
+              <p className="text-xs text-[#B45309]">العرض بينحفظ ناطر موافقة. ما تكتبي وعود علاج، بس خصم على جلسة وبيخلص بتاريخه.</p>
+              <button type="submit" className={`w-full ${primaryBtn} justify-center py-2.5`}>احفظي العرض</button>
             </form>
             <div className="space-y-3">
               {offers.map((o) => {
@@ -799,11 +790,11 @@ function AdvancedModal({
                 return (
                   <div key={o.id} className={`${card} p-4`}>
                     <p className="font-bold">{o.title}</p>
-                    <p className="text-xs text-[#64748B]">ينتهي {o.expiresAt || '—'} · استخدامات {used} · حملات {camp.length}</p>
+                    <p className="text-xs text-[#64748B]">بيخلص {o.expiresAt || '—'} · استعملوه {used} · حملات {camp.length}</p>
                     {o.adminApproved ? (
-                      <p className={`mt-2 text-[11px] font-bold text-[#047857]`}>معتمد {o.approvedAt ? `في ${new Date(o.approvedAt).toLocaleDateString('ar')}` : ''}</p>
+                      <p className={`mt-2 text-[11px] font-bold text-[#047857]`}>موافق عليه {o.approvedAt ? `في ${new Date(o.approvedAt).toLocaleDateString('ar')}` : ''}</p>
                     ) : (
-                      <button type="button" onClick={() => _approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>اعتماد العرض</button>
+                      <button type="button" onClick={() => _approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>وافقي عالعرض</button>
                     )}
                   </div>
                 );
@@ -814,7 +805,7 @@ function AdvancedModal({
 
         {advancedTab === 'auto' && (
           <div className={`${card} max-w-2xl space-y-4 p-5`}>
-            <h3 className="text-[15px] font-bold text-[#0F172A]">قواعد العيادة</h3>
+            <h3 className="text-[15px] font-bold text-[#0F172A]">قواعد الإرسال</h3>
             <label className="text-[13px] font-bold text-[#64748B]">كم يوم بدون زيارة نعتبرها غايبة
               <input type="number" value={settingsForm.defaultLapseDays} onChange={(e) => setSettingsForm({ ...settingsForm, defaultLapseDays: Number(e.target.value) })} className={`${field} mt-1`} />
             </label>
@@ -834,19 +825,19 @@ function AdvancedModal({
             <label className="flex flex-wrap items-center gap-2 text-sm">
               <input type="checkbox" checked={!!settingsForm.reminderEnabled} onChange={(e) => setSettingsForm({ ...settingsForm, reminderEnabled: e.target.checked })} />
               تذكير واحد بعد أيام
-              <input type="number" className="w-20 rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] p-2" value={settingsForm.reminderAfterDays} onChange={(e) => setSettingsForm({ ...settingsForm, reminderAfterDays: Number(e.target.value) })} />
+              <input type="number" className="w-20 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] p-2" value={settingsForm.reminderAfterDays} onChange={(e) => setSettingsForm({ ...settingsForm, reminderAfterDays: Number(e.target.value) })} />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="text-sm">أقل أيام بين الرسائل<input type="number" value={settingsForm.contactCapDays} onChange={(e) => setSettingsForm({ ...settingsForm, contactCapDays: Number(e.target.value) })} className={`${field} mt-1`} /></label>
-              <label className="text-sm">أقصى عدد رسائل شهرياً<input type="number" value={settingsForm.contactCapPerMonth} onChange={(e) => setSettingsForm({ ...settingsForm, contactCapPerMonth: Number(e.target.value) })} className={`${field} mt-1`} /></label>
-              <label className="text-sm">ناس ما منبعتلهم (للمقارنة) %<input type="number" value={settingsForm.holdoutPercent} onChange={(e) => setSettingsForm({ ...settingsForm, holdoutPercent: Number(e.target.value) })} className={`${field} mt-1`} /></label>
-              <label className="text-sm">أقل أهمية عشان تتبعت تلقائي<input type="number" value={settingsForm.autoMinScore} onChange={(e) => setSettingsForm({ ...settingsForm, autoMinScore: Number(e.target.value) })} className={`${field} mt-1`} /></label>
+              <label className="text-sm">أكثر رسائل بالشهر<input type="number" value={settingsForm.contactCapPerMonth} onChange={(e) => setSettingsForm({ ...settingsForm, contactCapPerMonth: Number(e.target.value) })} className={`${field} mt-1`} /></label>
+              <label className="text-sm">ما منبعتلهم للمقارنة %<input type="number" value={settingsForm.holdoutPercent} onChange={(e) => setSettingsForm({ ...settingsForm, holdoutPercent: Number(e.target.value) })} className={`${field} mt-1`} /></label>
+              <label className="text-sm">أقل فرصة للإرسال لحاله<input type="number" value={settingsForm.autoMinScore} onChange={(e) => setSettingsForm({ ...settingsForm, autoMinScore: Number(e.target.value) })} className={`${field} mt-1`} /></label>
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={!!settingsForm.autoRulesEnabled} onChange={(e) => setSettingsForm({ ...settingsForm, autoRulesEnabled: e.target.checked })} />
-              إرسال تلقائي — مسودة للمراجعة فقط
+              يبعت لحاله؟ مسودة تشوفيها أول
             </label>
-            <button type="button" onClick={saveSettings} className={primaryBtn}>حفظ القواعد</button>
+            <button type="button" onClick={saveSettings} className={primaryBtn}>احفظي</button>
             {settings.autoRulesEnabled && (
               <button
                 type="button"
@@ -857,10 +848,10 @@ function AdvancedModal({
                   setSelected(next);
                   setTab('who');
                   setAdvancedOpen(false);
-                  toast.info('شُحنت المسودة للمراجعة — لن تُرسل دون «ابدئي الإرسال»');
+                  toast.info('جهزت المسودة — ما بتنبعت إلا لما تضغطي «ابعتي هسا»');
                 }}
               >
-                شغّلي الإرسال التلقائي الآن
+                جهزي مسودة هسا
               </button>
             )}
           </div>
@@ -873,28 +864,28 @@ function AdvancedModal({
               {segments.map((s) => (
                 <div key={s.id} className="flex items-center justify-between py-2 text-sm">
                   <span>{s.title} ({s.count})</span>
-                  <button type="button" onClick={() => { applySegment(s); setAdvancedOpen(false); }} className="text-[12px] font-bold text-[#047857] hover:underline">استخدمي</button>
+                  <button type="button" onClick={() => { applySegment(s); setAdvancedOpen(false); }} className="text-[12px] font-bold text-[#047857] hover:underline">خديها</button>
                 </div>
               ))}
-              {!segments.length && <p className="text-sm text-[#94A3B8]">لا مجموعات كافية بعد.</p>}
+              {!segments.length && <p className="text-sm text-[#94A3B8]">ما في مجموعات بعد.</p>}
             </div>
             <div className={`${card} p-4`}>
-              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">توزيع الغائبات حسب الخدمة</h3>
+              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">غابوا حسب الخدمة</h3>
               {Object.entries(groups.byService).map(([k, n]) => (
                 <p key={k} className="flex justify-between border-b border-[#EDF1F4] py-2 text-[13px] last:border-0">
                   <span className="text-[#64748B]">{k}</span>
                   <span className="font-bold tabular-nums">{n}</span>
                 </p>
               ))}
-              {!Object.keys(groups.byService).length && <p className="text-sm text-[#94A3B8]">لا بيانات بعد</p>}
+              {!Object.keys(groups.byService).length && <p className="text-sm text-[#94A3B8]">ما في شي بعد</p>}
             </div>
             <div className={`${card} p-4`}>
-              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">أي طريقة تواصل أنجح؟</h3>
+              <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">شو أنجح طريقة؟</h3>
               {channelInsights(messages).map((c) => (
                 <p key={c.channel} className="text-sm">{channelLabel(c.channel)}: أرسلنا {c.sent} · ردّوا {c.replyRate}%</p>
               ))}
-              {!messages.length && <p className="text-sm text-[#94A3B8]">بعد أول حملة تظهر الأرقام هنا.</p>}
-              <p className="mt-2 text-xs text-[#94A3B8]">جربي رسالتين يختار النظام بينهما. أقصى عدد رسائل يحمي العميلات من الإزعاج.</p>
+              {!messages.length && <p className="text-sm text-[#94A3B8]">بعد أول حملة بيبينوا هون.</p>}
+              <p className="mt-2 text-xs text-[#94A3B8]">جربي رسالتين والنظام بيختار الأحسن. أكثر رسائل بالشهر بيحمي الزبونات من الإزعاج.</p>
             </div>
             <MonthlyPanel campaigns={campaigns} messages={messages} appointments={appointments} journeys={journeys} offers={offers} />
           </div>
@@ -908,14 +899,14 @@ function AdvancedModal({
 function ResultsPanel({ campaigns, messages, appointments, journeys, offers }) {
   if (!campaigns.length) {
     return (
-      <div className="rounded-xl border border-[#E4EAEE] bg-white p-10 text-center text-[13px] text-[#64748B]">
-        لا نتائج حتى تبدئي حملة وترسلي.
+      <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
+        ما في نتائج بعد، ابعتي أول حملة.
       </div>
     );
   }
   const resultStats = [
     { key: 'sent', label: 'بعتنا لـ', accent: '#059669' },
-    { key: 'delivered', label: 'وصلت', accent: '#0FA3A3' },
+    { key: 'delivered', label: 'وصلت', accent: '#059669' },
     { key: 'replied', label: 'ردّوا', accent: '#B45309' },
     { key: 'bookings', label: 'حجزوا', accent: '#059669' },
   ];
@@ -928,18 +919,17 @@ function ResultsPanel({ campaigns, messages, appointments, journeys, offers }) {
         const replied = campMsgs.filter((x) => x.replied).length;
         const values = { sent: m.sent, delivered: m.delivered, replied, bookings: m.bookings };
         return (
-          <article key={c.id} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white">
-            <span className="absolute inset-y-0 start-0 w-[3px] bg-[#059669]" />
-            <div className="p-4 ps-5">
+          <article key={c.id} className={`${card} p-4`}>
+            <div>
               <h3 className="text-[16px] font-bold text-[#0F172A]">{c.name}</h3>
-              <section className="mt-4 grid grid-cols-2 border-y border-[#E4EAEE] sm:grid-cols-4">
-                {resultStats.map((k, i) => (
-                  <div key={k.key} className={`px-4 py-3 ${i > 0 ? 'border-s border-[#E4EAEE]' : ''}`}>
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748B]">
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: k.accent }} />
+              <section className="mt-4 grid grid-cols-4 gap-2">
+                {resultStats.map((k) => (
+                  <div key={k.key} className="rounded-2xl bg-[#F0FDF9] px-2.5 py-2.5">
+                    <p className="flex items-center gap-1 whitespace-nowrap text-[10.5px] font-bold text-[#64748B]">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />
                       {k.label}
                     </p>
-                    <p className="mt-2 text-[28px] font-light tabular-nums leading-none">{values[k.key] ?? 0}</p>
+                    <p className="mt-1.5 text-[20px] font-extrabold tabular-nums leading-none">{values[k.key] ?? 0}</p>
                   </div>
                 ))}
               </section>
@@ -960,7 +950,7 @@ function MonthlyPanel({ campaigns, messages, appointments, journeys, offers }) {
   return (
     <div className={`${card} p-4`}>
       <h3 className="mb-2 text-[15px] font-bold text-[#0F172A]">ملخص الشهر</h3>
-      <p className="text-[13px] text-[#64748B]">حملات هذا الشهر: <span className="font-bold tabular-nums text-[#0F172A]">{r.campaigns}</span></p>
+      <p className="text-[13px] text-[#64748B]">حملات هالشهر: <span className="font-bold tabular-nums text-[#0F172A]">{r.campaigns}</span></p>
     </div>
   );
 }

@@ -65,7 +65,7 @@ const OUTCOMES = [
   },
   {
     icon: TrendingUp,
-    title: 'التسويق والنمو',
+    title: 'عروض للزبونات',
     body: 'تسويق المنتجات والعلاجات والخدمات، وعرضها عبر موقعك الخاص، مع موقع مخصص للعملاء لاستعراض الخدمات وحجز المواعيد.',
   },
   {
@@ -170,7 +170,7 @@ const LandingPage = () => {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#006948] via-emerald-600 to-teal-700"> من الحجز الأول حتى الإجراء الطبي الموثق.</span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-slate-500 leading-relaxed max-w-2xl mx-auto">
-            وَرَفَ – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك جميع أدوات الإدارة والتسويق والتواصل مع العملاء في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
+            وَرَفَ – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك كل أدوات الإدارة والعروض والتواصل مع الزبونات في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#006948] text-white px-7 py-3 rounded-xl font-semibold text-sm hover:bg-[#00553a]">

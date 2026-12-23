@@ -50,7 +50,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
       items.push({
         id: `inbox-${i.id}`,
         title: i.name || 'رسالة واردة',
-        detail: i.body || i.phone || 'من صندوق الاسترجاع',
+        detail: i.body || i.phone || 'من زبونات غابوا',
         to: '/winback',
       });
     });
@@ -59,7 +59,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
       items.push({
         id: 'failed',
         title: `${failed.length} رسالة فشل إرسالها`,
-        detail: 'من حملات الاسترجاع',
+        detail: 'من حملات زبونات غابوا',
         to: '/winback',
       });
     }

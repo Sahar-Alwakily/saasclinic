@@ -196,7 +196,7 @@ export function interventionAlerts({
       id: 'failed',
       tone: 'coral',
       title: `${tasks.failed.length} رسالة فشل إرسالها`,
-      detail: 'راجعي القناة أو أعيدي المحاولة من الاسترجاع.',
+      detail: 'جربي كمان من زبونات غابوا.',
       to: '/winback',
     });
   }
@@ -465,12 +465,12 @@ export function siteStatus({ clinicInfo, clinicId, services = [], blog = [] }) {
   const url = clinicId && typeof window !== 'undefined' ? `${window.location.origin}/book/${clinicId}` : clinicId ? `/book/${clinicId}` : '';
   const checks = [
     { id: 'name', ok: !!info.name, label: 'اسم العيادة' },
-    { id: 'theme', ok: !!info.storeTheme, label: 'ثيم الواجهة' },
-    { id: 'hero', ok: !!(info.heroTitle || info.storeDescription), label: 'نص الواجهة' },
-    { id: 'wa', ok: !!info.whatsapp, label: 'واتساب ظاهر' },
-    { id: 'seoT', ok: !!info.seoTitle, label: 'عنوان SEO' },
-    { id: 'seoD', ok: !!info.seoDescription, label: 'وصف SEO' },
-    { id: 'logo', ok: !!info.logoUrl, label: 'شعار' },
+    { id: 'theme', ok: !!info.storeTheme, label: 'شكل الموقع' },
+    { id: 'hero', ok: !!(info.heroTitle || info.storeDescription), label: 'كلام الموقع' },
+    { id: 'wa', ok: !!info.whatsapp, label: 'رقم واتساب' },
+    { id: 'seoT', ok: !!info.seoTitle, label: 'عنوان بجوجل' },
+    { id: 'seoD', ok: !!info.seoDescription, label: 'وصف بجوجل' },
+    { id: 'logo', ok: !!info.logoUrl, label: 'صورة العيادة' },
   ];
   const thinServices = (services || []).filter((s) => !s.description);
   return {
