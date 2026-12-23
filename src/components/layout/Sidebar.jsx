@@ -30,7 +30,7 @@ const NAV = [
     label: 'المواعيد',
     icon: FaCalendarAlt,
     children: [
-      { to: '/appointments', label: 'الحجوزات' },
+      { to: '/appointments', label: 'كل المواعيد' },
       { to: '/appointments/waitlist', label: 'قائمة الانتظار', cap: 'ops' },
       { to: '/appointments/gaps', label: 'المواعيد المتاحة', cap: 'ops' },
       { to: '/appointments/reminders', label: 'التذكيرات والقواعد', cap: 'ops' },
@@ -90,7 +90,7 @@ const NAV = [
     admin: true,
     children: [
       { to: '/staff', label: 'الموظفات' },
-      { to: '/appointments/schedule', label: 'دوام الموظفين' },
+      { to: '/appointments/schedule', label: 'دوام الموظفات' },
       { to: '/branches', label: 'الفروع والجداول' },
     ],
   },

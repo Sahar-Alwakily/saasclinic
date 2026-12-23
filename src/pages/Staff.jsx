@@ -171,7 +171,7 @@ const Staff = () => {
       {staff.length === 0 ? (
         <section className="rounded-xl border border-[#E4EAEE] bg-white px-5 py-12 text-center">
           <h3 className="text-[13.5px] font-bold text-[#334155]">لا موظفات بعد</h3>
-          <p className="mt-1 text-[11.5px] text-[#94A3B8]">أضيفي موظفات ليتمكنّ من إدارة الحجوزات.</p>
+          <p className="mt-1 text-[11.5px] text-[#94A3B8]">أضيفي موظفات ليتمكنّ من إدارة المواعيد.</p>
         </section>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

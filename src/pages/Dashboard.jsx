@@ -126,7 +126,7 @@ const Dashboard = () => {
     return true;
   });
 
-  // ----- هدف الشهر (حجوزات فقط) -----
+  // ----- هدف الشهر (مواعيد فقط) -----
   const monthlyTarget = Number(settings?.dashboardBookingTarget) || 0;
   const monthTotal = health.curr?.total ?? 0;
   const targetPct = monthlyTarget ? Math.min(100, Math.round((monthTotal / monthlyTarget) * 100)) : 0;
@@ -157,7 +157,7 @@ const Dashboard = () => {
     },
     {
       id: 'month',
-      label: 'حجوزات هذا الشهر',
+      label: 'مواعيد هذا الشهر',
       value: monthTotal,
       note: monthlyTarget ? `الهدف ${monthlyTarget} · ${targetPct}%` : 'بلا هدف بعد — حدّدي هدف الشهر',
       accent: TEAL,
@@ -216,7 +216,7 @@ const Dashboard = () => {
     .filter(Boolean)
     .sort((a, b) => a.minutes - b.minutes)[0];
 
-  // ----- لائحة الانتظار والمتجر -----
+  // ----- قائمة الانتظار والمتجر -----
   const waiting = waitlist.filter((w) => w.status === 'waiting' || w.status === 'offered');
   const nextGap = (occupancy.lookahead || []).find((d) => d.gaps > 0);
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
@@ -278,16 +278,16 @@ const Dashboard = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/appointments"
+            to="/appointments?new=1"
             className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#047857]"
           >
-            جدول اليوم
+            + موعد جديد
           </Link>
           <Link
             to="/appointments"
             className="inline-flex items-center gap-2 rounded-lg border border-[#E4EAEE] bg-white px-4 py-2 text-[13px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0FA3A3]"
           >
-            + حجز موعد
+            جدول اليوم
           </Link>
         </div>
       </header>
@@ -317,7 +317,7 @@ const Dashboard = () => {
                     type="number"
                     min="1"
                     dir="ltr"
-                    aria-label="هدف الشهر بالحجوزات"
+                    aria-label="هدف الشهر بالمواعيد"
                     value={targetDraft}
                     onChange={(e) => setTargetDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -408,7 +408,7 @@ const Dashboard = () => {
 
           <div className="px-5 py-4">
             {todayApts.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#64748B]">لا مواعيد مسجّلة اليوم — ابدئي بإضافة حجز.</p>
+              <p className="py-8 text-center text-sm text-[#64748B]">لا مواعيد مسجّلة اليوم — ابدئي بإضافة موعد.</p>
             ) : (
               <div className="space-y-0">
                 {tlHours.map((h) => {
@@ -505,7 +505,7 @@ const Dashboard = () => {
                     {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'فتحات' : 'فتحة'}` : 'لا فراغ في ٧ أيام'}
                   </span>
                 </div>
-                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض لائحة الانتظار ←</Link>
+                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض قائمة الانتظار ←</Link>
               </div>
             </section>
           )}
@@ -577,7 +577,7 @@ const Dashboard = () => {
                   </div>
                   <div className="mt-4 grid grid-cols-3 divide-x divide-[#E4EAEE] border-y border-[#E4EAEE] text-center [direction:rtl]">
                     <div className="py-2.5">
-                      <p className="text-[10px] text-[#64748B]">الحجوزات</p>
+                      <p className="text-[10px] text-[#64748B]">المواعيد</p>
                       <p className="text-[17px] font-bold tabular-nums">{b.total}</p>
                     </div>
                     <div className="py-2.5">
@@ -649,7 +649,7 @@ const Dashboard = () => {
                 ))}
               </div>
               <p className="mt-3 text-[10px] leading-relaxed text-[#94A3B8]">
-                الرقم داخل المربع = عدد الحجوزات في تلك الساعة. السبت عادةً مغلق.
+                الرقم داخل المربع = عدد المواعيد في تلك الساعة. السبت عادةً مغلق.
               </p>
             </div>
           </div>

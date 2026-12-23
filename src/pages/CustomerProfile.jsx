@@ -311,8 +311,8 @@ const CustomerProfile = () => {
   if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">العميلة غير موجودة</div>;
 
   const tabs = careEnabled
-    ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات'], ['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
-    : [['waraf', `حجوزات ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']];
+    ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات'], ['waraf', `مواعيد ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']]
+    : [['waraf', `مواعيد ورف (${warafBookings.length})`], ['medical', 'المعلومات الطبية'], ['notes', 'ملاحظات']];
   const kpis = [
     { label: 'الجلسات', value: String(sortedSessions.length), note: 'مسجّلة في الملف', accent: '#059669' },
     { label: 'العلاجات', value: String(treatmentsList.length), note: 'خطط مرتبطة بالجلسات', accent: '#0FA3A3' },
@@ -420,8 +420,8 @@ const CustomerProfile = () => {
           <div className="space-y-3">
             {warafBookings.length === 0 ? (
               <div className="rounded-xl border border-[#E4EAEE] bg-white px-4 py-12 text-center">
-                <p className="text-[14px] font-bold">لا حجوزات من تطبيق ورف</p>
-                <p className="mt-1 text-[12.5px] text-[#64748B]">تظهر هنا الحجوزات اللي تسجّلها المريضة من التطبيق وترتبط بملفها عبر رقم الجوال أو معرّف العميلة.</p>
+                <p className="text-[14px] font-bold">لا مواعيد من تطبيق ورف</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">تظهر هنا المواعيد اللي تسجّلها العميلة من التطبيق وترتبط بملفها عبر رقم الجوال أو معرّف العميلة.</p>
               </div>
             ) : warafBookings.map((apt) => (
               <article key={apt.id} className="relative overflow-hidden rounded-lg border border-[#E4EAEE] bg-white px-3 py-3">

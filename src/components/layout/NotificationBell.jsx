@@ -31,7 +31,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
   if (pending.length) {
     items.push({
       id: 'pending',
-      title: `${pending.length} حجز بانتظار التأكيد`,
+      title: `${pending.length} موعد بانتظار التأكيد`,
       detail: pending.slice(0, 2).map((a) => a.customerName).filter(Boolean).join('، ') || 'من سجل المواعيد',
       to: '/appointments',
     });

@@ -94,7 +94,7 @@ const Reports = () => {
   const download = (kind) => {
     const ok = kind === 'files'
       ? openReportPdf({ title: 'ملفات العميلات وجلسات الختم', clinicName, html: filesReportHtml(report.files) })
-      : openReportPdf({ title: 'تقرير الحجوزات والتسويق', clinicName, html: numbersReportHtml(report) });
+      : openReportPdf({ title: 'تقرير المواعيد والتسويق', clinicName, html: numbersReportHtml(report) });
     if (!ok) toast.error('تعذّر تجهيز ملف الطباعة. أعيدي المحاولة واختاري حفظ كـ PDF.');
   };
 
@@ -114,7 +114,7 @@ const Reports = () => {
   const { health, today, campaigns: camp, marketing, returns, files } = report;
 
   const kpis = [
-    { label: 'حجوزات الفترة', value: String(health.curr.total), note: deltaText(health.deltas.book), accent: '#059669' },
+    { label: 'مواعيد الفترة', value: String(health.curr.total), note: deltaText(health.deltas.book), accent: '#059669' },
     {
       label: 'حضور',
       value: health.curr.attendRate == null ? '—' : `${health.curr.attendRate}%`,
@@ -160,7 +160,7 @@ const Reports = () => {
       </section>
 
       <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">كيف تغيّرت الحجوزات</h2>
+        <h2 className="text-[15px] font-bold">كيف تغيّرت المواعيد</h2>
         <p className="mt-1 text-[12px] text-[#64748B]">نفس عدد الأيام من بداية الشهر حتى اليوم، مقابل الشهر السابق.</p>
         <div className="mt-4 overflow-x-auto rounded-lg border border-[#E4EAEE]">
           <table className="min-w-[520px] w-full text-[13px]">
@@ -173,7 +173,7 @@ const Reports = () => {
             </thead>
             <tbody className="divide-y divide-[#E4EAEE]">
               {[
-                ['الحجوزات', health.curr.total, health.prev.total],
+                ['المواعيد', health.curr.total, health.prev.total],
                 ['حضور', health.curr.attended, health.prev.attended],
                 ['غياب', health.curr.noshow, health.prev.noshow],
                 ['إلغاء', health.curr.cancelled, health.prev.cancelled],
@@ -199,7 +199,7 @@ const Reports = () => {
       </section>
 
       <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">الحجوزات مع الحملات</h2>
+        <h2 className="text-[15px] font-bold">المواعيد مع الحملات</h2>
         <p className="mt-1 text-[12px] text-[#64748B]">
           مربوط بحملة {camp.linked} · بلا حملة {camp.plain}. قبل/بعد = خلال 30 يوماً من الإطلاق.
         </p>
@@ -213,7 +213,7 @@ const Reports = () => {
                 <span className={r.status === 'active' ? chipMint : chipMuted}>{STATUS[r.status] || r.status}</span>
               </p>
               <p className="mt-1 text-[12px] text-[#64748B]">
-                مستهدفات {r.targets} · حجوزات الحملة {r.bookings} · حضور {r.attended} · رسائل {r.sent} · فشل {r.failed} · رد {r.replied}
+                مستهدفات {r.targets} · مواعيد الحملة {r.bookings} · حضور {r.attended} · رسائل {r.sent} · فشل {r.failed} · رد {r.replied}
               </p>
               <p className="mt-1 text-[11px] text-[#94A3B8]">
                 {r.before30 == null

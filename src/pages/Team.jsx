@@ -53,7 +53,7 @@ const Team = () => {
       to: '/branches',
       label: 'الفروع',
       value: branches.length,
-      hint: 'العناوين والأرقام المرتبطة بالحجوزات.',
+      hint: 'العناوين والأرقام المرتبطة بالمواعيد.',
       cta: 'إدارة الفروع',
       accent: '#0E7490',
       icon: FaMapMarkerAlt,
@@ -65,7 +65,7 @@ const Team = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">إعدادات العيادة</p>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">الموظفات، جداول الدوام، والعطل — كل ما يرتبط بحجوزات العيادة.</p>
+          <p className="mt-1 text-[12.5px] text-[#64748B]">الموظفات، جداول الدوام، والعطل — كل ما يرتبط بمواعيد العيادة.</p>
         </div>
         <TeamNav />
       </header>
@@ -74,7 +74,7 @@ const Team = () => {
         items={[
           { label: 'الموظفات', value: staff.length, note: 'حسابات فريق نشطة', accent: '#059669' },
           { label: 'جداول دوام', value: scheduleCount, note: 'جدول أسبوعي محفوظ', accent: '#0FA3A3' },
-          { label: 'الفروع', value: branches.length, note: 'فروع مرتبطة بالحجوزات', accent: '#0E7490' },
+          { label: 'الفروع', value: branches.length, note: 'فروع مرتبطة بالمواعيد', accent: '#0E7490' },
           { label: 'عطل العيادة', value: holidays, note: 'أيام إغلاق شاملة', accent: '#B45309' },
         ]}
       />
@@ -113,7 +113,7 @@ const Team = () => {
       </div>
 
       <section className="rounded-xl border border-[#E4EAEE] bg-white px-5 py-4">
-        <h2 className="text-[13px] font-extrabold">كيف يرتبط الدوام بالحجوزات؟</h2>
+        <h2 className="text-[13px] font-extrabold">كيف يرتبط الدوام بالمواعيد؟</h2>
         <div className="mt-2 grid gap-2.5 text-[11.5px] text-[#64748B] md:grid-cols-3">
           <p><span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> أيام الدوام وساعاته تحدّد المواعيد القابلة للحجز لكل موظفة.</p>
           <p><span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#0FA3A3]" /> عطلة الموظفة تغلق حجزها في ذلك اليوم فقط.</p>

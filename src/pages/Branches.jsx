@@ -106,7 +106,7 @@ const Branches = () => {
 
       <TeamStatStrip
         items={[
-          { label: 'الفروع', value: branches.length, note: 'فروع مرتبطة بالحجوزات', accent: '#059669' },
+          { label: 'الفروع', value: branches.length, note: 'فروع مرتبطة بالمواعيد', accent: '#059669' },
           { label: 'عناوين مسجلة', value: branches.filter((b) => b.address).length, note: 'جاهزة لصفحة الحجز', accent: '#0FA3A3' },
           { label: 'واتساب مربوط', value: branches.filter((b) => b.whatsapp).length, note: 'أرقام تواصل للفروع', accent: '#0E7490' },
           {

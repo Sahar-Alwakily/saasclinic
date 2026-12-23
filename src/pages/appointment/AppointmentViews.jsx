@@ -313,7 +313,7 @@ export function WaitlistView() {
         items={[
           { label: 'في الانتظار', value: waiting.length, note: 'بانتظار شاغر مناسب', accent: '#B45309' },
           { label: 'عُرض عليها', value: offered.length, note: `مهلة العرض ${d.settings.waitlistOfferMinutes} د`, accent: '#0FA3A3' },
-          { label: 'حُجز من لائحة الانتظار', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#059669' },
+          { label: 'حُجز من قائمة الانتظار', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#059669' },
           { label: 'شواغر مفتوحة', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#0E7490' },
         ]}
       />
@@ -352,7 +352,7 @@ export function WaitlistView() {
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={`${panel} overflow-hidden`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-[#E4EAEE] px-4 py-3">
-            <h2 className="me-auto text-[14px] font-extrabold">لائحة الانتظار</h2>
+            <h2 className="me-auto text-[14px] font-extrabold">قائمة الانتظار</h2>
             <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E4EAEE] bg-white p-0.5">
               {filters.map((f) => (
                 <button
@@ -411,7 +411,7 @@ export function WaitlistView() {
               );
             })}
             {!visible.length && (
-              <EmptyNote title="لا أحد في هذا التبويب" hint="أضيفي عميلة من البطاقة الجانبية حتى تظهر لائحة الانتظار هنا." />
+              <EmptyNote title="لا أحد في هذا التبويب" hint="أضيفي عميلة من البطاقة الجانبية حتى تظهر قائمة الانتظار هنا." />
             )}
           </div>
         </section>
@@ -419,7 +419,7 @@ export function WaitlistView() {
         <form onSubmit={d.addWaitlist} className={`${panel} space-y-3 p-4 lg:sticky lg:top-24`}>
           <div className="flex items-center gap-2 border-b border-[#E4EAEE] pb-3">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#ECFEFF] text-[#0E7490]"><FaPlus className="text-[10px]" /></span>
-            <h2 className="text-[13px] font-extrabold">إضافة إلى لائحة الانتظار</h2>
+            <h2 className="text-[13px] font-extrabold">إضافة إلى قائمة الانتظار</h2>
           </div>
           <label className="block text-[10.5px] font-bold text-[#64748B]">الاسم
             <input value={d.waitForm.name} onChange={(e) => d.setWaitForm({ ...d.waitForm, name: e.target.value })} className={`${field} mt-1`} />
@@ -454,7 +454,7 @@ export function WaitlistView() {
               <option value="afternoon">بعد الظهر</option>
             </select>
           </label>
-          <button type="submit" className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">إضافة إلى لائحة الانتظار</button>
+          <button type="submit" className="w-full rounded-lg bg-[#059669] py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857]">إضافة إلى قائمة الانتظار</button>
         </form>
       </div>
     </div>
@@ -564,7 +564,7 @@ export function GapsView() {
           })}
           {!vacancies.length && (
             <div className={`${panel} md:col-span-2 xl:col-span-3`}>
-              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على لائحة الانتظار." />
+              <EmptyNote title="لا شاغر من إلغاء الآن" hint="عند إلغاء موعد يظهر هنا حتى يُعرض على قائمة الانتظار." />
             </div>
           )}
         </section>
@@ -609,7 +609,7 @@ export function GapsView() {
           ))}
           {!groups.length && (
             <div className={panel}>
-              <EmptyNote title="لا ساعات فارغة في هذا اليوم" hint="الفراغ يُحسب من دوام الموظفات ناقص الحجوزات غير الملغاة." />
+              <EmptyNote title="لا ساعات فارغة في هذا اليوم" hint="الفراغ يُحسب من دوام الموظفات ناقص المواعيد غير الملغاة." />
             </div>
           )}
         </div>
@@ -636,7 +636,7 @@ export function RemindersView() {
       <StatStrip
         items={[
           { label: 'تذكيرات مستحقة', value: due.length, note: 'داخل نافذة الإرسال', accent: '#0FA3A3' },
-          { label: 'تحتاج تأكيد', value: pending.length, note: 'حجوزات معلّقة قادمة', accent: '#B45309' },
+          { label: 'تحتاج تأكيد', value: pending.length, note: 'مواعيد معلّقة قادمة', accent: '#B45309' },
           { label: 'سقف الرسائل', value: d.form.reminderCap, note: 'لكل موعد', accent: '#64748B' },
           { label: 'مهلة العرض', value: `${d.form.waitlistOfferMinutes} د`, note: 'لقبول شاغر الانتظار', accent: '#0E7490' },
         ]}
@@ -680,7 +680,7 @@ export function RemindersView() {
                   <button type="button" onClick={() => d.sendReminder(a, 'confirm')} className="shrink-0 text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">تذكير تأكيد</button>
                 </div>
               ))}
-              {!pending.length && <p className="px-4 py-6 text-[11.5px] text-[#94A3B8]">لا حجوزات معلّقة قادمة.</p>}
+              {!pending.length && <p className="px-4 py-6 text-[11.5px] text-[#94A3B8]">لا مواعيد معلّقة قادمة.</p>}
             </div>
           </section>
         </div>
@@ -708,7 +708,7 @@ export function RemindersView() {
           </label>
           <label className="block text-[11.5px] text-[#334155]">نص الإلغاء للعميلة
             <textarea value={d.form.cancellationPolicy} onChange={(e) => d.setForm({ ...d.form, cancellationPolicy: e.target.value })} className={`${field} mt-1`} rows={3} />
-            <span className="mt-1 block text-[10px] text-[#94A3B8]">يظهر في الحجز العام إذا سياسة الحجوزات على موقع العيادة فاضية.</span>
+            <span className="mt-1 block text-[10px] text-[#94A3B8]">يظهر في الحجز العام إذا سياسة الحجز على موقع العيادة فاضية.</span>
           </label>
           <label className="block text-[11.5px] text-[#334155]">مهلة قبول عرض الانتظار (بالدقائق)
             <input type="number" value={d.form.waitlistOfferMinutes} onChange={(e) => d.setForm({ ...d.form, waitlistOfferMinutes: Number(e.target.value) })} className={`${field} mt-1`} />

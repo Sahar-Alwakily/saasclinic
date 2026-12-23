@@ -203,6 +203,13 @@ const AppointmentsCalendar = () => {
     setCreating(true);
   };
 
+  // زر «موعد جديد» في الرئيسية يصل هنا بـ ?new=1 فيفتح نموذج الإضافة مباشرة
+  const { search } = useLocation();
+  useEffect(() => {
+    if (new URLSearchParams(search).get('new') === '1') openCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
   const createAppointment = async () => {
     if (!draft.name.trim() || !draft.date || !draft.time) {
       toast.error('الاسم والتاريخ والساعة مطلوبة');
@@ -271,7 +278,7 @@ const AppointmentsCalendar = () => {
             </Link>
           )}
           <button type="button" onClick={openCreate} className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#047857]">
-            + حجز موعد
+            + موعد جديد
           </button>
         </div>
       </header>
@@ -349,7 +356,7 @@ const AppointmentsCalendar = () => {
             </thead>
             <tbody className="divide-y divide-[#EDF1F4]">
               {visibleApts.length === 0 && (
-                <tr><td colSpan={5} className="py-10 text-center text-[#94A3B8]">لا حجوزات في هذه الفترة.</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-[#94A3B8]">لا مواعيد في هذه الفترة.</td></tr>
               )}
               {visibleApts.map((a) => (
                 <tr key={a.id} className={`cursor-pointer transition-colors hover:bg-[#F4F7F8] ${selected?.id === a.id ? 'bg-[#F4F7F8]' : ''}`} onClick={() => pick(a)}>
@@ -451,12 +458,12 @@ const AppointmentsCalendar = () => {
             return (
             <section className={`${card} overflow-hidden`}>
               <div className="border-b border-[#E4EAEE] px-4 py-3">
-                <h2 className="text-[13px] font-extrabold">من حجز في هذا التاريخ</h2>
+                <h2 className="text-[13px] font-extrabold">مواعيد هذا التاريخ</h2>
                 <p className="mt-0.5 text-[11px] text-[#64748B]">{listed.filter((a) => a.status !== 'cancelled').length} موعد غير ملغى</p>
               </div>
               <div className="max-h-72 space-y-2 overflow-y-auto p-3">
                 {listed.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-[#E4EAEE] px-3 py-6 text-center text-[12px] text-[#94A3B8]">لا حجوزات في هذا التاريخ.</p>
+                  <p className="rounded-lg border border-dashed border-[#E4EAEE] px-3 py-6 text-center text-[12px] text-[#94A3B8]">لا مواعيد في هذا التاريخ.</p>
                 )}
                 {listed.map((a) => {
                   const c = STATUS_COLORS[a.status] || STATUS_COLORS.pending;
@@ -541,7 +548,7 @@ const AppointmentsCalendar = () => {
       )}
 
       {unplaced.length > 0 && (
-        <p className="text-[11px] text-[#B45309]">{unplaced.length} حجز هذا الأسبوع بلا ساعة مقروءة — لن يظهر في الجدول.</p>
+        <p className="text-[11px] text-[#B45309]">{unplaced.length} موعد هذا الأسبوع بلا ساعة مقروءة — لن يظهر في الجدول.</p>
       )}
 
       {cancelFor && (
@@ -561,7 +568,7 @@ const AppointmentsCalendar = () => {
       {creating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4">
           <div className="w-full max-w-md space-y-2.5 rounded-xl border border-[#E4EAEE] bg-white p-5" dir="rtl">
-            <h3 className="text-[14px] font-extrabold">حجز موعد</h3>
+            <h3 className="text-[14px] font-extrabold">موعد جديد</h3>
             <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="اسم العميلة" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />
             <input value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} placeholder="الهاتف" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" dir="ltr" />
             <input value={draft.service} onChange={(e) => setDraft({ ...draft, service: e.target.value })} placeholder="الخدمة" className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#0FA3A3]" />

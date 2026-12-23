@@ -19,7 +19,7 @@ const ConsoleChat = () => {
     {
       role: 'assistant',
       system: true,
-      text: 'أهلين. احكي عادي — حجوزات، فراغ، إيراد، أو شو ما شغّلك هلق.',
+      text: 'أهلين. احكي عادي — مواعيد، فراغ، إيراد، أو شو ما شغّلك هلق.',
     },
   ]);
   const scroller = useRef(null);
