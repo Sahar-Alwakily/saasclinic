@@ -269,8 +269,7 @@ const AppointmentsCalendar = () => {
           {hasCap('ops') && (
             <Link to="/appointments/gaps" className={shortcut}>
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0FA3A3]" />
-              <span className="sm:hidden">ملء الشاغرة</span>
-              <span className="hidden sm:inline">ملء المواعيد الشاغرة</span>
+              أوقات فاضية اليوم
             </Link>
           )}
           <Link to="/appointments/attendance" className={shortcut}>
@@ -384,7 +383,7 @@ const AppointmentsCalendar = () => {
                 <p className="mt-0.5 text-[11px] text-[#64748B]">{visibleApts.length} موعد · {timelineHours.length} ساعة معروضة</p>
               </div>
               {hasCap('ops') && (
-                <Link to="/appointments/gaps" className="text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">ملء المواعيد الشاغرة ←</Link>
+                <Link to="/appointments/gaps" className="text-[11px] font-bold text-[#0E7490] hover:text-[#059669]">أوقات فاضية اليوم ←</Link>
               )}
             </div>
             {timelineHours.length === 0 && (
@@ -402,7 +401,7 @@ const AppointmentsCalendar = () => {
                     {row.length === 0 ? (
                       <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-[#E4EAEE] bg-[#FAFCFC] px-3 py-2">
                         <span className="text-[11px] text-[#94A3B8]">شاغر في هذا الوقت</span>
-                        {hasCap('ops') && <Link to="/appointments/gaps" className="text-[10.5px] font-bold text-[#0E7490] hover:text-[#059669]">ملء المواعيد الشاغرة ←</Link>}
+                        {hasCap('ops') && <Link to="/appointments/gaps" className="text-[10.5px] font-bold text-[#0E7490] hover:text-[#059669]">أوقات فاضية اليوم ←</Link>}
                       </div>
                     ) : (
                       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
