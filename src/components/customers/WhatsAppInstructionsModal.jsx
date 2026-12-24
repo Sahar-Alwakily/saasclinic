@@ -15,7 +15,7 @@ function buildTemplateVariables({ name, serviceName, phase, instructions, note }
   let four = clean(`${instructions}${note ? ` — ${note}` : ''}`);
   if (four.length > 1024) four = `${four.slice(0, 1020)}…`;
   return {
-    1: clean(name) || 'زبونة',
+    1: clean(name) || 'زبون',
     2: clean(serviceName) || 'جلسة',
     3: clean(phaseLabel(phase)),
     4: four || 'تعليمات العيادة',
@@ -82,11 +82,11 @@ const WhatsAppInstructionsModal = ({ show, onClose, client, treatment, activePha
   const saveOverride = async () => {
     const arr = draft.split('\n').map((x) => x.trim()).filter(Boolean);
     await set(ref(database, clinicPath(`treatments/clientOverrides/${clientId}/${treatmentId}/${phase}`)), arr);
-    toast.success('حُفظت كتعليمات لهذه الزبونة');
+    toast.success('حُفظت كتعليمات لهذه الزبون');
   };
 
   const saveTemplate = async () => {
-    if (!window.confirm('حفظ كقالب رسمي لكل الزبونات لهذه الخدمة؟')) return;
+    if (!window.confirm('حفظ كقالب رسمي لكل الزباين لهذه الخدمة؟')) return;
     const arr = draft.split('\n').map((x) => x.trim()).filter(Boolean);
     await set(ref(database, clinicPath(`treatments/customInstructions/${serviceName}/${phase}`)), arr);
     toast.success('حُفظ القالب الرسمي');
@@ -128,11 +128,11 @@ const WhatsAppInstructionsModal = ({ show, onClose, client, treatment, activePha
           <button type="button" onClick={onClose}><FaTimes /></button>
         </div>
         <div className="p-5 space-y-3">
-          <p className="text-xs text-stone-500">المصدر: {source === 'override' ? 'تعليمات الزبونة' : source === 'template' ? 'قالب الخدمة' : 'افتراضي'}</p>
+          <p className="text-xs text-stone-500">المصدر: {source === 'override' ? 'تعليمات الزبون' : source === 'template' ? 'قالب الخدمة' : 'افتراضي'}</p>
           <p className="text-sm font-bold dark:text-white">{client?.customerName} · {serviceName} · {phaseLabel(phase)}</p>
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={6} className="w-full p-3 border rounded-xl dark:bg-slate-700 dark:text-white text-sm" />
           <div className="flex gap-2 text-xs">
-            <button type="button" onClick={saveOverride} className="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-700">حفظ لهذه الزبونة</button>
+            <button type="button" onClick={saveOverride} className="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-700">حفظ لهذه الزبون</button>
             <button type="button" onClick={saveTemplate} className="px-3 py-2 rounded-xl bg-violet-50 text-violet-700">حفظ كقالب رسمي</button>
           </div>
           <label className="text-xs block">أيام الجدولة

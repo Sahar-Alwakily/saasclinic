@@ -10,7 +10,7 @@ describe('validateImageFile', () => {
   it('ملف مو صورة بيرجع رسالة عربية واضحة', () => {
     expect(validateImageFile({ name: 'a.pdf', type: 'application/pdf', size: 1000 }))
       .toMatch(/مو صورة/);
-    expect(validateImageFile(null)).toMatch(/اختاري صورة/);
+    expect(validateImageFile(null)).toMatch(/اختار صورة/);
   });
 
   it('صورة أكبر من ٥ ميجا بتتوقف قبل الرفع', () => {

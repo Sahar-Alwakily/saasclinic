@@ -17,7 +17,7 @@ export default function ImageUpload({ label, value, onChange, round = false }) {
       const url = await uploadImageToCloudinary(file);
       if (url) onChange(url);
     } catch (err) {
-      setError(err?.message || 'ما انرفعت الصورة. جرّبي صورة أصغر أو صيغة jpg/png.');
+      setError(err?.message || 'ما انرفعت الصورة. جرّب صورة أصغر أو صيغة jpg/png.');
     } finally {
       setBusy(false);
     }
@@ -42,7 +42,7 @@ export default function ImageUpload({ label, value, onChange, round = false }) {
             onClick={() => inputRef.current?.click()}
             className="w-full px-3 py-2 rounded-full bg-[#059669] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition hover:bg-[#047857] disabled:opacity-60"
           >
-            <FaUpload /> {busy ? 'عم تنرفع...' : value ? 'غيّري الصورة' : 'ارفعي صورة'}
+            <FaUpload /> {busy ? 'عم تنرفع...' : value ? 'غيّر الصورة' : 'ارفع صورة'}
           </button>
           {value && (
             <button

@@ -33,11 +33,11 @@ const Team = () => {
   const cards = [
     {
       to: '/staff',
-      label: 'الموظفات',
+      label: 'الموظفين',
       value: staff.length,
-      hint: 'حساب كل موظفة وقسمها وفرعها.',
-      fact: 'موظفات شغالات',
-      cta: 'افتحي الموظفات',
+      hint: 'حساب كل موظف وقسمه وفرعه.',
+      fact: 'موظفين شغالات',
+      cta: 'افتح الموظفين',
       accent: '#059669',
       icon: FaUserTie,
     },
@@ -47,7 +47,7 @@ const Team = () => {
       value: scheduleCount,
       hint: 'أيام الدوام وساعاته لكل فرع.',
       fact: 'دوام مكتوب',
-      cta: 'عدلي الدوام',
+      cta: 'عدّل الدوام',
       accent: '#059669',
       icon: FaClock,
     },
@@ -57,7 +57,7 @@ const Team = () => {
       value: branches.length,
       hint: 'عنوان كل فرع ورقمه.',
       fact: 'فروع العيادة',
-      cta: 'افتحي الفروع',
+      cta: 'افتح الفروع',
       accent: '#059669',
       icon: FaMapMarkerAlt,
     },
@@ -68,15 +68,15 @@ const Team = () => {
   return (
     <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <header className="flex flex-nowrap items-center gap-2">
-        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">موظفات ودوام وفروع</span>
-        <span className="ms-auto inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11px] font-bold text-[#334155] sm:px-3.5 sm:text-[12.5px]">{staff.length} موظفة · {branches.length} فرع</span>
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">موظفين ودوام وفروع</span>
+        <span className="ms-auto inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11px] font-bold text-[#334155] sm:px-3.5 sm:text-[12.5px]">{staff.length} موظف · {branches.length} فرع</span>
       </header>
 
       <TeamNav />
 
       <TeamStatStrip
         items={[
-          { label: 'الموظفات', short: 'موظفات', value: staff.length, note: 'موظفات شغالات', accent: '#059669' },
+          { label: 'الموظفين', short: 'موظفين', value: staff.length, note: 'موظفين شغالات', accent: '#059669' },
           { label: 'الدوام المكتوب', short: 'دوام', value: scheduleCount, note: 'دوام مكتوب', accent: '#059669' },
           { label: 'الفروع', short: 'فروع', value: branches.length, note: 'فروع العيادة', accent: '#059669' },
           { label: 'عطل العيادة', short: 'عطل', value: holidays, note: 'العيادة مسكرة', accent: '#B45309' },
@@ -107,7 +107,7 @@ const Team = () => {
                   <dd className="mt-0.5 truncate text-[12.5px] font-extrabold tabular-nums text-[#047857]">{cardItem.value}</dd>
                 </div>
                 <div className="min-w-0 rounded-2xl bg-[#F2FAF6] px-3 py-2">
-                  <dt className="text-[10.5px] font-bold text-[#5F6F7E]">افتحيها</dt>
+                  <dt className="text-[10.5px] font-bold text-[#5F6F7E]">افتحها</dt>
                   <dd className="mt-0.5 truncate text-[12.5px] font-extrabold text-[#047857]">{cardItem.cta}</dd>
                 </div>
               </dl>
@@ -120,8 +120,8 @@ const Team = () => {
         <h2 className="text-[15px] font-extrabold">كيف الدوام بيأثر عالمواعيد؟</h2>
         <div className="mt-3 grid gap-1.5 md:grid-cols-3">
           {[
-            'أيام دوام الموظفة وساعاتها هي الأوقات اللي الزبونة بتقدر تحجز عندها.',
-            'بيوم عطلة الموظفة ما بينحجز عندها.',
+            'أيام دوام الموظف وساعاتها هي الأوقات اللي الزبون بيقدر يحجز عنده.',
+            'بيوم عطلة الموظف ما بينحجز عنده.',
             'وبيوم عطلة العيادة ما في حجز بالعيادة كلها.',
           ].map((text) => (
             <p key={text} className="rounded-2xl bg-[#F2FAF6] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#5F6F7E]">{text}</p>

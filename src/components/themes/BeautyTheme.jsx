@@ -54,11 +54,11 @@ export default function BeautyTheme({
           </a>
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium">
             <a href="#about" className="opacity-70 hover:opacity-100 transition">العيادة</a>
-            {demo && <a href="#concerns" className="opacity-70 hover:opacity-100 transition">احتياجكِ</a>}
+            {demo && <a href="#concerns" className="opacity-70 hover:opacity-100 transition">احتياجك</a>}
             <a href="#services" className="opacity-70 hover:opacity-100 transition">الجلسات</a>
             {clinic.showProducts !== false && products.length > 0 && <a href="#products" className="opacity-70 hover:opacity-100 transition">بوتيك العناية</a>}
             {clinic.showBlog !== false && <a href="#blog" className="opacity-70 hover:opacity-100 transition">المقالات</a>}
-            {(clinic?.doctorName || clinic?.doctorBio) && <a href="#specialist" className="opacity-70 hover:opacity-100 transition">الأخصائية</a>}
+            {(clinic?.doctorName || clinic?.doctorBio) && <a href="#specialist" className="opacity-70 hover:opacity-100 transition">الأخصائي</a>}
             <a href="#visit" className="opacity-70 hover:opacity-100 transition">الفروع</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export default function BeautyTheme({
                 <span className="absolute -top-1 -right-1 text-[10px] w-5 h-5 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: mainColor }}>{cartCount}</span>
               )}
             </button>
-            <button onClick={onOpenBooking} className="hidden sm:inline-flex text-white px-3 md:px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-lg" style={{ backgroundColor: mainColor }}>احجزي</button>
+            <button onClick={onOpenBooking} className="hidden sm:inline-flex text-white px-3 md:px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-lg" style={{ backgroundColor: mainColor }}>احجز</button>
             <button onClick={() => setMobileMenu(true)} className="lg:hidden p-2 min-w-11 min-h-11 flex items-center justify-center" aria-label="القائمة"><FiMenu size={22} /></button>
           </div>
         </div>
@@ -81,10 +81,10 @@ export default function BeautyTheme({
             <div className="space-y-5 text-lg font-medium">
               <a href="#about" onClick={() => setMobileMenu(false)} className="block">العيادة</a>
               <a href="#services" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
-              <a href="#specialist" onClick={() => setMobileMenu(false)} className="block">الأخصائية</a>
+              <a href="#specialist" onClick={() => setMobileMenu(false)} className="block">الأخصائي</a>
               {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#visit" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
-              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: mainColor }}>احجزي جلستكِ</button>
+              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: mainColor }}>احجز جلستك</button>
             </div>
           </div>
         </div>
@@ -105,8 +105,8 @@ export default function BeautyTheme({
               <p className="text-lg leading-relaxed max-w-xl" style={{ color: withAlpha(ink, 0.78) }}>{copy}</p>
             )}
             <div className="flex flex-wrap gap-3">
-              <button onClick={onOpenBooking} className="px-8 py-3.5 rounded-full text-white font-bold shadow-xl" style={{ backgroundColor: mainColor }}>احجزي استشارة البشرة</button>
-              <a href="#services" className="px-8 py-3.5 rounded-full bg-white/90 border font-bold" style={{ borderColor: withAlpha(mainColor, 0.25) }}>اكتشفي الجلسات</a>
+              <button onClick={onOpenBooking} className="px-8 py-3.5 rounded-full text-white font-bold shadow-xl" style={{ backgroundColor: mainColor }}>احجز استشارة البشرة</button>
+              <a href="#services" className="px-8 py-3.5 rounded-full bg-white/90 border font-bold" style={{ borderColor: withAlpha(mainColor, 0.25) }}>اكتشف الجلسات</a>
             </div>
             {demo && (
               <div className="flex flex-wrap gap-8 pt-2 text-sm">
@@ -122,7 +122,7 @@ export default function BeautyTheme({
                 ? <img src={clinic.heroImage} alt="" className="w-full h-full object-cover" />
                 : <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-sm opacity-70 px-6 text-center bg-white/40">
                     <span className="font-display text-4xl">✦</span>
-                    أضيفي صورة البانر من الإعدادات
+                    أضف صورة البانر من الإعدادات
                   </div>}
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function BeautyTheme({
 
       {demo && <section id="concerns" className="px-5 pb-16">
         <div className="max-w-7xl mx-auto">
-          <p className="text-xs tracking-[0.3em] uppercase mb-4" style={{ color: mainColor }}>ما الذي يقلقكِ في بشرتكِ؟</p>
+          <p className="text-xs tracking-[0.3em] uppercase mb-4" style={{ color: mainColor }}>ما الذي يقلقك في بشرتك؟</p>
           <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
             {SKIN_CONCERNS.map((c) => (
               <a key={c.id} href="#services" className="shrink-0 px-4 py-2 rounded-full bg-white/80 border text-sm font-medium" style={{ borderColor: withAlpha(mainColor, 0.18) }}>
@@ -173,21 +173,21 @@ export default function BeautyTheme({
         <section id="specialist" className="px-5 pb-20">
           <div className={`max-w-5xl mx-auto bg-white rounded-[2rem] p-8 md:p-12 gap-8 items-center border shadow-sm ${demo ? 'grid md:grid-cols-[1.1fr_1.4fr]' : ''}`} style={{ borderColor: withAlpha(mainColor, 0.12) }}>
             <div>
-              <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: mainColor }}>أخصائية البشرة</p>
+              <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: mainColor }}>أخصائي البشرة</p>
               <h2 className="font-display text-4xl mb-2">{clinic.doctorName || name}</h2>
               <p className="text-sm font-bold mb-4 opacity-70">{[clinic.degree, clinic.specialty].filter(Boolean).join(" · ")}</p>
               <p className="leading-relaxed opacity-80">{clinic.doctorBio}</p>
               <button onClick={onOpenBooking} className="mt-6 inline-flex items-center gap-2 text-sm font-bold" style={{ color: mainColor }}>
-                احجزي معها <FiArrowLeft />
+                احجز معه <FiArrowLeft />
               </button>
             </div>
             {demo && (
               <div className="rounded-[1.5rem] p-6" style={{ backgroundColor: withAlpha(mainColor, 0.1) }}>
-                <p className="font-bold mb-3">ماذا تتوقعين في زيارتكِ؟</p>
+                <p className="font-bold mb-3">ماذا تتوقع في زيارتك؟</p>
                 <ul className="space-y-2 text-sm opacity-80">
                   <li>تحليل نوع البشرة والاحتياج الحالي</li>
                   <li>خطة جلسات واضحة بدون مبالغة</li>
-                  <li>روتين منزلي يناسب منتجاتكِ</li>
+                  <li>روتين منزلي يناسب منتجاتك</li>
                 </ul>
               </div>
             )}
@@ -198,7 +198,7 @@ export default function BeautyTheme({
       {whyChooseUs && (
         <section className="px-5 pb-20">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-display text-4xl mb-4">{whyChooseUsTitle || "لماذا تختارين محلنا؟"}</h2>
+            <h2 className="font-display text-4xl mb-4">{whyChooseUsTitle || "لماذا تختار محلنا؟"}</h2>
             <p className="text-lg leading-relaxed opacity-80">{whyChooseUs}</p>
           </div>
         </section>
@@ -212,12 +212,12 @@ export default function BeautyTheme({
                 <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: mainColor }}>قائمة الجلسات</p>
                 <h2 className="font-display text-4xl md:text-5xl">علاجات البشرة والتجميل</h2>
               </div>
-              <button onClick={onOpenBooking} className="text-sm font-bold shrink-0" style={{ color: mainColor }}>احجزي الآن ←</button>
+              <button onClick={onOpenBooking} className="text-sm font-bold shrink-0" style={{ color: mainColor }}>احجز الآن ←</button>
             </div>
             {services.length === 0 ? (
               <div className="bg-white/70 rounded-3xl p-12 text-center border" style={{ borderColor: withAlpha(mainColor, 0.12) }}>
                 <p className="font-bold mb-2">الجلسات تُحدَّث قريباً</p>
-                <button onClick={onOpenBooking} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجزي استشارة</button>
+                <button onClick={onOpenBooking} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجز استشارة</button>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -239,7 +239,7 @@ export default function BeautyTheme({
                       <span className="font-extrabold text-lg" style={{ color: mainColor }}>{s.price} ₪</span>
                       <div className="flex items-center gap-3 text-sm font-bold">
                         {clinicId && <Link to={`/book/${clinicId}/service/${s.id}`} style={{ color: mainColor }}>التفاصيل</Link>}
-                        <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجزي ←</button>
+                        <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجز ←</button>
                       </div>
                     </div>
                   </article>
@@ -264,7 +264,7 @@ export default function BeautyTheme({
                   <h3 className="font-bold text-sm mb-1 line-clamp-1">{p.title}</h3>
                   <p className="font-bold mb-3" style={{ color: mainColor }}>{p.price} ₪</p>
                   <button onClick={() => addToCart(setCart, p)} className="w-full py-2 rounded-full text-white text-sm font-bold flex items-center justify-center gap-1" style={{ backgroundColor: mainColor }}>
-                    <FiPlus size={14} /> أضيفي للسلة
+                    <FiPlus size={14} /> أضف للسلة
                   </button>
                 </div>
               ))}
@@ -295,10 +295,10 @@ export default function BeautyTheme({
             <h2 className="font-display text-3xl mb-4">فروع العيادة</h2>
             {clinic?.phone && <p className="flex items-center gap-2 text-sm opacity-80 mb-3" dir="ltr"><FiPhone /> {clinic.phone}</p>}
             <p className="flex items-center gap-2 text-sm opacity-80"><FiClock /> حجوزات خاصة حسب الموعد</p>
-            <button onClick={onOpenBooking} className="mt-6 w-full py-3 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجزي موعداً</button>
+            <button onClick={onOpenBooking} className="mt-6 w-full py-3 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجز موعداً</button>
           </div>
           <div className="md:col-span-2 grid gap-4">
-            {branches.length === 0 && <p className="text-sm opacity-60 p-5">أضيفي الفروع من مساحة العمل لتظهر هنا.</p>}
+            {branches.length === 0 && <p className="text-sm opacity-60 p-5">أضف الفروع من مساحة العمل لتظهر هنا.</p>}
             {branches.map((b) => (
               <Link key={b.id} to={clinicId ? `/book/${clinicId}/branch/${b.id}` : '#'} className="bg-white/80 rounded-2xl p-5 flex items-center gap-4 border" style={{ borderColor: withAlpha(mainColor, 0.08) }}>
                 <div className="w-11 h-11 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: mainColor }}><FiMapPin /></div>
@@ -335,7 +335,7 @@ export default function BeautyTheme({
       )}
       <div className="sm:hidden h-20" />
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white/92 backdrop-blur border-t" style={{ borderColor: withAlpha(mainColor, 0.15) }}>
-        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجزي جلستكِ</button>
+        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 rounded-full text-white font-bold" style={{ backgroundColor: mainColor }}>احجز جلستك</button>
       </div>
     </div>
   );

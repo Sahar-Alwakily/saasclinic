@@ -63,7 +63,7 @@ export default function SupportRequests() {
       setForm({ type: 'support', description: '', priority: 'normal' });
       toast.success('انبعت طلبك');
     } catch {
-      toast.error('ما انبعت، جربي مرة ثانية');
+      toast.error('ما انبعت، جرّب مرة ثانية');
     } finally {
       setSaving(false);
     }
@@ -75,7 +75,7 @@ export default function SupportRequests() {
 
   const kpis = [
     { label: 'كل الطلبات', short: 'الطلبات', value: String(mine.length), note: 'طلبات محلك', accent: '#059669' },
-    { label: 'لسا ناطرة', short: 'ناطرة', value: String(openCount), note: 'عم يشتغلوا عليها', accent: '#B45309' },
+    { label: 'لسا ناطر', short: 'ناطر', value: String(openCount), note: 'عم يشتغلوا عليها', accent: '#B45309' },
     { label: 'خلصت', short: 'خلصت', value: String(doneCount), note: 'طلبات خلصت', accent: '#059669' },
     { label: 'انرفضت', short: 'انرفضت', value: String(rejectedCount), note: 'طلبات انرفضت', accent: '#B91C1C' },
   ];
@@ -90,7 +90,7 @@ export default function SupportRequests() {
       </header>
 
       <p className="text-[12.5px] text-[#5F6F7E]">
-        طلبك بيروح لفريق المنصة. المنتجات والمقالات بتعمليهم من{' '}
+        طلبك بيروح لفريق المنصة. المنتجات والمقالات بتعملهم من{' '}
         <Link to="/website" className="font-bold text-[#047857] hover:underline">موقع العيادة</Link>
         {' '}بدون طلب.
       </p>
@@ -119,7 +119,7 @@ export default function SupportRequests() {
 
       {isAdmin && (
         <form onSubmit={submit} className={`${card} space-y-3 p-4`}>
-          <h2 className="text-[15px] font-extrabold">اطلبي من المنصة</h2>
+          <h2 className="text-[15px] font-extrabold">اطلب من المنصة</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-[12px] font-bold text-[#4B5D6E]">
               شو بدك؟
@@ -139,7 +139,7 @@ export default function SupportRequests() {
             </label>
           </div>
           <label className="block text-[12px] font-bold text-[#4B5D6E]">
-            اكتبي طلبك
+            اكتب طلبك
             <textarea
               required
               rows={4}
@@ -150,7 +150,7 @@ export default function SupportRequests() {
             />
           </label>
           <button type="submit" disabled={saving} className={primary}>
-            {saving ? 'عم ينبعت...' : 'ابعتي الطلب'}
+            {saving ? 'عم ينبعت...' : 'ابعت الطلب'}
           </button>
         </form>
       )}
@@ -162,7 +162,7 @@ export default function SupportRequests() {
         {mine.length === 0 && (
           <div className={`${card} px-4 py-12 text-center`}>
             <h3 className="text-[15px] font-extrabold">ما في طلبات بعد</h3>
-            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">اطلبي أول طلب من فوق.</p>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">اطلب أول طلب من فوق.</p>
           </div>
         )}
         {mine.map((r) => (

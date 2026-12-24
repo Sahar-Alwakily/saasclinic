@@ -52,7 +52,7 @@ const RegisterClinic = () => {
       navigate('/dashboard');
     } catch (err) {
       const code = String(err.code || err.details?.code || '').replace(/^functions\//, '');
-      // خطأ وصول للسيرفر (دالة مو منشورة/شبكة) بيبين internal — ما نعرضه خام لصاحبة المحل
+      // خطأ وصول للسيرفر (دالة مو منشورة/شبكة) بيبين internal — ما نعرضه خام لصاحب المحل
       const unreachable = ['internal', 'unavailable', 'unknown', 'deadline-exceeded'].includes(code)
         || /internal|failed to fetch|network/i.test(String(err.message || ''));
       setError(
@@ -105,16 +105,16 @@ const RegisterClinic = () => {
               </div>
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold leading-snug">
-                  {arabic ? <>مواعيدك وزبوناتك<br /><span className="text-[#A7F3D0]">بمكان واحد.</span></> : t('register.title')}
+                  {arabic ? <>مواعيدك وزباينك<br /><span className="text-[#A7F3D0]">بمكان واحد.</span></> : t('register.title')}
                 </h2>
                 <p className="text-white/80 text-xs sm:text-sm leading-relaxed mt-3">
-                  {arabic ? 'الزبونة بتحجز من تلفونها، وبيوصلك الموعد على طول، والتذكير بيروحلها واتساب.' : t('register.trial', { n: trialDays })}
+                  {arabic ? 'الزبون بيحجز من تلفونه، وبيوصلك الموعد على طول، والتذكير بيروحله واتساب.' : t('register.trial', { n: trialDays })}
                 </p>
               </div>
               <div className="space-y-4">
                 <Perk icon="verified_user" title={arabic ? `تجربة ${trialDays} يوم بكل المزايا` : t('register.trial', { n: trialDays })} body={arabic ? 'كل شي شغال من أول يوم.' : ''} />
-                <Perk icon="credit_card_off" title={arabic ? 'بدون بطاقة' : t('register.trial', { n: trialDays })} body={arabic ? 'بلشي بدون ما تدفعي شي.' : ''} />
-                <Perk icon="quickreply" title={arabic ? 'صفحة حجز لمحلك' : 'Booking page'} body={arabic ? 'رابط تبعتيه لزبوناتك يحجزوا منه.' : ''} />
+                <Perk icon="credit_card_off" title={arabic ? 'بدون بطاقة' : t('register.trial', { n: trialDays })} body={arabic ? 'بلّش بدون ما تدفع شي.' : ''} />
+                <Perk icon="quickreply" title={arabic ? 'صفحة حجز لمحلك' : 'Booking page'} body={arabic ? 'رابط تبعته لزباينك يحجزوا منه.' : ''} />
               </div>
             </div>
           </aside>
@@ -126,7 +126,7 @@ const RegisterClinic = () => {
                   <span className="w-2 h-2 rounded-full bg-[#059669]" />
                   <span className="text-[11px] font-bold text-[#059669] uppercase tracking-wider">{arabic ? 'حساب جديد' : t('register.title')}</span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{arabic ? 'افتحي حساب لمحلك' : t('register.title')}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{arabic ? 'افتح حساب لمحلك' : t('register.title')}</h1>
                 <p className="text-xs sm:text-[13px] text-[#6B7280] mt-1">{t('register.trial', { n: trialDays })}</p>
               </div>
               <span className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center font-bold text-xl">و</span>
@@ -180,7 +180,7 @@ const RegisterClinic = () => {
                 </span>
               </Field>
               <button type="submit" disabled={loading} className="w-full py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold disabled:opacity-60 inline-flex items-center justify-center gap-2">
-                <span>{loading ? t('register.creating') : (arabic ? `افتحي حسابي وبلشي التجربة (${trialDays} يوم)` : t('register.submit'))}</span>
+                <span>{loading ? t('register.creating') : (arabic ? `افتح حسابي وبلّش التجربة (${trialDays} يوم)` : t('register.submit'))}</span>
                 <Icon name="arrow_back" className="!text-[19px]" />
               </button>
             </form>

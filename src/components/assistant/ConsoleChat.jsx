@@ -44,13 +44,13 @@ const ConsoleChat = () => {
       const planned = planConsoleCommand(brief, q, prior);
       let reply;
       if (planned?.action) {
-        if (!isAdmin) reply = { answer: 'بس صاحبة العيادة بتعدل هون.', links: planned.links || [] };
+        if (!isAdmin) reply = { answer: 'بس صاحب المحل بيعدّل هون.', links: planned.links || [] };
         else {
           try {
             const done = await runConsoleAction(planned.action, { clinicPath, clinicId });
             reply = { answer: done.answer, links: planned.links || [] };
           } catch {
-            reply = { answer: 'ما انحفظ. جربي من الصفحة نفسها.', links: planned.links || [] };
+            reply = { answer: 'ما انحفظ. جرّب من الصفحة نفسها.', links: planned.links || [] };
           }
         }
       } else if (planned) {
@@ -89,7 +89,7 @@ const ConsoleChat = () => {
         type="button"
         onClick={() => setOpen(true)}
         className={`fixed z-[55] bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] w-14 h-14 rounded-2xl bg-[#059669] text-white shadow-lg flex items-center justify-center ${open ? 'hidden' : ''}`}
-        aria-label="افتحي المساعدة الذكية"
+        aria-label="افتح المساعدة الذكية"
       >
         <FaComments />
       </button>
@@ -99,7 +99,7 @@ const ConsoleChat = () => {
           <header className="px-4 py-3 bg-[#059669] text-white flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="font-product text-lg leading-none">مساعدة ذكية</p>
-              <p className="text-[11px] text-white/50 mt-1">اسأليها عن محلك بكلام عادي</p>
+              <p className="text-[11px] text-white/50 mt-1">اسألها عن محلك بكلام عادي</p>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" className="p-2 rounded-lg hover:bg-white/10" aria-label="إغلاق" onClick={() => setOpen(false)}>
@@ -142,7 +142,7 @@ const ConsoleChat = () => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               className="flex-1 p-3 rounded-xl bg-[#F2FAF6] dark:bg-[#1A2C38] outline-none focus:ring-2 focus:ring-[#059669]/30 text-sm"
-              placeholder="اكتبي اللي بدك ياه..."
+              placeholder="اكتب اللي بدك ياه..."
               disabled={busy}
             />
             <button type="submit" disabled={busy || !draft.trim()} className="w-12 rounded-xl bg-[#059669] text-white flex items-center justify-center disabled:opacity-40" aria-label="إرسال">

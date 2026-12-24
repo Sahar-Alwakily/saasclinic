@@ -41,7 +41,7 @@ const Marketing = () => {
     e.preventDefault();
     const title = draft.title.trim();
     const goal = Math.max(2, Number(draft.goal) || 10);
-    if (!title) return toast.error('اكتبي اسم العرض');
+    if (!title) return toast.error('اكتب اسم العرض');
     if (!clinicPath) return;
     setSaving(true);
     try {
@@ -56,7 +56,7 @@ const Marketing = () => {
       setDraft({ title: '', discountType: 'percent', value: 15, goal: 10 });
       toast.success('انعمل العرض، ناطر موافقات');
     } catch {
-      toast.error('ما انحفظ العرض، جربي كمان');
+      toast.error('ما انحفظ العرض، جرّب كمان');
     } finally {
       setSaving(false);
     }
@@ -95,7 +95,7 @@ const Marketing = () => {
 
       <section className={`${card} p-4`}>
         <h2 className="text-[15px] font-bold">نتائج الحملات</h2>
-        <p className="mt-1 text-[12px] text-[#64748B]">ملخص رسائل كل حملة لزبونات غابوا.</p>
+        <p className="mt-1 text-[12px] text-[#64748B]">ملخص رسائل كل حملة لزباين غابوا.</p>
         {campaigns.length === 0 && <p className="mt-6 text-center text-[12.5px] text-[#94A3B8]">ما في حملات بعد.</p>}
         <ul className="mt-4 space-y-2">
           {campaigns.map((c) => {

@@ -42,7 +42,7 @@ const WaitlistOffer = () => {
       const res = await acceptOffer({ clinicId, token });
       if (!res.data?.ok) throw new Error('تعذّر حفظ الموعد');
       await load();
-      setMsg('تم حجز الموعد لكِ.');
+      setMsg('تم حجز الموعد لك.');
     } catch (err) {
       setMsg(err.message || 'تعذّر قبول العرض.');
       await load().catch(() => {});

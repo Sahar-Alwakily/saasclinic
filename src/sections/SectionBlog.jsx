@@ -53,7 +53,7 @@ export default function SectionBlog({ settings = {} }) {
     <section id="blog" className="px-2 sm:px-6 my-20" dir="rtl">
       <div className="text-center mb-10">
         <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold" style={{ color: primaryColor }}>
-          {settings.title === 'المدونة' ? 'اكتشفي أحدث المقالات' : settings.title || 'اكتشفي أحدث المقالات'}
+          {settings.title === 'المدونة' ? 'اكتشف أحدث المقالات' : settings.title || 'اكتشف أحدث المقالات'}
         </h2>
       </div>
       {list.length === 0 ? (
@@ -83,7 +83,7 @@ export default function SectionBlog({ settings = {} }) {
                   className="text-white text-xs px-4 py-1 sm:px-6 sm:py-2 rounded-full mt-4"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  اقرئي المزيد
+                  اقرأ المزيد
                 </Link>
               )}
             </div>

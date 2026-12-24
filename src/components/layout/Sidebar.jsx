@@ -31,7 +31,7 @@ const NAV = [
     icon: FaCalendarAlt,
     children: [
       { to: '/appointments', label: 'كل المواعيد' },
-      { to: '/appointments/waitlist', label: 'زبونات بدون موعد', cap: 'ops' },
+      { to: '/appointments/waitlist', label: 'زباين بدون موعد', cap: 'ops' },
       { to: '/appointments/gaps', label: 'أوقات فاضية', cap: 'ops' },
       { to: '/appointments/reminders', label: 'التذكيرات والقواعد', cap: 'ops' },
       { to: '/appointments/attendance', label: 'الحضور' },
@@ -39,11 +39,11 @@ const NAV = [
   },
   {
     to: '/customers',
-    label: 'الزبونات',
+    label: 'الزباين',
     icon: FaUsers,
     admin: true,
     children: [
-      { to: '/customers', label: 'كل الزبونات' },
+      { to: '/customers', label: 'كل الزباين' },
       { to: '/treatments', label: 'متابعة العلاجات', cap: 'treatments' },
     ],
   },
@@ -71,10 +71,10 @@ const NAV = [
     ],
   },
   { to: '/assistant', label: 'مساعدة ذكية', icon: FaRobot, admin: true, cap: 'assistant' },
-  { to: '/winback', label: 'زبونات غابوا', icon: FaPaperPlane, admin: true, cap: 'winback' },
+  { to: '/winback', label: 'زباين غابوا', icon: FaPaperPlane, admin: true, cap: 'winback' },
   {
     to: '/marketing',
-    label: 'عروض للزبونات',
+    label: 'عروض للزباين',
     icon: FaBullhorn,
     admin: true,
     cap: 'marketing',
@@ -90,7 +90,7 @@ const NAV = [
     icon: FaUserTie,
     admin: true,
     children: [
-      { to: '/staff', label: 'الموظفات' },
+      { to: '/staff', label: 'الموظفين' },
       { to: '/branches', label: 'الفروع' },
     ],
   },

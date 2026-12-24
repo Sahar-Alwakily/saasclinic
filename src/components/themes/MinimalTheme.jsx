@@ -34,7 +34,7 @@ export default function MinimalTheme({
           </a>
           <nav className="hidden md:flex gap-8 text-sm opacity-70">
             <a href="#work" className="hover:opacity-100">الجلسات</a>
-            <a href="#specialist" className="hover:opacity-100">الأخصائية</a>
+            <a href="#specialist" className="hover:opacity-100">الأخصائي</a>
             {demo && <a href="#notes" className="hover:opacity-100">ملاحظات</a>}
             {clinic.showBlog !== false && <a href="#blog" className="hover:opacity-100">المقالات</a>}
             <a href="#studio" className="hover:opacity-100">الفروع</a>
@@ -44,7 +44,7 @@ export default function MinimalTheme({
               <FiShoppingBag size={18} />
               {cartCount > 0 && <span className="absolute top-0 right-0 w-4 h-4 text-[10px] rounded-full text-white flex items-center justify-center" style={{ backgroundColor: ink }}>{cartCount}</span>}
             </button>
-            <button onClick={onOpenBooking} className="hidden sm:inline text-sm underline underline-offset-8 decoration-1">احجزي</button>
+            <button onClick={onOpenBooking} className="hidden sm:inline text-sm underline underline-offset-8 decoration-1">احجز</button>
             <button onClick={() => setMobileMenu(true)} className="sm:hidden min-w-11 min-h-11" aria-label="القائمة"><FiMenu /></button>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function MinimalTheme({
               <a href="#work" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
               {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#studio" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
-              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="underline">احجزي</button>
+              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="underline">احجز</button>
             </div>
           </div>
         </div>
@@ -72,14 +72,14 @@ export default function MinimalTheme({
             <p className="mt-6 text-lg leading-relaxed opacity-70 max-w-md">{copy}</p>
           )}
           <div className="mt-10 flex flex-wrap gap-6 items-center">
-            <button onClick={onOpenBooking} className="text-white px-8 py-3 text-sm" style={{ backgroundColor: ink }}>احجزي استشارة</button>
+            <button onClick={onOpenBooking} className="text-white px-8 py-3 text-sm" style={{ backgroundColor: ink }}>احجز استشارة</button>
             <a href="#work" className="text-sm underline underline-offset-8">الجلسات</a>
           </div>
         </motion.div>
         <div className="aspect-[4/5] overflow-hidden bg-stone-200">
           {clinic?.heroImage
             ? <img src={clinic.heroImage} alt="" className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center text-sm opacity-50 px-6 text-center">أضيفي صورة البانر من الإعدادات</div>}
+            : <div className="w-full h-full flex items-center justify-center text-sm opacity-50 px-6 text-center">أضف صورة البانر من الإعدادات</div>}
         </div>
       </section>
 
@@ -101,8 +101,8 @@ export default function MinimalTheme({
       {(clinic?.doctorName || clinic?.doctorBio) && (
         <section id="specialist" className="max-w-6xl mx-auto px-5 pb-20 grid md:grid-cols-2 gap-12">
           <div>
-            <p className="text-xs tracking-[0.25em] uppercase opacity-40 mb-3">الأخصائية</p>
-            <h2 className="font-display text-4xl">{clinic.doctorName || "أخصائية البشرة"}</h2>
+            <p className="text-xs tracking-[0.25em] uppercase opacity-40 mb-3">الأخصائي</p>
+            <h2 className="font-display text-4xl">{clinic.doctorName || "أخصائي البشرة"}</h2>
           </div>
           <div>
             <p className="text-sm opacity-50 mb-4">{[clinic.degree, clinic.specialty].filter(Boolean).join(" · ")}</p>
@@ -130,7 +130,7 @@ export default function MinimalTheme({
                   {s.description && <p className="text-sm opacity-60 mb-3">{s.description}</p>}
                   <div className="flex gap-4 text-sm">
                     {clinicId && <Link to={`/book/${clinicId}/service/${s.id}`} className="underline underline-offset-4">التفاصيل</Link>}
-                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })} className="underline underline-offset-4">احجزي</button>
+                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })} className="underline underline-offset-4">احجز</button>
                   </div>
                 </div>
                 <span className="shrink-0 font-medium">{s.price} ₪</span>
@@ -152,7 +152,7 @@ export default function MinimalTheme({
                 <h3 className="text-sm mb-1">{p.title}</h3>
                 <p className="text-sm mb-3 opacity-70">{p.price} ₪</p>
                 <button onClick={() => addToCart(setCart, p)} className="text-xs flex items-center gap-1 underline underline-offset-4">
-                  <FiPlus size={12} /> أضيفي
+                  <FiPlus size={12} /> أضف
                 </button>
               </div>
             ))}
@@ -177,7 +177,7 @@ export default function MinimalTheme({
       <section id="studio" className="max-w-6xl mx-auto px-5 pb-24 grid md:grid-cols-2 gap-12 border-t border-stone-200 pt-16">
         <div>
           <h2 className="font-display text-4xl mb-4">الفروع</h2>
-          <button onClick={onOpenBooking} className="text-sm underline underline-offset-8">احجزي استشارة بشرة</button>
+          <button onClick={onOpenBooking} className="text-sm underline underline-offset-8">احجز استشارة بشرة</button>
         </div>
         <div className="space-y-4">
           {branches.map((b) => (
@@ -200,7 +200,7 @@ export default function MinimalTheme({
       </footer>
       <div className="sm:hidden h-20" />
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FAF8F5]/95 backdrop-blur border-t border-stone-200">
-        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 rounded-full text-white font-medium" style={{ backgroundColor: ink }}>احجزي جلسة</button>
+        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 rounded-full text-white font-medium" style={{ backgroundColor: ink }}>احجز جلسة</button>
       </div>
     </div>
   );

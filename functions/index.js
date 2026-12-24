@@ -146,7 +146,7 @@ export const saveTwilioConnection = onCall(async (request) => {
     return {
       ok: false,
       connected: false,
-      error: 'الخادم غير مُعدّ: عيّني TWILIO_TOKEN_WRAP_KEY ثم انشري Cloud Functions.',
+      error: 'الخادم غير مُعدّ: عيّن TWILIO_TOKEN_WRAP_KEY ثم انشر Cloud Functions.',
     };
   }
   const accountSid = String(request.data?.accountSid || '').trim();
@@ -220,7 +220,7 @@ export const submitWaReminderTemplate = onCall(async (request) => {
   }
   const creds = await loadTwilioCreds(clinicId);
   if (!creds.authToken || !creds.accountSid) {
-    return { ok: false, status: 'unavailable', error: 'واتساب غير مربوط. اربطي Twilio أولاً.' };
+    return { ok: false, status: 'unavailable', error: 'واتساب غير مربوط. اربط Twilio أولاً.' };
   }
   const recSnap = await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).get();
   const rec = mergeTemplateRecord(eventId, recSnap.val());

@@ -26,7 +26,7 @@ describe('clinic defaults', () => {
     expect(schedule.holidays).toBe('');
   });
 
-  it('صاحبة العيادة مختصة بكل الأنواع وعلى الفرع الرئيسي', () => {
+  it('صاحب المحل مختص بكل الأنواع وعلى الفرع الرئيسي', () => {
     expect(ownerSpecialistFields('b1')).toEqual({ category: 'all', branch: 'b1', isSpecialist: true });
   });
 });

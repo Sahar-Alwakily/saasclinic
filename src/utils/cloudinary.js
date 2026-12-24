@@ -4,12 +4,12 @@ const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
 /** بترجع رسالة عربية واضحة إذا الصورة ما بتنفع، أو null إذا تمام. */
 export function validateImageFile(file) {
-  if (!file) return 'اختاري صورة أول';
+  if (!file) return 'اختار صورة أول';
   const type = String(file.type || '').toLowerCase();
   const ext = String(file.name || '').split('.').pop()?.toLowerCase() || '';
   const typeOk = type ? ALLOWED_IMAGE_TYPES.includes(type) : ALLOWED_EXTENSIONS.includes(ext);
-  if (!typeOk) return 'هالملف مو صورة بتنفع هون. اختاري صورة jpg أو png أو webp.';
-  if (Number(file.size) > MAX_IMAGE_BYTES) return 'الصورة كبيرة، أكثر من ٥ ميجا. اختاري صورة أصغر.';
+  if (!typeOk) return 'هالملف مو صورة بتنفع هون. اختار صورة jpg أو png أو webp.';
+  if (Number(file.size) > MAX_IMAGE_BYTES) return 'الصورة كبيرة، أكثر من ٥ ميجا. اختار صورة أصغر.';
   return null;
 }
 
@@ -23,7 +23,7 @@ export const uploadImageToCloudinary = async (file) => {
   const uploadPreset = String(import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '').trim();
 
   if (!cloudName || !uploadPreset) {
-    throw new Error('رفع الصور مو مفعّل بعد. جرّبي بعدين أو كلمي الدعم.');
+    throw new Error('رفع الصور مو مفعّل بعد. جرّب بعدين أو كلّم الدعم.');
   }
 
   const formData = new FormData();
@@ -37,14 +37,14 @@ export const uploadImageToCloudinary = async (file) => {
       { method: 'POST', body: formData },
     );
   } catch {
-    throw new Error('ما وصلت الصورة، شوفي النت وجرّبي مرة ثانية.');
+    throw new Error('ما وصلت الصورة، شوف النت وجرّب مرة ثانية.');
   }
 
   if (!response.ok) {
-    throw new Error('ما انرفعت الصورة. جرّبي صورة أصغر أو صيغة jpg/png.');
+    throw new Error('ما انرفعت الصورة. جرّب صورة أصغر أو صيغة jpg/png.');
   }
 
   const data = await response.json().catch(() => null);
-  if (!data?.secure_url) throw new Error('ما انرفعت الصورة. جرّبي مرة ثانية.');
+  if (!data?.secure_url) throw new Error('ما انرفعت الصورة. جرّب مرة ثانية.');
   return data.secure_url;
 };

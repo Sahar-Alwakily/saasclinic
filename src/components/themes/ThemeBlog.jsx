@@ -18,7 +18,7 @@ export default function ThemeBlog({ posts = [], enabled, accent, variant = "beau
         <h2 className={`font-display mb-8 ${elegant ? "text-5xl" : "text-4xl"}`}>المقالات</h2>
 
         {list.length === 0 ? (
-          <p className="opacity-60 text-sm">لم تُنشر مقالات بعد. أضيفيها من صفحة المقالات في مساحة العمل.</p>
+          <p className="opacity-60 text-sm">لم تُنشر مقالات بعد. أضفها من صفحة المقالات في مساحة العمل.</p>
         ) : (
           <div className={elegant ? "divide-y" : "grid grid-cols-1 md:grid-cols-3 gap-5"} style={elegant ? { borderColor: withAlpha(accent, 0.18) } : undefined}>
             {list.map((post) => (

@@ -309,7 +309,7 @@ export default function BeautyBookingWizard({
           <AnimatePresence mode="wait" custom={direction}>
             {bookingStep === 1 && (
               <motion.div key="s1" custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="p-6 md:p-8">
-                <StepHeader icon={FaMapMarkerAlt} title="أين تريدين الحجز؟" subtitle="اختاري الفرع الأقرب لكِ" primaryColor={primaryColor} />
+                <StepHeader icon={FaMapMarkerAlt} title="أين بدك الحجز؟" subtitle="اختار الفرع الأقرب لك" primaryColor={primaryColor} />
                 {places.length === 0 ? (
                   <p className="text-center text-sm text-gray-500 py-10">لا يوجد فرع ظاهر للحجز حالياً.</p>
                 ) : (
@@ -348,7 +348,7 @@ export default function BeautyBookingWizard({
 
             {bookingStep === 2 && (
               <motion.div key="s2" custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="p-6 md:p-8">
-                <StepHeader icon={FaSpa} title="اختاري الجلسة" subtitle={bookingData.branchName ? `الجلسات في ${bookingData.branchName}` : 'الجلسات المتاحة'} primaryColor={primaryColor} />
+                <StepHeader icon={FaSpa} title="اختار الجلسة" subtitle={bookingData.branchName ? `الجلسات في ${bookingData.branchName}` : 'الجلسات المتاحة'} primaryColor={primaryColor} />
                 {services.length === 0 ? (
                   <p className="text-center text-sm text-gray-500 py-10">لا توجد جلسات ظاهرة للحجز حالياً.</p>
                 ) : (
@@ -385,7 +385,7 @@ export default function BeautyBookingWizard({
 
             {bookingStep === 3 && (
               <motion.div key="s3" custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="p-6 md:p-8">
-                <StepHeader icon={FaCalendarAlt} title="اختاري التاريخ" subtitle="اختاري يوماً من التقويم الأسبوعي" primaryColor={primaryColor} />
+                <StepHeader icon={FaCalendarAlt} title="اختار التاريخ" subtitle="اختار يوماً من التقويم الأسبوعي" primaryColor={primaryColor} />
                 <div className="mt-6">
                   <CustomCalendar
                     selectedDate={selectedDate}
@@ -404,7 +404,7 @@ export default function BeautyBookingWizard({
 
             {bookingStep === 4 && (
               <motion.div key="s4" custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="p-6 md:p-8">
-                <StepHeader icon={FaClock} title="اختاري الوقت" subtitle={`${selectedService?.title || selectedService?.name || 'الجلسة'} • ${formatArabicDate(selectedDate)}`} primaryColor={primaryColor} />
+                <StepHeader icon={FaClock} title="اختار الوقت" subtitle={`${selectedService?.title || selectedService?.name || 'الجلسة'} • ${formatArabicDate(selectedDate)}`} primaryColor={primaryColor} />
                 <div className="mt-6">
                   {slotInfo?.closed && <p className="text-center text-sm text-gray-500 py-8">{slotInfo.dayName ? `مغلق يوم ${slotInfo.dayName}` : 'هذا اليوم مغلق'}</p>}
                   {slotInfo?.missing && <p className="text-center text-sm text-gray-500 py-8">لم يُضبط جدول الدوام لهذا الفرع بعد.</p>}
@@ -438,7 +438,7 @@ export default function BeautyBookingWizard({
 
             {bookingStep === 5 && (
               <motion.div key="s5" custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit" className="p-6 md:p-8">
-                <StepHeader icon={FaUser} title="بيانات الحجز" subtitle="أدخلي معلوماتك لتأكيد الموعد" primaryColor={primaryColor} />
+                <StepHeader icon={FaUser} title="بيانات الحجز" subtitle="أدخل معلوماتك لتأكيد الموعد" primaryColor={primaryColor} />
                 <div className="mt-6 mb-6 rounded-2xl p-5 border" style={{ background: `linear-gradient(to bottom right, ${withAlpha(primaryColor, 0.08)}, ${withAlpha(primaryColor, 0.16)})`, borderColor: withAlpha(primaryColor, 0.14) }}>
                   <div className="flex items-center gap-2 mb-4">
                     <FaCheck style={{ color: primaryColor }} className="text-sm" />

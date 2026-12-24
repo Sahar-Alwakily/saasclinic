@@ -12,9 +12,9 @@ const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rou
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 
 const STATUS = {
-  pending: { label: 'ناطرة تأكيد', box: 'border-[#F6E4C4] bg-[#FFFBEB] text-[#B45309]', accent: '#B45309' },
-  confirmed: { label: 'أكدتيها', box: 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]', accent: '#059669' },
-  delivered: { label: 'وصلتها', box: 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]', accent: '#059669' },
+  pending: { label: 'ناطر تأكيد', box: 'border-[#F6E4C4] bg-[#FFFBEB] text-[#B45309]', accent: '#B45309' },
+  confirmed: { label: 'أكّدتها', box: 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]', accent: '#059669' },
+  delivered: { label: 'وصلته', box: 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]', accent: '#059669' },
   cancelled: { label: 'انلغت', box: 'border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]', accent: '#DC2626' },
 };
 
@@ -85,9 +85,9 @@ const Products = ({ initialTab } = {}) => {
 
   const saveProduct = async (e) => {
     e.preventDefault();
-    if (!isAdmin || !clinicPath) return toast.error('بس صاحبة العيادة بتعدل هون');
-    if (!form.title.trim()) return toast.error('اكتبي اسم المنتج');
-    if (form.price === '' || Number.isNaN(Number(form.price))) return toast.error('اكتبي السعر');
+    if (!isAdmin || !clinicPath) return toast.error('بس صاحب المحل بيعدّل هون');
+    if (!form.title.trim()) return toast.error('اكتب اسم المنتج');
+    if (form.price === '' || Number.isNaN(Number(form.price))) return toast.error('اكتب السعر');
     const payload = {
       title: form.title.trim(),
       category: form.category,
@@ -106,28 +106,28 @@ const Products = ({ initialTab } = {}) => {
       setEditingId(null);
       setForm(emptyProduct);
     } catch {
-      toast.error('ما انحفظ، جربي مرة ثانية');
+      toast.error('ما انحفظ، جرّب مرة ثانية');
     }
   };
 
   const deleteProduct = async (id) => {
-    if (!isAdmin || !window.confirm('احذفي هالمنتج؟')) return;
+    if (!isAdmin || !window.confirm('احذف هالمنتج؟')) return;
     try {
       await remove(ref(database, clinicPath(`products/${id}`)));
       toast.success('انحذف');
     } catch {
-      toast.error('ما انحذف، جربي مرة ثانية');
+      toast.error('ما انحذف، جرّب مرة ثانية');
     }
   };
 
   const patchInfo = async (partial) => {
-    if (!isAdmin || !clinicPath) return toast.error('بس صاحبة العيادة بتعدل هون');
+    if (!isAdmin || !clinicPath) return toast.error('بس صاحب المحل بيعدّل هون');
     setSaving(true);
     try {
       await update(ref(database, clinicPath('info')), partial);
       toast.success('تسجل');
     } catch {
-      toast.error('ما انحفظ، جربي مرة ثانية');
+      toast.error('ما انحفظ، جرّب مرة ثانية');
     } finally {
       setSaving(false);
     }
@@ -141,7 +141,7 @@ const Products = ({ initialTab } = {}) => {
       await update(ref(database, `platform/productOrders/${orderId}`), extra);
       toast.success('تسجلت حالة الطلبية');
     } catch {
-      toast.error('ما زبطت، جربي مرة ثانية');
+      toast.error('ما زبطت، جرّب مرة ثانية');
     }
   };
 
@@ -150,17 +150,17 @@ const Products = ({ initialTab } = {}) => {
       const extra = { paymentStatus: 'paid', paidAt: Date.now(), updatedAt: Date.now() };
       await update(ref(database, clinicPath(`orders/${orderId}`)), extra);
       await update(ref(database, `platform/productOrders/${orderId}`), extra);
-      toast.success('تسجل إنها دفعت');
+      toast.success('تسجل إنه دفع');
     } catch {
-      toast.error('ما زبطت، جربي مرة ثانية');
+      toast.error('ما زبطت، جرّب مرة ثانية');
     }
   };
 
   const kpis = [
     { label: 'المنتجات', shortLabel: 'المنتجات', value: String(products.length), note: 'كل منتجاتك', accent: '#059669' },
-    { label: 'ناطرة تأكيد', shortLabel: 'ناطرة', value: String(stats.pending), note: 'طلبيات بدها تأكيد', accent: '#B45309' },
-    { label: 'أكدتيها', shortLabel: 'أكدتي', value: String(stats.confirmed), note: 'ناطرة توصل', accent: '#047857' },
-    { label: 'وصلتها', shortLabel: 'وصلت', value: String(stats.delivered), note: 'خلصت ووصلت', accent: '#059669' },
+    { label: 'ناطر تأكيد', shortLabel: 'ناطر', value: String(stats.pending), note: 'طلبيات بده تأكيد', accent: '#B45309' },
+    { label: 'أكّدتها', shortLabel: 'أكّدت', value: String(stats.confirmed), note: 'ناطر توصل', accent: '#047857' },
+    { label: 'وصلته', shortLabel: 'وصلت', value: String(stats.delivered), note: 'خلصت ووصلت', accent: '#059669' },
   ];
 
   if (loading) {
@@ -216,7 +216,7 @@ const Products = ({ initialTab } = {}) => {
           {products.length === 0 ? (
             <div className={`${card} px-4 py-12 text-center`}>
               <h3 className="text-[15px] font-extrabold">ما في منتجات بعد</h3>
-              <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيفي منتج عناية وبيبين بموقعك.</p>
+              <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيف منتج عناية وبيبين بموقعك.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -229,8 +229,8 @@ const Products = ({ initialTab } = {}) => {
                     </div>
                     {isAdmin && (
                       <div className="flex shrink-0 gap-1.5">
-                        <button type="button" onClick={() => openProduct(p)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#A7F3D0]" aria-label="عدلي المنتج"><FaPen className="text-[11px]" /></button>
-                        <button type="button" onClick={() => deleteProduct(p.id)} className="grid h-8 w-8 place-items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="احذفي المنتج"><FaTrash className="text-[11px]" /></button>
+                        <button type="button" onClick={() => openProduct(p)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#A7F3D0]" aria-label="عدّل المنتج"><FaPen className="text-[11px]" /></button>
+                        <button type="button" onClick={() => deleteProduct(p.id)} className="grid h-8 w-8 place-items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="احذف المنتج"><FaTrash className="text-[11px]" /></button>
                       </div>
                     )}
                   </div>
@@ -252,7 +252,7 @@ const Products = ({ initialTab } = {}) => {
         orders.length === 0 ? (
           <div className={`${card} px-4 py-12 text-center`}>
             <h3 className="text-[15px] font-extrabold">ما في طلبيات بعد</h3>
-            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">أول ما زبونة تطلب من موقعك، طلبيتها بتبين هون.</p>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">أول ما زبون تطلب من موقعك، طلبيتها بتبين هون.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -267,9 +267,9 @@ const Products = ({ initialTab } = {}) => {
                   <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: st.accent }} />
                   <div className="flex flex-wrap items-start justify-between gap-3 ps-1.5">
                     <div>
-                      <h3 className="text-[15px] font-extrabold">{info.name || 'زبونة'}</h3>
+                      <h3 className="text-[15px] font-extrabold">{info.name || 'زبون'}</h3>
                       <p className="mt-1 text-[12px] text-[#5F6F7E]">
-                        <span className="text-[#5F6F7E]">تلفونها </span><span dir="ltr">{info.phone || '—'}</span>
+                        <span className="text-[#5F6F7E]">تلفونه </span><span dir="ltr">{info.phone || '—'}</span>
                         <span className="mx-1.5 text-[#DCEBE2]">·</span>
                         <span className="text-[#5F6F7E]">عنوانها </span>{info.address || '—'}
                       </p>
@@ -297,10 +297,10 @@ const Products = ({ initialTab } = {}) => {
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 ps-1.5">
                     {status === 'pending' && (
-                      <button type="button" onClick={() => handleUpdateStatus(order.id, 'confirmed')} className={primary}>أكدي الطلبية</button>
+                      <button type="button" onClick={() => handleUpdateStatus(order.id, 'confirmed')} className={primary}>أكّد الطلبية</button>
                     )}
                     {status === 'confirmed' && (
-                      <button type="button" onClick={() => handleUpdateStatus(order.id, 'delivered')} className={primary}>وصلتها</button>
+                      <button type="button" onClick={() => handleUpdateStatus(order.id, 'delivered')} className={primary}>وصلته</button>
                     )}
                     {status !== 'cancelled' && status !== 'delivered' && (
                       <button type="button" onClick={() => handleUpdateStatus(order.id, 'cancelled')} className="rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-2 text-[11px] font-bold text-[#DC2626] sm:text-[12.5px]">الغيها</button>
@@ -320,14 +320,14 @@ const Products = ({ initialTab } = {}) => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <form onSubmit={saveProduct} className="w-full max-w-lg overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white" dir="rtl">
             <div className="flex items-center justify-between border-b border-[#DCEBE2] px-5 py-4">
-              <h3 className="text-[16px] font-extrabold">{editingId ? 'عدلي المنتج' : 'منتج جديد'}</h3>
-              <button type="button" onClick={() => setModal(false)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] text-[#5F6F7E]" aria-label="سكّري"><FaTimes className="text-[11px]" /></button>
+              <h3 className="text-[16px] font-extrabold">{editingId ? 'عدّل المنتج' : 'منتج جديد'}</h3>
+              <button type="button" onClick={() => setModal(false)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] text-[#5F6F7E]" aria-label="سكّر"><FaTimes className="text-[11px]" /></button>
             </div>
             <div className="space-y-3 p-5">
               <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={field} placeholder="اسم المنتج" />
               <input required type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={field} placeholder="السعر بالشيكل" dir="ltr" />
               <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} className={field} placeholder="رابط الصورة (إذا عندك)" dir="ltr" />
-              <button type="submit" className={`${primary} w-full justify-center`}>احفظي المنتج</button>
+              <button type="submit" className={`${primary} w-full justify-center`}>احفظ المنتج</button>
             </div>
           </form>
         </div>

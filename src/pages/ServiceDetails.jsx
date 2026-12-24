@@ -154,15 +154,15 @@ const ServiceDetails = () => {
 
             <div className="bg-gray-50 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 border border-gray-100">
               <div>
-                <p className="font-bold text-gray-800 text-lg">احجزي هذه الجلسة</p>
-                <p className="text-sm text-gray-500">اختاري الفرع ثم الموعد حسب دوام المختصة.</p>
+                <p className="font-bold text-gray-800 text-lg">احجز هذه الجلسة</p>
+                <p className="text-sm text-gray-500">اختار الفرع ثم الموعد حسب دوام المختص.</p>
               </div>
               <Link
                 to={bookHref}
                 className="w-full md:w-auto px-8 py-3 rounded-xl text-white font-bold shadow-md hover:opacity-90 transition text-center"
                 style={{ backgroundColor: primaryColor }}
               >
-                احجزي الآن
+                احجز الآن
               </Link>
             </div>
           </div>

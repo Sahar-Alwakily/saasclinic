@@ -26,7 +26,7 @@ const SECTION_ANCHORS = {
 const NAV_LABELS = {
   hero: 'العيادة',
   services: 'الخدمات',
-  doctors: 'الأخصائية',
+  doctors: 'الأخصائي',
   about: 'عن العيادة',
   whyChooseUs: 'لماذا نحن',
   products: 'المنتجات',
@@ -35,7 +35,7 @@ const NAV_LABELS = {
   branches: 'الفروع',
   contact: 'اتصل بنا',
   whatsappCta: 'واتساب',
-  testimonials: 'آراء الزبونات',
+  testimonials: 'آراء الزباين',
 };
 
 const NAV_ORDER = ['hero', 'services', 'doctors', 'about', 'whyChooseUs', 'products', 'blog', 'faq', 'branches', 'contact', 'whatsappCta', 'testimonials'];
@@ -88,7 +88,7 @@ function BeautyChrome({ children }) {
   const sectionLinks = siteNavLinks(clinic);
   const navLinks = [
     ...sectionLinks.slice(0, 2),
-    { href: '#book', text: 'احجزي الآن', special: true },
+    { href: '#book', text: 'احجز الآن', special: true },
     ...sectionLinks.slice(2),
   ];
 
@@ -247,7 +247,7 @@ function BeautyChrome({ children }) {
                 </span>
               </div>
               <p className="text-gray-600 leading-relaxed">
-                {clinic?.storeDescription || clinic?.doctorBio || `نقدّم في ${name} خدمات التجميل والعناية التي تهدف إلى تعزيز جمالكِ الطبيعي.`}
+                {clinic?.storeDescription || clinic?.doctorBio || `نقدّم في ${name} خدمات التجميل والعناية التي تهدف إلى تعزيز جمالك الطبيعي.`}
               </p>
             </div>
             {services.length > 0 && (
@@ -267,7 +267,7 @@ function BeautyChrome({ children }) {
             )}
             <div className="space-y-6">
               <h3 className="text-xl font-bold bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to right, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }}>
-                تواصلي معنا
+                تواصل معنا
               </h3>
               <div className="space-y-4">
                 {phones.map((phone) => (
@@ -287,7 +287,7 @@ function BeautyChrome({ children }) {
                   className="text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-md"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  احجزي موعدك الآن ✨
+                  احجز موعدك الآن ✨
                 </button>
               </div>
             </div>
@@ -348,7 +348,7 @@ export default function SiteChrome({ children }) {
                 <span className="absolute -top-1 -right-1 text-[10px] w-5 h-5 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: primaryColor }}>{cartCount}</span>
               )}
             </button>
-            <button type="button" onClick={() => onOpenBooking()} className="hidden sm:inline-flex text-white px-3 md:px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-lg" style={{ backgroundColor: primaryColor }}>احجزي</button>
+            <button type="button" onClick={() => onOpenBooking()} className="hidden sm:inline-flex text-white px-3 md:px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-lg" style={{ backgroundColor: primaryColor }}>احجز</button>
             <button type="button" onClick={() => setMobileMenu(true)} className="lg:hidden p-2 min-w-11 min-h-11 flex items-center justify-center" aria-label="القائمة"><FiMenu size={22} /></button>
           </div>
         </div>
@@ -362,7 +362,7 @@ export default function SiteChrome({ children }) {
               {navLinks.map((link) => (
                 <a key={link.href} href={link.href} onClick={() => setMobileMenu(false)} className="block">{link.text}</a>
               ))}
-              <button type="button" onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: primaryColor }}>احجزي جلستكِ</button>
+              <button type="button" onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full text-white py-3 rounded-full font-bold" style={{ backgroundColor: primaryColor }}>احجز جلستك</button>
             </div>
           </div>
         </div>

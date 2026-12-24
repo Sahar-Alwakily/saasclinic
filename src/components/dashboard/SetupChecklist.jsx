@@ -11,7 +11,7 @@ import { ownerBackfillPatch } from '../../utils/specialists';
 const GREEN = '#059669';
 
 /**
- * قائمة تجهيز العيادة بأول شاشة، لصاحبة العيادة بس.
+ * قائمة تجهيز العيادة بأول شاشة، لصاحب المحل بس.
  * الحالة مشتقة من البيانات؛ وبتختفي بس تخلص كل الخطوات أو تخفيها هي.
  */
 const SetupChecklist = () => {
@@ -45,7 +45,7 @@ const SetupChecklist = () => {
     [users, user?.uid],
   );
 
-  // تعبئة هادية مرة وحدة: صاحبة عيادة قديمة بدون نوع/فرع، وبس إذا في فرع
+  // تعبئة هادية مرة وحدة: صاحب محل قديم بدون نوع/فرع، وبس إذا في فرع
   useEffect(() => {
     if (!isOwnerAdmin || !clinicPath || !owner || !branches) return;
     const patch = ownerBackfillPatch(owner, branches);
@@ -80,7 +80,7 @@ const SetupChecklist = () => {
     try {
       if (navigator.share) {
         try {
-          await navigator.share({ title: clinicInfo?.name || 'محلي', text: 'احجزي موعدك من هون', url: bookingUrl });
+          await navigator.share({ title: clinicInfo?.name || 'محلي', text: 'احجز موعدك من هون', url: bookingUrl });
         } catch (err) {
           if (err?.name === 'AbortError') return; // ألغت بنفسها، ما منعلّمها خالصة
           await navigator.clipboard.writeText(bookingUrl);
@@ -120,7 +120,7 @@ const SetupChecklist = () => {
         <div className="min-w-0">
           <h2 className="text-[16px] font-extrabold text-[#0F172A]">خلينا نجهّز محلك</h2>
           <p className="mt-0.5 text-[12.5px] text-[#5F6F7E]">
-            خلصتي {arNumber(state.doneCount)} من {arNumber(state.total)} — كم خطوة وبتصير زبوناتك يحجزوا لحالهن.
+            خلصت {arNumber(state.doneCount)} من {arNumber(state.total)} — كم خطوة وبتصير زباينك يحجزوا لحالهن.
           </p>
         </div>
         <button
@@ -199,7 +199,7 @@ const SetupChecklist = () => {
                         rel="noreferrer"
                         className="whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[12px] font-bold text-[#334155] transition hover:border-[#059669] hover:text-[#047857]"
                       >
-                        شوفي موقعك
+                        شوف موقعك
                       </a>
                     </>
                   ) : (

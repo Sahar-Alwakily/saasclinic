@@ -1,7 +1,7 @@
 // مجموعات المزوّدين وأنواعهم. المفعّلة هسا: الصحة والجمال بس،
 // وباقي المجموعات بتضل «قريباً» مقفلة لحد ما تتجهز.
 // كل نوع إله ميزاته: اللي ما بيناسبه ما بينعرض له (مثلاً الصالون
-// ما بينعرض له متابعة علاجات ولا صحتها).
+// ما بينعرض له متابعة علاجات ولا صحته).
 
 export const PROVIDER_GROUPS = [
   { id: 'health-beauty', name: 'الصحة والجمال', active: true },
@@ -15,7 +15,7 @@ export const PROVIDER_GROUPS = [
 ];
 
 // الميزات اللي بتتحدد حسب النوع (فوق حدود الباقة):
-// treatments متابعة العلاجات والجلسات · health صحتها بالملف ·
+// treatments متابعة العلاجات والجلسات · health صحته بالملف ·
 // products المنتجات والطلبيات (للكل، حتى الأسنان والطبية) · articles مقالات الموقع
 const ALL_ON = { treatments: true, health: true, products: true, articles: true };
 const NO_CARE = { treatments: false, health: false, products: true, articles: true };

@@ -8,25 +8,25 @@ const worker = { id: 'w1', name: 'سارة', role: 'worker', category: 'laser', 
 const worker2 = { id: 'w2', name: 'لينا', role: 'worker', category: 'beauty', branch: 'b2' };
 
 describe('specialists', () => {
-  it('صاحبة العيادة مختصة وبتطلع أول وحدة مع (أنا)', () => {
+  it('صاحب المحل مختص وبيطلع أول واحد مع (أنا)', () => {
     const list = specialistsFrom([worker, owner, worker2]);
     expect(list.map((u) => u.id)).toEqual(['o1', 'w1', 'w2']);
     expect(specialistLabel(owner)).toBe('أميرة (أنا)');
     expect(specialistLabel(worker)).toBe('سارة');
   });
 
-  it('صاحبة عيادة قديمة بدون isSpecialist بتضل مختصة', () => {
+  it('صاحب محل قديم بدون isSpecialist بتضل مختص', () => {
     expect(isSpecialist({ id: 'o', role: 'admin' })).toBe(true);
   });
 
-  it('إطفاء «أنا بعمل الجلسات» بيخفيها، والدعم مو مختصة', () => {
+  it('إطفاء «أنا بعمل الجلسات» بيخفيها، والدعم مو مختص', () => {
     expect(isSpecialist({ ...owner, isSpecialist: false })).toBe(false);
     expect(specialistsFrom([{ ...owner, isSpecialist: false }, worker]).map((u) => u.id)).toEqual(['w1']);
     expect(isSpecialist({ id: 's', role: 'support' })).toBe(false);
     expect(isSpecialist(null)).toBe(false);
   });
 
-  it('صاحبة العيادة بكل الفروع والموظفة بفرعها بس', () => {
+  it('صاحب المحل بكل الفروع والموظف بفرعه بس', () => {
     const users = [owner, worker, worker2];
     expect(specialistsForBranch(users, 'b2').map((u) => u.id)).toEqual(['o1', 'w2']);
     expect(specialistsForBranch(users, 'b1').map((u) => u.id)).toEqual(['o1', 'w1']);
@@ -43,7 +43,7 @@ describe('ownerBackfillPatch', () => {
       .toEqual({ branch: 'b1', isSpecialist: true });
   });
 
-  it('ما بيعبّي بدون فرع، ولا بيغيّر إطفاء صريح، ولا بيلمس الموظفة', () => {
+  it('ما بيعبّي بدون فرع، ولا بيغيّر إطفاء صريح، ولا بيلمس الموظف', () => {
     expect(ownerBackfillPatch({ id: 'o', role: 'admin' }, [])).toBeNull();
     expect(ownerBackfillPatch({ ...owner, isSpecialist: false }, branches)).toBeNull();
     expect(ownerBackfillPatch(worker, branches)).toBeNull();

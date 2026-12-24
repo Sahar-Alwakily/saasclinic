@@ -64,7 +64,7 @@ const ManageAppointment = () => {
   };
 
   const confirm = () => runAction({ action: 'confirm' }, 'تم تأكيد الموعد.');
-  const cancel = () => runAction({ action: 'cancel', reason }, 'أُلغي الموعد. يمكنكِ اختيار وقت بديل بالأسفل.');
+  const cancel = () => runAction({ action: 'cancel', reason }, 'أُلغي الموعد. يمكنك اختيار وقت بديل بالأسفل.');
   const reschedule = () => {
     if (!newDate || !newTime) return;
     runAction({ action: 'reschedule', date: newDate, time: newTime }, 'تم تغيير الموعد.');

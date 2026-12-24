@@ -6,7 +6,7 @@ import {
 export const STATUS_COLORS = {
   pending: {
     accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309',
-    bg: '#FFFBEB', border: '#F3E2C2', text: '#92400E', chip: 'bg-[#FFFBEB] text-[#B45309] border border-[#F3E2C2]', label: 'ناطرة تأكيد',
+    bg: '#FFFBEB', border: '#F3E2C2', text: '#92400E', chip: 'bg-[#FFFBEB] text-[#B45309] border border-[#F3E2C2]', label: 'ناطر تأكيد',
   },
   confirmed: {
     accent: '#0FA3A3', soft: '#ECFEFF', softBorder: '#C6EEEE', ink: '#0E7490',
@@ -22,7 +22,7 @@ export const STATUS_COLORS = {
   },
   attended: {
     accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857',
-    bg: '#ECFDF5', border: '#C9EEE0', text: '#047857', chip: 'bg-[#ECFDF5] text-[#047857] border border-[#C9EEE0]', label: 'حضرت',
+    bg: '#ECFDF5', border: '#C9EEE0', text: '#047857', chip: 'bg-[#ECFDF5] text-[#047857] border border-[#C9EEE0]', label: 'حضر',
   },
   noshow: {
     accent: '#DC2626', soft: '#FEF2F2', softBorder: '#F7D3D3', ink: '#DC2626',
@@ -72,7 +72,7 @@ function AptCard({ apt, selected, onSelect, compact }) {
     >
       <span className="absolute inset-y-0 start-0 w-[3px]" style={{ background: c.accent }} />
       <div className={`flex gap-1 ps-1.5 ${compact ? 'flex-col items-start' : 'items-start justify-between'}`}>
-        <p className="text-[12px] font-bold truncate w-full text-[#0F172A]">{apt.customerName || 'زبونة'}</p>
+        <p className="text-[12px] font-bold truncate w-full text-[#0F172A]">{apt.customerName || 'زبون'}</p>
         <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-bold" style={{ background: c.soft, color: c.ink, borderColor: c.softBorder }}>{c.label}</span>
       </div>
       {!compact && (

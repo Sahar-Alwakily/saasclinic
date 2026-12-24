@@ -90,7 +90,7 @@ const Staff = () => {
         branch: form.branch,
       });
 
-      toast.success('انضافت الموظفة');
+      toast.success('انضافت الموظف');
       setShowModal(false);
       setShowPassword(false);
       setForm({ name: '', email: '', password: '', category: 'laser', branch: branches[0]?.id || '' });
@@ -100,7 +100,7 @@ const Staff = () => {
       if (code === 'already-exists' || code === 'functions/already-exists') {
         toast.error('هالإيميل مستعمل قبل');
       } else {
-        toast.error('ما انضافت الموظفة، جربي مرة ثانية');
+        toast.error('ما انضافت الموظف، جرّب مرة ثانية');
       }
     } finally {
       setSubmitting(false);
@@ -108,13 +108,13 @@ const Staff = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('متأكدة بدك تحذفي هالموظفة؟')) return;
+    if (!window.confirm('متأكد بدك تحذف هالموظف؟')) return;
     try {
       const removeStaff = httpsCallable(functions, 'deleteStaffUser');
       await removeStaff({ clinicId, staffUid: id });
-      toast.success('انحذفت الموظفة');
+      toast.success('انحذفت الموظف');
     } catch {
-      toast.error('ما انحذفت الموظفة، جربي مرة ثانية');
+      toast.error('ما انحذفت الموظف، جرّب مرة ثانية');
     }
   };
 
@@ -135,7 +135,7 @@ const Staff = () => {
 
       <header className="space-y-2">
         <div className="flex flex-nowrap items-center justify-between gap-2">
-          <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:text-[12.5px]">كل الموظفات</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:text-[12.5px]">كل الموظفين</span>
           <button
             type="button"
             onClick={() => {
@@ -146,7 +146,7 @@ const Staff = () => {
             }}
             className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]"
           >
-            <FaPlus className="text-[11px]" /> موظفة جديدة
+            <FaPlus className="text-[11px]" /> موظف جديدة
           </button>
         </div>
         <TeamNav />
@@ -154,7 +154,7 @@ const Staff = () => {
 
       <TeamStatStrip
         items={[
-          { label: 'الموظفات', short: 'موظفات', value: staff.length, note: 'موظفات شغالات', accent: '#059669' },
+          { label: 'الموظفين', short: 'موظفين', value: staff.length, note: 'موظفين شغالات', accent: '#059669' },
           { label: 'الفروع', short: 'فروع', value: branches.length, note: 'فروع العيادة', accent: '#059669' },
           { label: 'شو بيشتغلوا', short: 'شغلهم', value: categoriesUsed, note: 'أنواع شغل', accent: '#059669' },
           {
@@ -169,8 +169,8 @@ const Staff = () => {
 
       {staff.length === 0 ? (
         <section className="rounded-3xl border border-[#E7F5EE] bg-white px-5 py-10 text-center shadow-[0_2px_12px_rgba(5,150,105,0.06)]">
-          <h3 className="text-[13.5px] font-bold text-[#334155]">ما في موظفات بعد</h3>
-          <p className="mt-1 text-[11.5px] text-[#94A3B8]">ضيفي موظفة حتى تدير المواعيد.</p>
+          <h3 className="text-[13.5px] font-bold text-[#334155]">ما في موظفين بعد</h3>
+          <p className="mt-1 text-[11.5px] text-[#94A3B8]">ضيف موظف حتى تدير المواعيد.</p>
         </section>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -219,7 +219,7 @@ const Staff = () => {
             <div className="flex items-center justify-between gap-3 border-b border-[#E7F5EE] px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF5] text-[#047857]"><FaUserTie className="text-[11px]" /></span>
-                <h3 className="text-[14px] font-extrabold">موظفة جديدة</h3>
+                <h3 className="text-[14px] font-extrabold">موظف جديدة</h3>
               </div>
               <button
                 type="button"
@@ -232,10 +232,10 @@ const Staff = () => {
             </div>
 
             <form onSubmit={handleAddStaff} className="space-y-3 p-5">
-              <label className="block text-[10.5px] font-bold text-[#64748B]">اسم الموظفة
+              <label className="block text-[10.5px] font-bold text-[#64748B]">اسم الموظف
                 <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className={`${field} mt-1`} />
               </label>
-              <label className="block text-[10.5px] font-bold text-[#64748B]">إيميلها للدخول
+              <label className="block text-[10.5px] font-bold text-[#64748B]">إيميله للدخول
                 <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required className={`${field} mt-1`} dir="ltr" />
               </label>
               <label className="block text-[10.5px] font-bold text-[#64748B]">كلمة سر مؤقتة
@@ -261,7 +261,7 @@ const Staff = () => {
                   </button>
                 </span>
               </label>
-              <label className="block text-[10.5px] font-bold text-[#64748B]">شو بتشتغل
+              <label className="block text-[10.5px] font-bold text-[#64748B]">شو بيشتغل
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={`${field} mt-1`}>
                   {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -273,7 +273,7 @@ const Staff = () => {
                   required
                   className={`${field} mt-1`}
                 >
-                  <option value="" disabled>اختاري الفرع</option>
+                  <option value="" disabled>اختار الفرع</option>
                   {branches.map(b => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -281,11 +281,11 @@ const Staff = () => {
               </label>
 
               <button type="submit" disabled={submitting || branches.length === 0} className="mt-1 w-full rounded-full bg-[#059669] py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[#047857] disabled:opacity-50">
-                {submitting ? 'عم تنضاف...' : 'ضيفي الموظفة'}
+                {submitting ? 'عم تنضاف...' : 'ضيف الموظف'}
               </button>
               {branches.length === 0 && (
                 <p className="flex items-center justify-center gap-1.5 text-[10.5px] text-[#DC2626]">
-                  <FaTimesCircle className="text-[9px]" /> ضيفي فرع أول من «الفروع»
+                  <FaTimesCircle className="text-[9px]" /> ضيف فرع أول من «الفروع»
                 </p>
               )}
             </form>
@@ -294,8 +294,8 @@ const Staff = () => {
       )}
 
       <p className="text-[10.5px] text-[#94A3B8]">
-        شو بتشتغل وفرعها بينحطوا وقت الإضافة. دوامها بيتعدل من{' '}
-        <Link to="/appointments/schedule" className="font-bold text-[#047857]">دوام الموظفات</Link>.
+        شو بيشتغل وفرعه بينحطوا وقت الإضافة. دوامه بيتعدل من{' '}
+        <Link to="/appointments/schedule" className="font-bold text-[#047857]">دوام الموظفين</Link>.
       </p>
     </div>
   );

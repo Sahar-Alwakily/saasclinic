@@ -56,7 +56,7 @@ export const detectUnreliablePhones = (appointments, now = new Date()) => {
       phoneStats[phone].negativeStreak += 1;
       phoneStats[phone].lastStatus = apt.status;
     } 
-    // إذا حضرت (مؤكد)، صفر العداد (لأنها أثبتت جديتها)
+    // إذا حضر (مؤكد)، صفر العداد (لأنه أثبت جديته)
     else if (apt.status === 'confirmed') {
       phoneStats[phone].negativeStreak = 0;
     }

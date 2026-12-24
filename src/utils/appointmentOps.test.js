@@ -28,7 +28,7 @@ describe('findSlotConflict', () => {
     expect(findSlotConflict(gone, { branchId: 'b1', specialistId: 's1', date: '2026-12-28', time: '10:00 ص' })).toBeNull();
   });
 
-  it('وقت أو مختصة أو فرع ثاني مو تعارض', () => {
+  it('وقت أو مختص أو فرع ثاني مو تعارض', () => {
     expect(findSlotConflict([base], { branchId: 'b1', specialistId: 's1', date: '2026-12-28', time: '11:00 ص' })).toBeNull();
     expect(findSlotConflict([base], { branchId: 'b1', specialistId: 's2', date: '2026-12-28', time: '10:00 ص' })).toBeNull();
     expect(findSlotConflict([base], { branchId: 'b2', specialistId: 's1', date: '2026-12-28', time: '10:00 ص' })).toBeNull();

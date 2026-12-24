@@ -55,7 +55,7 @@ const PublicClinicGate = ({ children, requirePublished = true }) => {
         <main className={panel}>
           <p className="font-display text-4xl mb-3">✦</p>
           <h1 className="text-2xl font-bold mb-2">العيادة متوقفة مؤقتاً</h1>
-          <p className="text-sm opacity-70">هذه الصفحة غير متاحة حالياً. تواصلي مع العيادة لاحقاً.</p>
+          <p className="text-sm opacity-70">هذه الصفحة غير متاحة حالياً. تواصل مع العيادة لاحقاً.</p>
         </main>
       </div>
     );

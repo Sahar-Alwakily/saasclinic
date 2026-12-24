@@ -96,7 +96,7 @@ const Customers = () => {
 
   const persist = async (form) => {
     if (!form.firstName || !form.phone) {
-      toast.error('اكتبي الاسم ورقم التلفون');
+      toast.error('اكتب الاسم ورقم التلفون');
       return;
     }
     const payload = {
@@ -113,7 +113,7 @@ const Customers = () => {
     try {
       if (editing?.id) {
         await update(ref(database, clinicPath(`customers/${editing.id}`)), payload);
-        toast.success('تعدّلت الزبونة');
+        toast.success('تعدّلت الزبون');
       } else {
         const newCustRef = push(ref(database, clinicPath('customers')));
         await set(newCustRef, {
@@ -122,7 +122,7 @@ const Customers = () => {
           sessions: [],
           treatments: {},
         });
-        toast.success('انضافت الزبونة');
+        toast.success('انضافت الزبون');
       }
       setShowModal(false);
       setEditing(null);
@@ -133,10 +133,10 @@ const Customers = () => {
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
-    if (!window.confirm('متأكدة بدك تحذفي هالزبونة؟')) return;
+    if (!window.confirm('متأكد بدك تحذف هالزبون؟')) return;
     try {
       await remove(ref(database, clinicPath(`customers/${id}`)));
-      toast.success('انحذفت الزبونة');
+      toast.success('انحذفت الزبون');
     } catch {
       toast.error('صار خطأ بالحذف');
     }
@@ -229,7 +229,7 @@ const Customers = () => {
     return a && b ? `${a}${b}` : (a || '؟');
   };
   const exportCsv = () => {
-    const head = ['الاسم', 'التلفون', 'العمر', 'انتبهي', 'العلاج', 'الجلسات'];
+    const head = ['الاسم', 'التلفون', 'العمر', 'انتبه', 'العلاج', 'الجلسات'];
     const body = ordered.map((c) => {
       const treat = activeTreatment(c);
       return [
@@ -252,9 +252,9 @@ const Customers = () => {
   const ghost = 'inline-flex shrink-0 items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const kpis = [
-    { label: 'الزبونات', value: String(customers.length), note: addedThisMonth > 0 ? `+${addedThisMonth} هالشهر · ملفات كاملة ${stats.completePct}%` : `ملفات كاملة ${stats.completePct}%`, accent: '#059669' },
+    { label: 'الزباين', value: String(customers.length), note: addedThisMonth > 0 ? `+${addedThisMonth} هالشهر · ملفات كاملة ${stats.completePct}%` : `ملفات كاملة ${stats.completePct}%`, accent: '#059669' },
     { label: 'علاجات شغالة', value: String(stats.activePlans), note: `${stats.sessions} جلسة`, accent: '#047857' },
-    { label: 'انتبهي', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
+    { label: 'انتبه', value: String(stats.caution), note: 'حساسية أو حمل أو رضاعة', accent: '#DC2626' },
     { label: 'وقّعت الموافقة', value: `${stats.signedPct}%`, note: `${stats.signed} وقّعت من أصل ${customers.length}`, accent: '#059669' },
   ];
 
@@ -262,9 +262,9 @@ const Customers = () => {
     <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
       <header className="flex items-center gap-2">
-        <span className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857]">كل الزبونات</span>
-        <button type="button" onClick={exportCsv} className={`${ghost} ms-auto`}>نزّلي القائمة</button>
-        <button type="button" onClick={() => { setEditing(null); setShowModal(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">+ زبونة جديدة</button>
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857]">كل الزباين</span>
+        <button type="button" onClick={exportCsv} className={`${ghost} ms-auto`}>نزّل القائمة</button>
+        <button type="button" onClick={() => { setEditing(null); setShowModal(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">+ زبون جديد</button>
       </header>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -274,16 +274,16 @@ const Customers = () => {
             id="customer-search"
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-            placeholder="ابحثي بالاسم أو رقم التلفون"
+            placeholder="ابحث بالاسم أو رقم التلفون"
             className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white pr-9 pl-3 text-[13px] outline-none transition focus:border-[#059669]"
           />
         </div>
         <div className="flex items-center gap-2 overflow-x-auto">
           {[
             ['all', `الكل ${customers.length}`, '#94A3B8'],
-            ['treatments', `عندها علاج ${stats.withTreatments}`, '#059669'],
+            ['treatments', `عنده علاج ${stats.withTreatments}`, '#059669'],
             ['after', `بعد العلاج ${followCount}`, '#B45309'],
-            ['caution', `انتبهي ${stats.caution}`, '#DC2626'],
+            ['caution', `انتبه ${stats.caution}`, '#DC2626'],
           ].map(([id, label, dot]) => (
             <button
               key={id}
@@ -298,7 +298,7 @@ const Customers = () => {
         </div>
       </div>
 
-      <section aria-label="مؤشرات الزبونات" className="grid grid-cols-4 gap-2 sm:gap-3">
+      <section aria-label="مؤشرات الزباين" className="grid grid-cols-4 gap-2 sm:gap-3">
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
             <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
@@ -311,9 +311,9 @@ const Customers = () => {
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
           <div className="space-y-2 xl:col-span-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 text-[14px] font-extrabold">الزبونات <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{ordered.length}</span></p>
+              <p className="flex items-center gap-2 text-[14px] font-extrabold">الزباين <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{ordered.length}</span></p>
               <label className="inline-flex items-center gap-2 text-[11.5px] font-bold text-[#5F6F7E]">
-                رتّبي
+                رتّب
                 <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className="h-9 rounded-full border border-[#DCEBE2] bg-white px-2.5 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#059669]">
                   <option value="session">آخر جلسة</option>
                   <option value="new">الأجدد</option>
@@ -322,7 +322,7 @@ const Customers = () => {
               </label>
             </div>
 
-            {visible.length === 0 && <div className={`${card} p-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في زبونة هيك.</div>}
+            {visible.length === 0 && <div className={`${card} p-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في زبون هيك.</div>}
 
             {visible.map((cust) => {
               const treat = activeTreatment(cust);
@@ -350,7 +350,7 @@ const Customers = () => {
                         </div>
                         <p className="mt-0.5 text-[11px] text-[#64748B]" dir="ltr">{cust.phone || '—'}</p>
                         {flags ? (
-                          <p className="mt-1 inline-flex items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">انتبهي: {flags}</p>
+                          <p className="mt-1 inline-flex items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">انتبه: {flags}</p>
                         ) : cust.adsStamp?.signature ? (
                           <p className="mt-1 inline-flex items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#047857]">وقّعت الموافقة</p>
                         ) : (
@@ -362,24 +362,24 @@ const Customers = () => {
                       {digits(cust.phone) && (
                         <a href={`https://wa.me/${digits(cust.phone)}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-full border border-[#C9EEE0] bg-white px-3 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]">واتساب</a>
                       )}
-                      <button type="button" onClick={() => navigate(`/customers/${cust.id}`)} className="inline-flex h-8 items-center rounded-full bg-[#059669] px-3 text-[11.5px] font-bold text-white transition hover:bg-[#047857]">افتحي ملفها</button>
+                      <button type="button" onClick={() => navigate(`/customers/${cust.id}`)} className="inline-flex h-8 items-center rounded-full bg-[#059669] px-3 text-[11.5px] font-bold text-white transition hover:bg-[#047857]">افتح ملفه</button>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#EDF5F0] pt-3">
                     <div className="ps-1.5">
-                      <p className="text-[11px] font-bold text-[#5F6F7E]">علاجها هسا</p>
-                      <p className="mt-1 text-[13px] font-bold text-[#334155]">{treat?.serviceName || 'ما عندها علاج'}</p>
+                      <p className="text-[11px] font-bold text-[#5F6F7E]">علاجه هسا</p>
+                      <p className="mt-1 text-[13px] font-bold text-[#334155]">{treat?.serviceName || 'ما عنده علاج'}</p>
                       <p className="mt-1 text-[11px] text-[#64748B]">{sessions ? `${sessions} جلسة` : 'لسا ما عملت جلسة'}{treat ? ` · ${phaseLabel(treat.currentPhase)}` : ''}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-[#5F6F7E]">موعدها الجاي</p>
+                      <p className="text-[11px] font-bold text-[#5F6F7E]">موعده الجاي</p>
                       {upcoming ? (
                         <>
                           <p className="mt-1 text-[13px] font-bold text-[#334155]">{upcoming.date}{upcoming.time ? ` · ${upcoming.time}` : ''}</p>
                           <p className="mt-1 text-[11px] text-[#64748B]">{upcoming.service || upcoming.serviceName || 'موعد'}</p>
                         </>
                       ) : (
-                        <p className="mt-1 text-[13px] text-[#5F6F7E]">ما عندها موعد جاي</p>
+                        <p className="mt-1 text-[13px] text-[#5F6F7E]">ما عنده موعد جاي</p>
                       )}
                     </div>
                   </div>
@@ -425,7 +425,7 @@ const Customers = () => {
                   )}
                 </div>
                 <div>
-                  <p className="mb-2 text-[12px] font-bold text-[#334155]">آخر جلساتها</p>
+                  <p className="mb-2 text-[12px] font-bold text-[#334155]">آخر جلساته</p>
                   {(selected.sessions || []).length === 0 && <p className="text-[12px] text-[#5F6F7E]">لسا ما عملت جلسة.</p>}
                   {(selected.sessions || []).slice().sort((a, b) => new Date(b.recordedAt || 0) - new Date(a.recordedAt || 0)).slice(0, 4).map((s) => (
                     <div key={s.id || s.recordedAt} className="border-b border-[#EDF5F0] py-2 last:border-0">
@@ -434,7 +434,7 @@ const Customers = () => {
                     </div>
                   ))}
                 </div>
-                <button type="button" onClick={() => navigate(`/customers/${selected.id}`)} className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">افتحي ملفها</button>
+                <button type="button" onClick={() => navigate(`/customers/${selected.id}`)} className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">افتح ملفه</button>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => { setEditing(selected); setShowModal(true); }} className="rounded-full border border-[#DCEBE2] bg-white py-2 text-[11.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">تعديل</button>
                   <button type="button" onClick={(e) => handleDelete(selected.id, e)} className="rounded-full border border-[#F7D3D3] bg-[#FEF2F2] py-2 text-[11.5px] font-bold text-[#DC2626]">حذف</button>
@@ -450,7 +450,7 @@ const Customers = () => {
         onClose={() => { setShowModal(false); setEditing(null); }}
         onSubmit={persist}
         initial={editing}
-        title={editing ? 'تعديل الزبونة' : 'زبونة جديدة'}
+        title={editing ? 'تعديل الزبون' : 'زبون جديد'}
       />
     </div>
   );

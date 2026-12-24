@@ -7,23 +7,23 @@ import { answerOwner, ownerKind } from './ownerQuestions';
 export const CONSOLE_PAGES = [
   { path: '/dashboard', label: 'الرئيسية', about: 'ملخص الأرقام والتنبيهات ومهام اليوم' },
   { path: '/appointments', label: 'الحجوزات', about: 'تقويم أسبوعي، تأكيد، إلغاء، إعادة جدولة، حضور وغياب' },
-  { path: '/appointments/waitlist', label: 'زبونات بدون موعد', about: 'زبونات بدون موعد وعروض أول من يقبل', cap: 'ops' },
+  { path: '/appointments/waitlist', label: 'زباين بدون موعد', about: 'زباين بدون موعد وعروض أول من يقبل', cap: 'ops' },
   { path: '/appointments/gaps', label: 'أوقات فاضية', about: 'الأوقات الفاضية بالجدول والأوقات اللي فضيت بعد إلغاء', cap: 'ops' },
   { path: '/appointments/reminders', label: 'التذكيرات والقواعد', about: 'تذكير هسا، قواعد التذكير، ورسائل الواتساب الجاهزة', cap: 'ops' },
-  { path: '/appointments/attendance', label: 'الحضور', about: 'حضور الزبونات للعلاج وحضور العاملات للعمل' },
-  { path: '/appointments/schedule', label: 'دوام الموظفين', about: 'أيام وساعات عمل كل موظفة حسب الفرع' },
-  { path: '/customers', label: 'الزبونات', about: 'الملفات الطبية، الجلسات، التوقيع' },
+  { path: '/appointments/attendance', label: 'الحضور', about: 'حضور الزباين للعلاج وحضور العاملين للعمل' },
+  { path: '/appointments/schedule', label: 'دوام الموظفين', about: 'أيام وساعات عمل كل موظف حسب الفرع' },
+  { path: '/customers', label: 'الزباين', about: 'الملفات الطبية، الجلسات، التوقيع' },
   { path: '/treatments', label: 'متابعة العلاجات', about: 'مراحل أثناء/بعد العلاج وتعليمات الخدمات', cap: 'treatments' },
-  { path: '/services', label: 'الخدمات', about: 'جلسات العيادة: الاسم والمدة والمختصة' },
-  { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات الزبونات', feature: 'products' },
+  { path: '/services', label: 'الخدمات', about: 'جلسات العيادة: الاسم والمدة والمختص' },
+  { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات الزباين', feature: 'products' },
   { path: '/website', label: 'موقع العيادة', about: 'معلومات الصفحة والمقالات وإظهارها أو إخفاؤها' },
-  { path: '/assistant', label: 'مساعدة ذكية', about: 'محادثات الزبونات عالواتساب', cap: 'assistant' },
-  { path: '/winback', label: 'زبونات غابوا', about: 'حملات الرجوع وأكثر رسائل بالشهر', cap: 'winback' },
-  { path: '/marketing', label: 'عروض للزبونات', about: 'حملات وعروض', cap: 'marketing' },
+  { path: '/assistant', label: 'مساعدة ذكية', about: 'محادثات الزباين عالواتساب', cap: 'assistant' },
+  { path: '/winback', label: 'زباين غابوا', about: 'حملات الرجوع وأكثر رسائل بالشهر', cap: 'winback' },
+  { path: '/marketing', label: 'عروض للزباين', about: 'حملات وعروض', cap: 'marketing' },
   { path: '/website?tab=blog', label: 'المقالات', about: 'مقالات الموقع وإظهارها أو إخفاؤها' },
   { path: '/products?tab=orders', label: 'طلبيات المنتجات', about: 'طلبات متجر المنتجات', feature: 'products' },
       { path: '/reports', label: 'التقارير', about: 'حضور وحجوزات من السجل' },
-  { path: '/staff', label: 'الموظفات', about: 'حسابات الفريق' },
+  { path: '/staff', label: 'الموظفين', about: 'حسابات الفريق' },
   { path: '/branches', label: 'الفروع والجداول', about: 'الفروع وساعات الدوام' },
   { path: '/billing', label: 'الاشتراك', about: 'تفعيل الباقة يدوياً' },
   { path: '/website?tab=policies', label: 'قوانين الموقع', about: 'الخصوصية والاسترجاع والحجوزات والعربون' },
@@ -98,7 +98,7 @@ export function buildConsoleBrief({
     حجوزات_الشهر_الماضي_نفس_الأيام: health.prev,
     نسب_التغيّر: health.deltas,
     مهام_اليوم: {
-      ناطرة_تأكيد: tasks.pending.length,
+      ناطر_تأكيد: tasks.pending.length,
       أوقات_فاضية: tasks.gaps.length,
       تذكيرات: tasks.followups.length,
       غياب_بلا_متابعة: tasks.noshowToday.length,
@@ -121,7 +121,7 @@ export function buildConsoleBrief({
     مواعيد_بكرة: tomorrowBookings,
     مواعيد_بعد_بكرة: dayAfterBookings,
     الايام_الجاية: upcoming.map((day) => ({ يوم: day.label, تاريخ: day.date, حجوزات: day.total })),
-    عدد_الزبونات: customers.length,
+    عدد_الزباين: customers.length,
     عدد_الخدمات: services.length,
     شاشات_مفتوحة_بالباقة: pages.map((p) => `${p.path} — ${p.label}: ${p.about}`),
     آخر_مواعيد: slimApts(
@@ -148,7 +148,7 @@ export function buildConsoleBrief({
       .slice(-8);
     return {
       id: c.id,
-      name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || c.name || 'زبونة',
+      name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || c.name || 'زبون',
       phone: c.phone || c.phoneNumber || '',
       sessions,
     };
@@ -250,7 +250,7 @@ export function namedWeekday(text) {
 function topic(question) {
   const n = foldAr(question);
   if (!n || /^(مرحبا|اهلا|اهلين|سلام|هاي|هلو|hello|hi|صباح الخير|مساء الخير)$/.test(n) || (n.length <= 12 && (n.includes('مرحبا') || n.includes('اهلين')))) return 'hi';
-  if (n.includes('زباين') || n.includes('زبائن') || n.includes('اجيب') || n.includes('جيب زباين') || n.includes('عملاء') || n.includes('عميلات جدد') || n.includes('زبونات جدد') || n.includes('تسويق') || n.includes('ازيد حجز') || n.includes('اكثر حجز')) return 'acquire';
+  if (n.includes('زباين') || n.includes('زبائن') || n.includes('اجيب') || n.includes('جيب زباين') || n.includes('عملاء') || n.includes('عميلات جدد') || n.includes('زبونات جدد') || n.includes('زباين جدد') || n.includes('تسويق') || n.includes('ازيد حجز') || n.includes('اكثر حجز')) return 'acquire';
   const ahead = ownerKind(question);
   if (ahead) return ahead;
   const book = /حجز|حجوز|موعد|ادوار/.test(n);
@@ -330,7 +330,7 @@ export function spokenLocal(brief, question = '', history = []) {
 
   if (kind === 'hi') {
     return {
-      answer: 'أهلين. شو بدك: تأكيد حجوزات، تعبئة الأوقات الفاضية، ولا كيف تجيبي زباين من اللي عندكِ بمساحة العمل؟',
+      answer: 'أهلين. شو بدك: تأكيد حجوزات، تعبئة الأوقات الفاضية، ولا كيف تجيب زباين من اللي عندك بمساحة العمل؟',
       links: [],
     };
   }
@@ -340,22 +340,22 @@ export function spokenLocal(brief, question = '', history = []) {
     const lines = [
       'من مساحة العمل الزباين بيجوا من ثلاث قنوات عمل مش من إعلان برا السجل:',
       waiting && t.gaps?.length
-        ? `1) عندكِ ${t.gaps.length} وقت فاضي و${waiting} في الانتظار — اعرضي أول من يقبل من زبونات بدون موعد، هاد زبونة جاهزة مش جديدة من الشارع.`
+        ? `1) عندك ${t.gaps.length} وقت فاضي و${waiting} في الانتظار — اعرض أول من يقبل من زباين بدون موعد، هاد زبون جاهز مش جديد من الشارع.`
         : t.gaps?.length
-          ? `1) ${t.gaps.length} وقت فاضي بلا زبونات بدون موعد — سجّلي أسماء بدون موعد حتى ينملوا.`
+          ? `1) ${t.gaps.length} وقت فاضي بلا زباين بدون موعد — سجّل أسماء بدون موعد حتى ينملوا.`
           : '1) اليوم ما في وقت فاضي محسوب؛ الزباين الجدد بينحجزوا من رابط الصفحة العامة.',
       hasPage(brief, '/winback')
-        ? '2) زبونات غابوا: بلا زيارة 90 يوم — هدول رجوع مش زبونات جداد.'
-        : '2) زبونات غابوا مقفلة على الباقة — بتفتح من الفوترة.',
+        ? '2) زباين غابوا: بلا زيارة 90 يوم — هدول رجوع مش زباين جداد.'
+        : '2) زباين غابوا مقفلة على الباقة — بتفتح من الفوترة.',
       site.url
-        ? `3) رابط الحجز العام: ${site.url}${missing.length ? ` — ناقص بالصفحة: ${missing.join('، ')}.` : ' — كمّلي الواتساب والوصف إذا ناقصين حتى يسهل الحجز.'}`
-        : '3) افتحي موقع العيادة وقدّمي طلب تصميم حتى يصير رابط الحجز جاهز.',
+        ? `3) رابط الحجز العام: ${site.url}${missing.length ? ` — ناقص بالصفحة: ${missing.join('، ')}.` : ' — كمّل الواتساب والوصف إذا ناقصين حتى يسهل الحجز.'}`
+        : '3) افتح موقع العيادة وقدّم طلب تصميم حتى يصير رابط الحجز جاهز.',
     ];
     const links = [
-      { path: '/appointments/waitlist', label: 'زبونات بدون موعد' },
+      { path: '/appointments/waitlist', label: 'زباين بدون موعد' },
       { path: '/website', label: 'صفحة الحجز' },
     ];
-    if (hasPage(brief, '/winback')) links.push({ path: '/winback', label: 'زبونات غابوا' });
+    if (hasPage(brief, '/winback')) links.push({ path: '/winback', label: 'زباين غابوا' });
     return { answer: lines.join('\n'), links: uniqueLinks(links) };
   }
 
@@ -365,7 +365,7 @@ export function spokenLocal(brief, question = '', history = []) {
     const label = target.label || 'هاليوم';
     return {
       answer: !target.known
-        ? 'حددي اليوم: اليوم، بكرا، أو اسم اليوم.'
+        ? 'حدّد اليوم: اليوم، بكرا، أو اسم اليوم.'
         : open
           ? `${label} في ${open} حجز مفتوح. الإلغاء من التقويم، كل موعد لحالو.`
           : `${label} ما في حجوزات مفتوحة حتى تلغيها.`,
@@ -382,7 +382,7 @@ export function spokenLocal(brief, question = '', history = []) {
       answer: !day
         ? `${label} برا الأيام القريبة المحسوبة.`
         : total
-          ? `${label} في ${total} حجز: ناطرة تأكيد ${day.pending || 0}، ملغي ${day.cancelled || 0}.`
+          ? `${label} في ${total} حجز: ناطر تأكيد ${day.pending || 0}، ملغي ${day.cancelled || 0}.`
           : `${label} ما في حجوزات.`,
       links: [{ path: '/appointments', label: 'التقويم' }],
     };
@@ -394,7 +394,7 @@ export function spokenLocal(brief, question = '', history = []) {
     const when = kind === 'dayAfterBook' ? 'بعد بكرا' : kind === 'tomorrowBook' ? 'بكرا' : 'اليوم';
     return {
       answer: total
-        ? `${when} في ${total} حجز: ناطرة تأكيد ${day.pending || 0}، ملغي ${day.cancelled || 0}.`
+        ? `${when} في ${total} حجز: ناطر تأكيد ${day.pending || 0}، ملغي ${day.cancelled || 0}.`
         : `${when} ما في حجوزات.`,
       links: [{ path: '/appointments', label: 'التقويم' }],
     };
@@ -407,7 +407,7 @@ export function spokenLocal(brief, question = '', history = []) {
 
   if (kind === 'chat') {
     return {
-      answer: 'ما لقطت السؤال من السجل. جربي: مين جاي اليوم، كم حجز هالشهر، دوري على اسم الزبونة، أو شو الوضع.',
+      answer: 'ما لقطت السؤال من السجل. جرّب: مين جاي اليوم، كم حجز هالشهر، دوّر على اسم الزبون، أو شو الوضع.',
       links: [],
       understood: false,
     };
@@ -416,19 +416,19 @@ export function spokenLocal(brief, question = '', history = []) {
   const bits = [];
   const links = [];
   if (kind === 'today' || kind === 'fill' || kind === 'confirm') {
-    if (t.pending?.length) { bits.push(`${t.pending.length} ناطرة تأكيد — أكّديهم من الحجوزات`); links.push({ path: '/appointments', label: 'الحجوزات' }); }
-    if (t.gaps?.length && waiting) { bits.push(`${t.gaps.length} وقت فاضي مقابل ${waiting} في الانتظار — أول من يقبل من زبونات بدون موعد`); links.push({ path: '/appointments/waitlist', label: 'زبونات بدون موعد' }); }
-    else if (t.gaps?.length) { bits.push(`${t.gaps.length} وقت فاضي وما في زبونات بدون موعد`); links.push({ path: '/appointments/gaps', label: 'أوقات فاضية' }); }
-    if (t.failed?.length) { bits.push(`${t.failed.length} رسالة فشلت`); links.push({ path: '/winback', label: 'زبونات غابوا' }); }
+    if (t.pending?.length) { bits.push(`${t.pending.length} ناطر تأكيد — أكّدهم من الحجوزات`); links.push({ path: '/appointments', label: 'الحجوزات' }); }
+    if (t.gaps?.length && waiting) { bits.push(`${t.gaps.length} وقت فاضي مقابل ${waiting} في الانتظار — أول من يقبل من زباين بدون موعد`); links.push({ path: '/appointments/waitlist', label: 'زباين بدون موعد' }); }
+    else if (t.gaps?.length) { bits.push(`${t.gaps.length} وقت فاضي وما في زباين بدون موعد`); links.push({ path: '/appointments/gaps', label: 'أوقات فاضية' }); }
+    if (t.failed?.length) { bits.push(`${t.failed.length} رسالة فشلت`); links.push({ path: '/winback', label: 'زباين غابوا' }); }
   }
   if (kind === 'winback') {
-    bits.push(hasPage(brief, '/winback') ? 'زبونات غابوا للي انقطعوا 90 يوم.' : 'زبونات غابوا مقفلة على الباقة.');
+    bits.push(hasPage(brief, '/winback') ? 'زباين غابوا للي انقطعوا 90 يوم.' : 'زباين غابوا مقفلة على الباقة.');
     links.push({ path: hasPage(brief, '/winback') ? '/winback' : '/billing', label: hasPage(brief, '/winback') ? 'الاسترجاع' : 'الباقات' });
   }
   if (kind === 'site') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);
-    if (brief.published === false) bits.push('الموقع مخفي عن الزبونات.');
-    else if (brief.published === true) bits.push('الموقع ظاهر للزبونات.');
+    if (brief.published === false) bits.push('الموقع مخفي عن الزباين.');
+    else if (brief.published === true) bits.push('الموقع ظاهر للزباين.');
     bits.push(missing.length ? `ناقص بالصفحة: ${missing.join('، ')}` : 'صفحة الحجز مكتملة بالسجل.');
     if (site.url) bits.push(site.url);
     links.push({ path: '/website', label: 'الموقع' });
@@ -454,10 +454,10 @@ export function localConsoleAnswer(question, brief) {
   const links = [];
 
   if (kind === 'today') {
-    if (t.pending.length) { lines.push(`ناطرة تأكيد ${t.pending.length} → الحجوزات → تأكيد`); links.push({ path: '/appointments', label: 'تأكيد' }); }
-    if (t.gaps.length && waiting) { lines.push(`وقت فاضي ${t.gaps.length} / انتظار ${waiting} → زبونات بدون موعد → أول من يقبل`); links.push({ path: '/appointments/waitlist', label: 'زبونات بدون موعد' }); }
-    else if (t.gaps.length) { lines.push(`وقت فاضي ${t.gaps.length} / انتظار ${waiting} → أضيفي زبونة بدون موعد`); links.push({ path: '/appointments/gaps', label: 'أوقات فاضية' }); }
-    else if (waiting) { lines.push(`انتظار ${waiting} بلا وقت فاضي اليوم`); links.push({ path: '/appointments/waitlist', label: 'زبونات بدون موعد' }); }
+    if (t.pending.length) { lines.push(`ناطر تأكيد ${t.pending.length} → الحجوزات → تأكيد`); links.push({ path: '/appointments', label: 'تأكيد' }); }
+    if (t.gaps.length && waiting) { lines.push(`وقت فاضي ${t.gaps.length} / انتظار ${waiting} → زباين بدون موعد → أول من يقبل`); links.push({ path: '/appointments/waitlist', label: 'زباين بدون موعد' }); }
+    else if (t.gaps.length) { lines.push(`وقت فاضي ${t.gaps.length} / انتظار ${waiting} → أضف زبون بدون موعد`); links.push({ path: '/appointments/gaps', label: 'أوقات فاضية' }); }
+    else if (waiting) { lines.push(`انتظار ${waiting} بلا وقت فاضي اليوم`); links.push({ path: '/appointments/waitlist', label: 'زباين بدون موعد' }); }
     if (t.followups.length) { lines.push(`تذكير ${t.followups.length} → التذكيرات`); links.push({ path: '/appointments/reminders', label: 'التذكيرات' }); }
     if (t.noshowToday.length) { lines.push(`غياب ${t.noshowToday.length} → التذكيرات`); links.push({ path: '/appointments/reminders', label: 'التذكيرات' }); }
     if (t.failed.length) { lines.push(`فشل إرسال ${t.failed.length} → استرجاع`); links.push({ path: '/winback', label: 'فشل' }); }
@@ -466,15 +466,15 @@ export function localConsoleAnswer(question, brief) {
     const gapTimes = (t.gaps || []).slice(0, 4).map((gap) => gap.time).filter(Boolean);
     const gapNote = gapTimes.length ? ` (${gapTimes.join('، ')})` : '';
     if (t.gaps.length && waiting) lines.push(`وقت فاضي ${t.gaps.length}${gapNote} · انتظار ${waiting} → أول من يقبل`);
-    else if (t.gaps.length) lines.push(`وقت فاضي ${t.gaps.length}${gapNote} · انتظار فاضي → أضيفي اسم`);
+    else if (t.gaps.length) lines.push(`وقت فاضي ${t.gaps.length}${gapNote} · انتظار فاضي → أضف اسم`);
     else lines.push('لا وقت فاضي محسوب اليوم');
     links.push({ path: '/appointments/gaps', label: 'أوقات فاضية' });
   } else if (kind === 'drop') {
     if (d.book == null) lines.push(`${curr.total || 0} حجز. لا مقارنة.`);
     else lines.push(`${curr.total || 0} مقابل ${prev.total || 0} (${d.book > 0 ? '+' : ''}${d.book}%)`);
     if (d.book < 0 && brief.topCancel) lines.push(`إلغاء أعلى: ${brief.topCancel[0]} (${brief.topCancel[1]})`);
-    if (t.pending.length) lines.push(`أكّدي ${t.pending.length} ناطرة تأكيد`);
-    if (t.gaps.length) lines.push(`املئي ${t.gaps.length} وقت فاضي`);
+    if (t.pending.length) lines.push(`أكّد ${t.pending.length} ناطر تأكيد`);
+    if (t.gaps.length) lines.push(`املأ ${t.gaps.length} وقت فاضي`);
     links.push({ path: '/appointments', label: 'حجوزات' });
   } else if (kind === 'crowd') {
     lines.push(occ.sample
@@ -489,14 +489,14 @@ export function localConsoleAnswer(question, brief) {
       : 'ما في طلبيات متجر مفتوحة، والجلسات ما إلها مبلغ بالسجل.');
     links.push({ path: '/products?tab=orders', label: 'طلبات' }, { path: '/products', label: 'منتجات' });
   } else if (kind === 'confirm') {
-    lines.push(t.pending.length ? `${t.pending.length} ناطرة تأكيد → جدول → تأكيد` : 'ما في ناطرة تأكيد');
+    lines.push(t.pending.length ? `${t.pending.length} ناطر تأكيد → جدول → تأكيد` : 'ما في ناطر تأكيد');
     links.push({ path: '/appointments', label: 'تأكيد' });
   } else if (kind === 'attend') {
     lines.push(curr.attendRate == null ? 'لا حضور مكتمل' : `حضور ${curr.attendRate}%`);
     if (t.noshowToday.length) lines.push(`غياب اليوم ${t.noshowToday.length}`);
     links.push({ path: '/appointments', label: 'حضور' });
   } else if (kind === 'winback') {
-    if (!hasPage(brief, '/winback')) { lines.push('زبونات غابوا مقفلة على الباقة'); links.push({ path: '/billing', label: 'باقات' }); }
+    if (!hasPage(brief, '/winback')) { lines.push('زباين غابوا مقفلة على الباقة'); links.push({ path: '/billing', label: 'باقات' }); }
     else { lines.push('انقطاع 90 يوماً → استرجاع'); links.push({ path: '/winback', label: 'استرجاع' }); }
   } else if (kind === 'site') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);
@@ -505,7 +505,7 @@ export function localConsoleAnswer(question, brief) {
   } else if (kind === 'book') {
     const total = curr.total || 0;
     lines.push(total
-      ? `هذا الشهر عندك ${total} حجز: مؤكد ${curr.confirmed || 0}، ناطرة تأكيد ${curr.pending || 0}، ملغي ${curr.cancelled || 0}.`
+      ? `هذا الشهر عندك ${total} حجز: مؤكد ${curr.confirmed || 0}، ناطر تأكيد ${curr.pending || 0}، ملغي ${curr.cancelled || 0}.`
       : 'هذا الشهر ما في حجوزات مسجّلة.');
     links.push({ path: '/appointments', label: 'تقويم' });
   } else if (kind === 'page') {

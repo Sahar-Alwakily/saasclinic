@@ -93,9 +93,9 @@ const Reports = () => {
 
   const download = (kind) => {
     const ok = kind === 'files'
-      ? openReportPdf({ title: 'ملفات الزبونات وجلساتهن', clinicName, html: filesReportHtml(report.files) })
+      ? openReportPdf({ title: 'ملفات الزباين وجلساتهن', clinicName, html: filesReportHtml(report.files) })
       : openReportPdf({ title: 'تقرير المواعيد والعروض', clinicName, html: numbersReportHtml(report) });
-    if (!ok) toast.error('ما تجهز الملف، جربي مرة ثانية واختاري حفظ PDF.');
+    if (!ok) toast.error('ما تجهز الملف، جرّب مرة ثانية واختار حفظ PDF.');
   };
 
   const downloadClient = (client) => {
@@ -104,7 +104,7 @@ const Reports = () => {
       clinicName,
       html: filesReportHtml([client]),
     });
-    if (!ok) toast.error('ما تجهز الملف، جربي مرة ثانية واختاري حفظ PDF.');
+    if (!ok) toast.error('ما تجهز الملف، جرّب مرة ثانية واختار حفظ PDF.');
   };
 
   if (!ready) {
@@ -122,8 +122,8 @@ const Reports = () => {
       note: `الشهر الماضي ${health.prev.attendRate == null ? '—' : `${health.prev.attendRate}%`}`,
       accent: '#059669',
     },
-    { label: 'مواعيد اليوم', short: 'اليوم', value: String(today.total), note: `${today.pending} ناطرة · ${today.cancelled} انلغت`, accent: '#B45309' },
-    { label: 'الزبونات', short: 'زبونات', value: String(customers.length), note: `رجعوا ${returns.cameBack.length} · غابوا ${returns.stayedAway.length}`, accent: '#059669' },
+    { label: 'مواعيد اليوم', short: 'اليوم', value: String(today.total), note: `${today.pending} ناطر · ${today.cancelled} انلغت`, accent: '#B45309' },
+    { label: 'الزباين', short: 'زباين', value: String(customers.length), note: `رجعوا ${returns.cameBack.length} · غابوا ${returns.stayedAway.length}`, accent: '#059669' },
   ];
 
   return (
@@ -133,10 +133,10 @@ const Reports = () => {
         <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:text-[12.5px]">كل التقارير</span>
         <div className="flex flex-nowrap gap-2">
           <button type="button" onClick={() => download('numbers')} className={primary}>
-            <Download size={14} /> نزّلي الأرقام
+            <Download size={14} /> نزّل الأرقام
           </button>
           <button type="button" onClick={() => download('files')} className={ghost}>
-            <Download size={14} /> ملفات الزبونات
+            <Download size={14} /> ملفات الزباين
           </button>
         </div>
       </header>
@@ -170,10 +170,10 @@ const Reports = () => {
             <tbody className="divide-y divide-[#E7F5EE]">
               {[
                 ['المواعيد', health.curr.total, health.prev.total],
-                ['إجت', health.curr.attended, health.prev.attended],
-                ['ما إجت', health.curr.noshow, health.prev.noshow],
+                ['حضر', health.curr.attended, health.prev.attended],
+                ['ما حضر', health.curr.noshow, health.prev.noshow],
                 ['انلغت', health.curr.cancelled, health.prev.cancelled],
-                ['ناطرة', health.curr.pending, health.prev.pending],
+                ['ناطر', health.curr.pending, health.prev.pending],
                 ['أكدت', health.curr.confirmed, health.prev.confirmed],
               ].map(([label, now, prev]) => (
                 <tr key={label}>
@@ -186,10 +186,10 @@ const Reports = () => {
           </table>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <span className={chipMint}>إجت {rates.attended}</span>
-          <span className={chipRose}>ما إجت {rates.noshow}</span>
+          <span className={chipMint}>حضر {rates.attended}</span>
+          <span className={chipRose}>ما حضر {rates.noshow}</span>
           <span className={chipGold}>انلغت {rates.cancelled}</span>
-          <span className={chipSky}>ناطرة {rates.pending}</span>
+          <span className={chipSky}>ناطر {rates.pending}</span>
           <span className={chipMuted}>أكدت {rates.confirmed}</span>
         </div>
       </section>
@@ -222,7 +222,7 @@ const Reports = () => {
       </section>
 
       <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">عروض للزبونات</h2>
+        <h2 className="text-[15px] font-bold">عروض للزباين</h2>
         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3">
           <Fact label="الحملات" value={`${marketing.campaigns} · شغالة ${marketing.active}`} />
           <Fact label="الرسائل" value={`${marketing.sent} وصلت · ${marketing.failed} ما وصلت · ${marketing.read} قرأوها`} />
@@ -234,18 +234,18 @@ const Reports = () => {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <NameList title="زبونات رجعوا" hint="إجوا أكثر من مرة ولسا بيجوا، أو عندهن موعد جاي." rows={returns.cameBack} empty="ما في زبونات رجعوا بعد." />
-        <NameList title="زبونات غابوا" hint="صارلهن زمان ما إجوا، وما عندهن موعد جاي." rows={returns.stayedAway} away empty="ما في زبونات غابوا." />
+        <NameList title="زباين رجعوا" hint="إجوا أكثر من مرة ولسا بيجوا، أو عندهم موعد جاي." rows={returns.cameBack} empty="ما في زباين رجعوا بعد." />
+        <NameList title="زباين غابوا" hint="صارلهن زمان ما إجوا، وما عندهم موعد جاي." rows={returns.stayedAway} away empty="ما في زباين غابوا." />
       </section>
 
       <section className={`${card} p-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-bold">ملفات الزبونات وجلساتهن</h2>
-            <p className="mt-1 text-[12px] text-[#64748B]">نزّلي ملف كل زبونة مع جلساتها الموقعة.</p>
+            <h2 className="text-[15px] font-bold">ملفات الزباين وجلساتهن</h2>
+            <p className="mt-1 text-[12px] text-[#64748B]">نزّل ملف كل زبون مع جلساته الموقعة.</p>
           </div>
           <button type="button" onClick={() => download('files')} className={primary}>
-            <Download size={14} /> نزّلي الكل
+            <Download size={14} /> نزّل الكل
           </button>
         </div>
         {files.length === 0 && <p className="mt-6 text-center text-[13px] text-[#94A3B8]">ما في ملفات بعد.</p>}
@@ -263,7 +263,7 @@ const Reports = () => {
               </div>
               {openClient === c.id && (
                 <div className="space-y-3 border-t border-[#E7F5EE] px-4 pb-4 pt-3 text-[13px]">
-                  {c.doNotContact && <p className={`inline-flex ${chipRose}`}>وقفي عروضها</p>}
+                  {c.doNotContact && <p className={`inline-flex ${chipRose}`}>وقّف عروضه</p>}
                   {c.medical.length === 0 && <p className="text-[12px] text-[#94A3B8]">ما في معلومات صحية مكتوبة</p>}
                   {c.medical.map(([k, v]) => <p key={k}><span className="font-bold">{k}: </span>{v}</p>)}
                   {c.stamps.length === 0 && <p className="text-[12px] text-[#94A3B8]">ما في جلسات موقعة بعد</p>}
@@ -309,7 +309,7 @@ function NameList({ title, hint, rows, empty, away }) {
           <li key={j.phoneKey} className="flex justify-between gap-2 rounded-2xl bg-[#F0FDF9] px-3 py-2 text-[13px]">
             <span className="font-bold">{j.displayName}</span>
             <span className={`text-[11px] font-bold tabular-nums ${away ? 'text-[#B91C1C]' : 'text-[#047857]'}`}>
-              {away ? `غايبة ${j.daysSince} يوم` : `إجت ${j.visitCount} مرات`}
+              {away ? `غايب ${j.daysSince} يوم` : `حضر ${j.visitCount} مرات`}
             </span>
           </li>
         ))}

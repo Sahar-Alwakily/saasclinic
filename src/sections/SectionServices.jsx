@@ -22,12 +22,12 @@ export default function SectionServices({ settings = {} }) {
               <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: primaryColor }}>قائمة الجلسات</p>
               <h2 className="font-display text-4xl md:text-5xl">{title}</h2>
             </div>
-            <button type="button" onClick={() => onOpenBooking()} className="text-sm font-bold shrink-0" style={{ color: primaryColor }}>احجزي الآن ←</button>
+            <button type="button" onClick={() => onOpenBooking()} className="text-sm font-bold shrink-0" style={{ color: primaryColor }}>احجز الآن ←</button>
           </div>
           {list.length === 0 ? (
             <div className="rounded-3xl p-12 text-center border" style={{ backgroundColor: withAlpha('#ffffff', 0.7), borderColor: withAlpha(primaryColor, 0.12) }}>
               <p className="font-bold mb-2">الجلسات تُحدَّث قريباً</p>
-              <button type="button" onClick={() => onOpenBooking()} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: primaryColor }}>احجزي استشارة</button>
+              <button type="button" onClick={() => onOpenBooking()} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: primaryColor }}>احجز استشارة</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -46,7 +46,7 @@ export default function SectionServices({ settings = {} }) {
                   {s.description && <p className="text-sm opacity-70 line-clamp-2 mb-4">{s.description}</p>}
                   <div className="flex items-center justify-end gap-3 text-sm font-bold">
                     {clinicId && <Link to={`/book/${clinicId}/service/${s.id}`} style={{ color: primaryColor }}>التفاصيل</Link>}
-                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجزي ←</button>
+                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجز ←</button>
                   </div>
                 </article>
               ))}
@@ -68,7 +68,7 @@ export default function SectionServices({ settings = {} }) {
         </h2>
         <div className="w-20 h-1 mx-auto mt-4 rounded-full" style={{ background: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }} />
         <p className="text-sm text-gray-500 mt-4 max-w-2xl mx-auto leading-relaxed">
-          {settings.subtitle || `اكتشفي مجموعة من أفضل الخدمات التجميلية مع ${clinic?.doctorName || clinic?.name || 'العيادة'} — واحجزي موعدك بسهولة.`}
+          {settings.subtitle || `اكتشف مجموعة من أفضل الخدمات التجميلية مع ${clinic?.doctorName || clinic?.name || 'العيادة'} — واحجز موعدك بسهولة.`}
         </p>
       </div>
 
@@ -145,7 +145,7 @@ export default function SectionServices({ settings = {} }) {
                     className="flex-1 text-white px-6 py-3 rounded-xl font-bold text-center shadow-md flex items-center justify-center gap-2"
                     style={{ background: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.85)})` }}
                   >
-                    <FaCalendarAlt /> احجزي موعدك
+                    <FaCalendarAlt /> احجز موعدك
                   </button>
                   {clinicId && (
                     <Link

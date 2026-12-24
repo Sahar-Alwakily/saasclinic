@@ -82,7 +82,7 @@ export function findSlotConflict(appointments, candidate, excludeId) {
     && slotKey(a.branchId, a.specialistId, a.date, a.time) === key) || null;
 }
 
-/** مواعيد زبونة: بـcustomerId أو بنفس رقم التلفون، شو ما كان اسم حقل الرقم بالموعد. */
+/** مواعيد زبون: بـcustomerId أو بنفس رقم التلفون، شو ما كان اسم حقل الرقم بالموعد. */
 export function customerAppointments(appointments, customer) {
   if (!customer) return [];
   const phone = normalizePhone(customer.phone);
@@ -98,9 +98,9 @@ export function customerAppointments(appointments, customer) {
  */
 export function reminderOutcome(result, apt, hoursKey, now = Date.now()) {
   const skipped = result?.skipped;
-  if (skipped === 'opt_out') return { kind: 'opt_out', toast: 'info', message: 'الزبونة وقفت الرسائل', aptPatch: null, audit: false };
+  if (skipped === 'opt_out') return { kind: 'opt_out', toast: 'info', message: 'الزبون وقفت الرسائل', aptPatch: null, audit: false };
   if (skipped === 'duplicate') return { kind: 'duplicate', toast: 'info', message: 'أُرسل هذا التذكير مسبقاً', aptPatch: null, audit: false };
-  if (skipped === 'template_not_approved') return { kind: 'template_not_approved', toast: 'info', message: 'الرسالة ناطرة موافقة واتساب، ما بتنبعت هسا', aptPatch: null, audit: false };
+  if (skipped === 'template_not_approved') return { kind: 'template_not_approved', toast: 'info', message: 'الرسالة بانتظار موافقة واتساب، ما بتنبعت هسا', aptPatch: null, audit: false };
   if (result?.channel === 'twilio') {
     return { kind: 'sent', toast: 'success', message: 'انبعتت الرسالة واتساب', aptPatch: null, audit: true };
   }
@@ -120,9 +120,9 @@ export function reminderOutcome(result, apt, hoursKey, now = Date.now()) {
     };
   }
   if (result?.channel === 'blocked') {
-    return { kind: 'blocked', toast: 'info', message: 'ما انبعت التذكير — شوفي موافقة الزبونة أو القالب', aptPatch: null, audit: false };
+    return { kind: 'blocked', toast: 'info', message: 'ما انبعت التذكير — شوف موافقة الزبون أو القالب', aptPatch: null, audit: false };
   }
-  return { kind: 'failed', toast: 'error', message: 'ما انبعت التذكير، جربي كمان', aptPatch: null, audit: false };
+  return { kind: 'failed', toast: 'error', message: 'ما انبعت التذكير، جرّب كمان', aptPatch: null, audit: false };
 }
 
 /** فتح واتساب لمتابعة الغياب: ناطر تأكيد، مو مبعوت ومو محسوب. */
@@ -130,7 +130,7 @@ export function noshowManualPatch(now = Date.now()) {
   return { noshowFollowupStatus: 'awaiting_manual', noshowManualOpenedAt: now };
 }
 
-/** تأكيد الموظفة إنها بعتت متابعة الغياب فعلاً: هسا بس بتنحسب مبعوتة. */
+/** تأكيد الموظف إنه بعت متابعة الغياب فعلاً: هسا بس بتنحسب مبعوتة. */
 export function noshowConfirmPatch(apt, now = Date.now()) {
   return {
     noshowFollowupSent: true,
@@ -285,14 +285,14 @@ export function manageUrl(clinicId, token) {
 export function reminderBody(clinicName, apt, clinicId, variant = 'A') {
   const link = apt.manageToken ? manageUrl(clinicId, apt.manageToken) : '';
   const a = variant === 'B'
-    ? `تأكيد موعدكِ في ${clinicName}: ${apt.date} ${apt.time}.`
-    : `تذكير بموعدكِ لدى ${clinicName} يوم ${apt.date} الساعة ${apt.time}.`;
+    ? `تأكيد موعدك في ${clinicName}: ${apt.date} ${apt.time}.`
+    : `تذكير بموعدك لدى ${clinicName} يوم ${apt.date} الساعة ${apt.time}.`;
   return `${a}\nللتأكيد أو الإلغاء أو التغيير: ${link}\nهذه رسالة تنظيمية فقط.`;
 }
 
 export function noshowFollowupBody(clinicName, apt, clinicId) {
   const link = apt.manageToken ? manageUrl(clinicId, apt.manageToken) : `${typeof window !== 'undefined' ? window.location.origin : ''}/book/${clinicId}`;
-  return `مرحباً، نأمل أن تكوني بخير. فاتكِ موعد ${apt.service || 'الجلسة'} في ${clinicName}. إن رغبتِ بإعادة الحجز: ${link}`;
+  return `مرحباً، نأمل أن تكون بخير. فاتك موعد ${apt.service || 'الجلسة'} في ${clinicName}. إن رغبت بإعادة الحجز: ${link}`;
 }
 
 export { normalizePhone, waDigits };

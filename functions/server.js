@@ -72,7 +72,7 @@ function registerRateLimit(req, res, next) {
   const hits = (registerHits.get(req.ip) || []).filter((t) => now - t < windowMs);
   if (hits.length >= 10) {
     return res.status(429).json({
-      error: { status: 'RESOURCE_EXHAUSTED', message: 'محاولات كثيرة، جرّبي بعد شوي' },
+      error: { status: 'RESOURCE_EXHAUSTED', message: 'محاولات كثيرة، جرّب بعد شوي' },
     });
   }
   hits.push(now);

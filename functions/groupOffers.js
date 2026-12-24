@@ -37,7 +37,7 @@ async function consumeRateLimit(clinicId, offerId, phone) {
   const now = Date.now();
   const current = (await ref.get()).val() || {};
   if (current.expiresAt > now && Number(current.count || 0) >= 3) {
-    throw new HttpsError('resource-exhausted', 'تم تسجيل عدة محاولات. حاولي لاحقاً');
+    throw new HttpsError('resource-exhausted', 'تم تسجيل عدة محاولات. حاول لاحقاً');
   }
   await ref.transaction((value) => {
     const prev = value && value.expiresAt > now ? value : { count: 0, expiresAt: now + 10 * 60 * 1000 };

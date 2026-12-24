@@ -5,20 +5,20 @@ import { SECTION_REGISTRY } from '../sections';
 export const SECTION_LABELS = {
   hero: 'البانر',
   services: 'الجلسات',
-  doctors: 'الأخصائية',
+  doctors: 'الأخصائي',
   products: 'المنتجات',
   blog: 'المقالات',
   branches: 'الفروع',
   contact: 'التواصل',
   about: 'عن العيادة',
-  testimonials: 'آراء الزبونات',
+  testimonials: 'آراء الزباين',
   faq: 'الأسئلة',
   whyChooseUs: 'لماذا نحن',
   whatsappCta: 'واتساب',
 };
 
 const DEFAULT_SETTINGS = {
-  hero: { title: '', subtitle: '', image: '', ctaText: 'احجزي استشارة البشرة' },
+  hero: { title: '', subtitle: '', image: '', ctaText: 'احجز استشارة البشرة' },
   services: { title: 'علاجات البشرة والتجميل', limit: 12 },
   doctors: { title: '' },
   about: { title: 'عن العيادة', description: '', image: '' },
@@ -29,13 +29,13 @@ const DEFAULT_SETTINGS = {
     title: 'أسئلة شائعة',
     items: [
       { question: 'كم تستغرق الجلسة؟', answer: 'المدة مكتوبة في صفحة الجلسة، ويُؤكَّد الوقت عند اختيار الموعد.' },
-      { question: 'كيف أحجز؟', answer: 'اختاري الفرع ثم اليوم من جدول دوام المختصة.' },
+      { question: 'كيف أحجز؟', answer: 'اختار الفرع ثم اليوم من جدول دوام المختص.' },
     ],
   },
   branches: { title: 'فروع العيادة' },
-  contact: { title: 'تواصلي معنا', phone: '', address: '', mapEmbed: '' },
-  whyChooseUs: { title: 'لماذا تختارين محلنا؟', description: '', features: [] },
-  whatsappCta: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
+  contact: { title: 'تواصل معنا', phone: '', address: '', mapEmbed: '' },
+  whyChooseUs: { title: 'لماذا تختار محلنا؟', description: '', features: [] },
+  whatsappCta: { title: 'احجز عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
 };
 
 /** حقول اللوحة حسب النوع */

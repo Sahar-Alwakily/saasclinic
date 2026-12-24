@@ -11,7 +11,7 @@ export default function SectionHero({ settings = {} }) {
   const headline = settings.title || clinicHeadline(clinic) || name;
   const copy = settings.subtitle || clinicCopy(clinic);
   const image = settings.image || clinic?.heroImage || clinic?.logoUrl || '';
-  const ctaText = settings.ctaText || 'احجزي موعدك الآن ✨';
+  const ctaText = settings.ctaText || 'احجز موعدك الآن ✨';
   const fallbackHero = DEFAULT_HERO[themeVariant] || DEFAULT_HERO.beauty;
 
   if (themeVariant !== 'beauty') {
@@ -32,7 +32,7 @@ export default function SectionHero({ settings = {} }) {
             )}
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={() => onOpenBooking()} className="px-8 py-3.5 rounded-full text-white font-bold shadow-xl" style={{ backgroundColor: primaryColor }}>{ctaText}</button>
-              <a href="#services" className="px-8 py-3.5 rounded-full font-bold border" style={{ backgroundColor: withAlpha('#ffffff', 0.9), borderColor: withAlpha(primaryColor, 0.25) }}>اكتشفي الجلسات</a>
+              <a href="#services" className="px-8 py-3.5 rounded-full font-bold border" style={{ backgroundColor: withAlpha('#ffffff', 0.9), borderColor: withAlpha(primaryColor, 0.25) }}>اكتشف الجلسات</a>
             </div>
           </motion.div>
           <div className="relative order-1 lg:order-2">
@@ -88,7 +88,7 @@ export default function SectionHero({ settings = {} }) {
                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = primaryColor; e.currentTarget.style.color = '#fff'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = primaryColor; }}
               >
-                👩‍⚕️ تعرّفي على الدكتورة
+                👩‍⚕️ تعرّف على الدكتورة
               </button>
             )}
             <button
@@ -139,7 +139,7 @@ export default function SectionHero({ settings = {} }) {
             <div className="flex justify-between items-start mb-5 border-b pb-4 gap-3">
               <div>
                 <h2 className="text-xl md:text-2xl font-bold text-gray-800">{doctor}</h2>
-                <p className="text-sm font-medium mt-1" style={{ color: primaryColor }}>{clinic?.specialty || clinic?.degree || 'طبيبة مختصة في الطب التجميلي'}</p>
+                <p className="text-sm font-medium mt-1" style={{ color: primaryColor }}>{clinic?.specialty || clinic?.degree || 'طبيبة مختص في الطب التجميلي'}</p>
               </div>
               <button type="button" onClick={() => setShowModal(false)} className="text-gray-400 text-2xl leading-none flex-shrink-0">✕</button>
             </div>
@@ -162,7 +162,7 @@ export default function SectionHero({ settings = {} }) {
               className="w-full mt-2 text-white py-3 rounded-full font-medium transition-all duration-300 shadow-md"
               style={{ backgroundColor: primaryColor }}
             >
-              احجزي موعدك الآن ✨
+              احجز موعدك الآن ✨
             </button>
           </div>
         </div>

@@ -36,7 +36,7 @@ const MAIN_TABS = [
 
 const ADVANCED_SECTIONS = [
   { id: 'offers', label: 'العروض' },
-  { id: 'auto', label: 'جهزي مسودة' },
+  { id: 'auto', label: 'جهّز مسودة' },
 ];
 
 function starsForChance(pct) {
@@ -45,11 +45,11 @@ function starsForChance(pct) {
 }
 
 function journeyStatusBadge(j) {
-  if (j.upcoming?.length) return { label: 'عندها موعد', accent: '#B45309', chip: chipGold };
-  if (j.doNotContact) return { label: 'ما منبعتلها', accent: '#94A3B8', chip: chipMuted };
+  if (j.upcoming?.length) return { label: 'عنده موعد', accent: '#B45309', chip: chipGold };
+  if (j.doNotContact) return { label: 'ما منبعتله', accent: '#94A3B8', chip: chipMuted };
   if (j.holdout) return { label: 'للمقارنة بس', accent: '#94A3B8', chip: chipMuted };
   if (!j.eligible) return { label: 'وصلت حد الرسائل', accent: '#DC2626', chip: chipRose };
-  return { label: 'جاهزة', accent: '#059669', chip: chipMint };
+  return { label: 'جاهز', accent: '#059669', chip: chipMint };
 }
 
 function campaignAccent(status) {
@@ -170,21 +170,21 @@ const Winback = () => {
   const selectedJourneys = ranked.filter((j) => selected[j.phoneKey]);
 
   const contactWhatsApp = (journey) => {
-    if (journey.doNotContact) return toast.info('هي طلبت ما نبعتلها');
+    if (journey.doNotContact) return toast.info('هي طلبت ما نبعتله');
     const digits = waDigits(journey.phone);
     if (!digits) return toast.error('ما في رقم واتساب');
     const clinic = clinicInfo?.name || 'العيادة';
-    const text = `مرحبا ${journey.displayName}، معكِ ${clinic}. مرّ وقت على آخر زيارة، وحابين نحجزلكِ موعد لما يناسبك.`;
+    const text = `مرحبا ${journey.displayName}، معك ${clinic}. مرّ وقت على آخر زيارة، وحابين نحجزلك موعد لما يناسبك.`;
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const bulkWhatsAppReady = () => {
     // No tab spam: bulk goes through a campaign queue (template or awaiting_manual).
-    if (!ranked.length) return toast.info('ما في زبونات جاهزات اليوم');
+    if (!ranked.length) return toast.info('ما في زباين جاهزات اليوم');
     prepareCampaignTargets();
     setShowNewCampaign(true);
     setTab('campaigns');
-    toast.info('جهزنا الجاهزات — احفظي الحملة واضغطي «ابعتي هسا»');
+    toast.info('جهزنا الجاهزات — احفظ الحملة واضغط «ابعت هسا»');
   };
 
   const prepareCampaignTargets = () => {
@@ -200,7 +200,7 @@ const Winback = () => {
 
   const saveOffer = async (e) => {
     e.preventDefault();
-    if (!offerForm.title) return toast.error('اكتبي اسم العرض');
+    if (!offerForm.title) return toast.error('اكتب اسم العرض');
     const offerValue = Number(offerForm.value);
     if (offerForm.discountType === 'percent' && !(offerValue >= 1 && offerValue <= 100)) {
       return toast.error('نسبة الخصم لازم تكون بين 1 و100');
@@ -228,13 +228,13 @@ const Winback = () => {
       const res = await fn({ clinicId, offerId: offer.id });
       if (res.data?.ok) toast.success(res.data.alreadyApproved ? 'العرض موافق عليه أصلاً' : 'توافق عالعرض');
     } catch (err) {
-      toast.error(err.message || 'ما توافق عالعرض، جربي كمان');
+      toast.error(err.message || 'ما توافق عالعرض، جرّب كمان');
     }
   };
 
   const createCampaign = async (status = 'review') => {
     const targets = (selectedJourneys.length ? selectedJourneys : ranked).filter((j) => j.eligible);
-    if (!targets.length) return toast.error('ما في زبونات جاهزات بالقائمة');
+    if (!targets.length) return toast.error('ما في زباين جاهزات بالقائمة');
     const holdout = lapsed.filter((j) => j.holdout && !j.doNotContact).map((j) => j.phoneKey);
     const r = push(ref(database, clinicPath('winbackCampaigns')));
     await set(r, {
@@ -250,7 +250,7 @@ const Winback = () => {
     const nextSel = {};
     targets.forEach((j) => { nextSel[j.phoneKey] = true; });
     setSelected(nextSel);
-    toast.success(status === 'review' ? 'انعملت الحملة، شوفيها قبل الإرسال' : 'تسجلت');
+    toast.success(status === 'review' ? 'انعملت الحملة، شوفها قبل الإرسال' : 'تسجلت');
     setShowNewCampaign(false);
     setTab('campaigns');
   };
@@ -324,7 +324,7 @@ const Winback = () => {
     const journey = journeys.find((j) => j.phoneKey === msg.phoneKey);
     if (journey?.doNotContact || journey?.winbackOptOut) {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out' });
-      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
+      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتله');
       return 'optout';
     }
     if (['sent', 'delivered', 'read'].includes(msg.status) && !msg.forceReminder) {
@@ -369,7 +369,7 @@ const Winback = () => {
       toPhone: msg.phone,
       idempotencyKey: `${msg.id}-a${attempt}`,
       vars: {
-        1: msg.name || 'زبونتنا',
+        1: msg.name || 'زبوننا',
         2: clinicInfo?.name || 'العيادة',
         3: var3 || msg.serviceTitle || 'زيارة سابقة',
         4: bookUrl || `${window.location.origin}/book/${clinicId}?wb=${msg.campaignId}`,
@@ -377,7 +377,7 @@ const Winback = () => {
     });
     if (notice.skipped === 'opt_out') {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { status: 'stopped', stoppedReason: 'opt-out', attempt });
-      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتلها');
+      if (!quiet) toast.info('وقفنا الإرسال: هي طلبت ما نبعتله');
       return 'optout';
     }
     if (!notice.ok) {
@@ -392,7 +392,7 @@ const Winback = () => {
       if (!quiet) {
         toast.info(manual
           ? 'القالب لسا ما توافق عليه — الرسالة جاهزة للإرسال اليدوي من القائمة'
-          : 'ما انبعتت الرسالة — شوفي موافقتها');
+          : 'ما انبعتت الرسالة — شوف موافقتها');
       }
       return manual ? 'manual' : 'blocked';
     }
@@ -406,7 +406,7 @@ const Winback = () => {
       (m) => m.campaignId === campaign.id && ['queued', 'failed'].includes(m.status),
     ));
     if (!list.length) {
-      toast.info('ما في رسائل ناطرة بهالحملة');
+      toast.info('ما في رسائل بانتظار بهالحملة');
       return;
     }
     const summary = { sent: 0, manual: 0, optout: 0, blocked: 0, failed: 0, skipped: 0 };
@@ -480,7 +480,7 @@ const Winback = () => {
     if (result === 'sent') {
       await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { reminderSent: true, reminderSentAt: Date.now() });
     }
-    // يدوي: reminderSent بتتسجل بس لما تأكدي الإرسال (confirmManual). محظور/متخطى: ما بتتسجل.
+    // يدوي: reminderSent بتتسجل بس لما تأكّد الإرسال (confirmManual). محظور/متخطى: ما بتتسجل.
   };
 
   const stopCampaign = async (id) => {
@@ -494,7 +494,7 @@ const Winback = () => {
     const r = push(ref(database, clinicPath('winbackInbox')));
     await set(r, { messageId: msg.id, name: msg.name, phone: msg.phone, body: msg.body, createdAt: Date.now(), status: 'open' });
     await update(ref(database, clinicPath(`winbackMessages/${msg.id}`)), { replied: true, handedOff: true });
-    toast.success('راحت للموظفة');
+    toast.success('راحت للموظف');
   };
 
   const optOut = async (journey) => {
@@ -502,7 +502,7 @@ const Winback = () => {
     if (journey.customerId) {
       await update(ref(database, clinicPath(`customers/${journey.customerId}`)), { winbackOptOut: true, doNotContact: true, optOutAt: Date.now() });
     }
-    toast.success('وقفنا رسائلها');
+    toast.success('وقفنا رسائله');
   };
 
   if (loading) {
@@ -554,24 +554,24 @@ const Winback = () => {
 
           <div className="flex flex-nowrap gap-2">
             <button type="button" onClick={bulkWhatsAppReady} className={primaryBtn}>
-              <FaWhatsapp /> ابعتي للجاهزات
+              <FaWhatsapp /> ابعت للجاهزات
             </button>
             <button
               type="button"
               onClick={() => { prepareCampaignTargets(); setShowNewCampaign(true); setTab('campaigns'); }}
               className={ghost}
             >
-              جهزي حملة
+              جهّز حملة
             </button>
           </div>
 
           <div className="space-y-2">
             <p className="text-[13px] font-bold text-[#334155]">
-              زبونات غابوا <span className="font-medium text-[#94A3B8]">{lapsed.length}</span>
+              زباين غابوا <span className="font-medium text-[#94A3B8]">{lapsed.length}</span>
             </p>
             {lapsed.length === 0 && (
               <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
-                ما في زبونات غابوا هسا.
+                ما في زباين غابوا هسا.
               </div>
             )}
             {lapsed.map((j) => {
@@ -589,7 +589,7 @@ const Winback = () => {
                         </div>
                         <p className="mt-0.5 text-[11px] text-[#64748B]" dir="ltr">{j.phone}</p>
                         {j.customerId && (
-                          <Link className="mt-1 inline-block text-[11px] font-bold text-[#047857] hover:underline" to={`/customers/${j.customerId}`}>افتحي ملفها</Link>
+                          <Link className="mt-1 inline-block text-[11px] font-bold text-[#047857] hover:underline" to={`/customers/${j.customerId}`}>افتح ملفه</Link>
                         )}
                       </div>
                     </div>
@@ -598,7 +598,7 @@ const Winback = () => {
                         <FaWhatsapp className="text-[#059669]" /> واتساب
                       </button>
                       <button type="button" onClick={() => optOut(j)} className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 text-[11.5px] font-bold text-[#B91C1C]">
-                        <FaBan className="text-[10px]" /> وقفي رسائلها
+                        <FaBan className="text-[10px]" /> وقّف رسائله
                       </button>
                     </div>
                   </div>
@@ -619,7 +619,7 @@ const Winback = () => {
 
           {ranked.length > 0 && (
             <div className={`${card} p-4`}>
-              <h3 className="text-[15px] font-bold text-[#0F172A]">ابعتي لهدول اليوم</h3>
+              <h3 className="text-[15px] font-bold text-[#0F172A]">ابعت لهدول اليوم</h3>
               <p className="mt-1 text-[12px] text-[#64748B]">الأقرب يرجعوا أول.</p>
               <ul className="mt-3 space-y-2">
                 {ranked.map((j) => (
@@ -628,12 +628,12 @@ const Winback = () => {
                       <div>
                         <p className="text-[13px] font-bold">{j.displayName}</p>
                         <p className="text-[11px] text-[#64748B]">
-                          غايبة {j.daysSince} يوم · فرصة ترجع <span className="text-[12px]">{starsForChance(j.returnChance)}</span>
+                          غايب {j.daysSince} يوم · فرصة يرجع <span className="text-[12px]">{starsForChance(j.returnChance)}</span>
                         </p>
                       </div>
                       <div className="flex gap-2">
                         <button type="button" onClick={() => contactWhatsApp(j)} className={ghost}><FaWhatsapp className="text-[#059669]" /> واتساب</button>
-                        <button type="button" onClick={() => optOut(j)} className="whitespace-nowrap text-[11px] font-bold text-[#B91C1C]">وقفي رسائلها</button>
+                        <button type="button" onClick={() => optOut(j)} className="whitespace-nowrap text-[11px] font-bold text-[#B91C1C]">وقّف رسائله</button>
                       </div>
                     </div>
                   </li>
@@ -665,7 +665,7 @@ const Winback = () => {
                 <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className={`${field} mt-1`} />
               </label>
               <label className="block text-[12px] font-bold text-[#64748B]">
-                كيف تبعتي
+                كيف تبعت
                 <select value={draftChannel} onChange={(e) => setDraftChannel(e.target.value)} className={`${field} mt-1`}>
                   <option value="whatsapp">واتساب</option>
                   {settings.channels.sms && <option value="sms">رسالة نصية</option>}
@@ -673,7 +673,7 @@ const Winback = () => {
                 </select>
               </label>
               <label className="block text-[12px] font-bold text-[#64748B]">
-                عرض معها
+                عرض معه
                 <select value={draftOffer} onChange={(e) => setDraftOffer(e.target.value)} className={`${field} mt-1`}>
                   <option value="">بدون عرض</option>
                   {offers.filter((o) => o.adminApproved).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
@@ -681,15 +681,15 @@ const Winback = () => {
               </label>
               <label className="flex items-center gap-2 text-[12.5px]">
                 <input type="checkbox" checked={draftVariant} onChange={(e) => setDraftVariant(e.target.checked)} />
-                جربي رسالتين وشوفي أي وحدة أحسن
+                جرّب رسالتين وشوف أي وحدة أحسن
               </label>
-              <button type="button" onClick={() => createCampaign('review')} className={primaryBtn}>احفظي الحملة</button>
+              <button type="button" onClick={() => createCampaign('review')} className={primaryBtn}>احفظ الحملة</button>
             </div>
           )}
 
           {campaigns.length === 0 && !showNewCampaign && (
             <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
-              ما في حملات بعد. اضغطي «حملة جديدة».
+              ما في حملات بعد. اضغط «حملة جديدة».
             </div>
           )}
 
@@ -717,7 +717,7 @@ const Winback = () => {
                         className={`${primaryBtn} disabled:opacity-50`}
                       >
                         <FaPaperPlane className="text-[10px]" />
-                        {sending?.campaignId === c.id ? `عم نبعت ${sending.done}/${sending.total}…` : 'ابعتي هسا'}
+                        {sending?.campaignId === c.id ? `عم نبعت ${sending.done}/${sending.total}…` : 'ابعت هسا'}
                       </button>
                     )}
                     {c.status === 'active' && campMsgs.some((m) => ['queued', 'failed'].includes(m.status)) && (
@@ -730,7 +730,7 @@ const Winback = () => {
                         <FaPaperPlane className="text-[10px]" />
                         {sending?.campaignId === c.id
                           ? `عم نبعت ${sending.done}/${sending.total}…`
-                          : `ابعتي الباقي (${campMsgs.filter((m) => ['queued', 'failed'].includes(m.status)).length})`}
+                          : `ابعت الباقي (${campMsgs.filter((m) => ['queued', 'failed'].includes(m.status)).length})`}
                       </button>
                     )}
                     {c.status === 'active' && (
@@ -739,7 +739,7 @@ const Winback = () => {
                         onClick={() => update(ref(database, clinicPath(`winbackCampaigns/${c.id}`)), { status: 'paused' })}
                         className={ghost}
                       >
-                        <FaPause className="text-[10px]" /> وقفيها شوي
+                        <FaPause className="text-[10px]" /> وقّفها شوي
                       </button>
                     )}
                     {c.status === 'paused' && (
@@ -748,12 +748,12 @@ const Winback = () => {
                         onClick={() => update(ref(database, clinicPath(`winbackCampaigns/${c.id}`)), { status: 'active' })}
                         className={primaryBtn}
                       >
-                        <FaPlay className="text-[10px]" /> كملي
+                        <FaPlay className="text-[10px]" /> كمّل
                       </button>
                     )}
                     {c.status !== 'stopped' && (
                       <button type="button" onClick={() => stopCampaign(c.id)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-bold text-[#B91C1C]">
-                        <FaStop className="text-[10px]" /> وقفيها خالص
+                        <FaStop className="text-[10px]" /> وقّفها خالص
                       </button>
                     )}
                   </div>
@@ -780,7 +780,7 @@ const Winback = () => {
 
           {inbox.filter((i) => i.status === 'open').length > 0 && (
             <div className={`${card} p-4`}>
-              <h3 className="text-[15px] font-bold text-[#0F172A]">بدها رد من الموظفة</h3>
+              <h3 className="text-[15px] font-bold text-[#0F172A]">بده رد من الموظف</h3>
               {inbox.filter((i) => i.status === 'open').map((i) => (
                 <div key={i.id} className="flex justify-between py-2 text-[13px]">
                   <span>{i.name} — {i.phone}</span>
@@ -832,7 +832,7 @@ function MessageRow({
           <p className="font-bold text-[#0F172A]">{msg.name}</p>
           <p className="text-[11px] text-[#64748B]">
             {variantLabel(msg.variant)}
-            {msg.status === 'awaiting_manual' && ' · ناطرة إرسال يدوي'}
+            {msg.status === 'awaiting_manual' && ' · بانتظار إرسال يدوي'}
             {msg.status === 'blocked' && ' · ما انبعتت'}
             {msg.status === 'stopped' && ' · وقفت'}
             {msg.status === 'sent' && ' · انبعتت'}
@@ -842,7 +842,7 @@ function MessageRow({
         <div className="flex flex-wrap items-center gap-2">
           {msg.status === 'queued' && (
             <button type="button" onClick={() => sendMessage(msg)} className={primaryBtn}>
-              <FaPaperPlane className="text-[10px]" /> ابعتي
+              <FaPaperPlane className="text-[10px]" /> ابعت
             </button>
           )}
           {msg.status === 'awaiting_manual' && (
@@ -852,18 +852,18 @@ function MessageRow({
                 onClick={() => window.open(`https://wa.me/${waDigits(msg.phone)}?text=${encodeURIComponent(msg.body || '')}`, '_blank', 'noopener,noreferrer')}
                 className={primaryBtn}
               >
-                <FaWhatsapp className="text-[10px]" /> ابعتي يدوي
+                <FaWhatsapp className="text-[10px]" /> ابعت يدوي
               </button>
               <button type="button" onClick={() => markStatus(msg, 'sent')} className={ghost}>انبعتت</button>
             </>
           )}
           {msg.status === 'failed' && (
             <button type="button" onClick={() => retryFailed(msg)} className={ghost}>
-              <FaSync className="text-[10px]" /> جربي كمان
+              <FaSync className="text-[10px]" /> جرّب كمان
             </button>
           )}
           {msg.status === 'awaiting_manual' && (
-            <button type="button" onClick={() => confirmManual(msg)} className={primaryBtn}>بعتّها بواتساب، أكّدي</button>
+            <button type="button" onClick={() => confirmManual(msg)} className={primaryBtn}>بعتّها بواتساب، أكّد</button>
           )}
           {msg.status === 'sent' && (
             <>
@@ -883,9 +883,9 @@ function MessageRow({
             {msgMenuOpen === msg.id && (
               <div className="absolute end-0 z-10 mt-1 min-w-[160px] rounded-2xl border border-[#E7F5EE] bg-white p-1 shadow-lg">
                 {msg.status === 'sent' && (
-                  <button type="button" onClick={() => { sendReminder(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">ذكريها كمان</button>
+                  <button type="button" onClick={() => { sendReminder(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">ذكّره كمان</button>
                 )}
-                <button type="button" onClick={() => { handoff(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">خلي الموظفة ترد</button>
+                <button type="button" onClick={() => { handoff(msg); setMsgMenuOpen(null); }} className="block w-full rounded px-3 py-2 text-right text-[12px] font-bold hover:bg-[#F8FBFC]">خلي الموظف ترد</button>
               </div>
             )}
           </div>
@@ -907,7 +907,7 @@ function AdvancedModal({
       >
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E4EAEE] bg-white px-5 py-4">
           <div>
-            <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">زبونات غابوا</p>
+            <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">زباين غابوا</p>
             <h2 className="mt-1 text-[20px] font-extrabold tracking-tight text-[#0F172A]">إعدادات</h2>
             <p className="mt-1 text-[12px] text-[#64748B]">العروض وقواعد الإرسال.</p>
           </div>
@@ -936,8 +936,8 @@ function AdvancedModal({
                 <option value="">كل الخدمات</option>
                 {services.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
-              <p className="text-xs text-[#B45309]">العرض بينحفظ ناطر موافقة. ما تكتبي وعود علاج، بس خصم على جلسة وبيخلص بتاريخه.</p>
-              <button type="submit" className={`w-full ${primaryBtn} justify-center py-2.5`}>احفظي العرض</button>
+              <p className="text-xs text-[#B45309]">العرض بينحفظ ناطر موافقة. ما تكتب وعود علاج، بس خصم على جلسة وبيخلص بتاريخه.</p>
+              <button type="submit" className={`w-full ${primaryBtn} justify-center py-2.5`}>احفظ العرض</button>
             </form>
             <div className="space-y-3">
               {offers.map((o) => {
@@ -950,7 +950,7 @@ function AdvancedModal({
                     {o.adminApproved ? (
                       <p className={`mt-2 text-[11px] font-bold text-[#047857]`}>موافق عليه {o.approvedAt ? `في ${new Date(o.approvedAt).toLocaleDateString('ar')}` : ''}</p>
                     ) : (
-                      <button type="button" onClick={() => approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>وافقي عالعرض</button>
+                      <button type="button" onClick={() => approveOffer(o)} className={`mt-2 ${ghost} text-[11px]`}>وافق عالعرض</button>
                     )}
                   </div>
                 );
@@ -962,14 +962,14 @@ function AdvancedModal({
         {advancedTab === 'auto' && (
           <div className={`${card} max-w-2xl space-y-4 p-5`}>
             <h3 className="text-[15px] font-bold text-[#0F172A]">قواعد الإرسال</h3>
-            <label className="text-[13px] font-bold text-[#64748B]">كم يوم بدون زيارة نعتبرها غايبة
+            <label className="text-[13px] font-bold text-[#64748B]">كم يوم بدون زيارة نعتبره غايب
               <input type="number" value={settingsForm.defaultLapseDays} onChange={(e) => setSettingsForm({ ...settingsForm, defaultLapseDays: Number(e.target.value) })} className={`${field} mt-1`} />
             </label>
             {clinicCategories(services).length ? clinicCategories(services).map(({ id: cat, label }) => (
               <label key={cat} className="block text-[13px] font-bold text-[#64748B]">غياب {label}
                 <input type="number" value={settingsForm.lapseByCategory?.[cat] ?? DEFAULT_WINBACK_SETTINGS.lapseByCategory[cat] ?? settingsForm.defaultLapseDays} onChange={(e) => setSettingsForm({ ...settingsForm, lapseByCategory: { ...settingsForm.lapseByCategory, [cat]: Number(e.target.value) } })} className={`${field} mt-1`} />
               </label>
-            )) : <p className="text-[13px] text-[#64748B]">ما في خدمات بعد، بينحسب الغياب العام اللي فوق. ضيفي خدمات وبتبين أنواعها هون.</p>}
+            )) : <p className="text-[13px] text-[#64748B]">ما في خدمات بعد، بينحسب الغياب العام اللي فوق. ضيف خدمات وبتبين أنواعها هون.</p>}
             <div className="flex flex-wrap gap-3 text-sm">
               {['whatsapp', 'sms', 'email'].map((ch) => (
                 <label key={ch} className="flex items-center gap-1">
@@ -991,9 +991,9 @@ function AdvancedModal({
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={!!settingsForm.autoRulesEnabled} onChange={(e) => setSettingsForm({ ...settingsForm, autoRulesEnabled: e.target.checked })} />
-              جهزي مسودة؟ تشوفيها قبل الإرسال
+              جهّز مسودة؟ تشوفها قبل الإرسال
             </label>
-            <button type="button" onClick={saveSettings} className={primaryBtn}>احفظي</button>
+            <button type="button" onClick={saveSettings} className={primaryBtn}>احفظ</button>
             {settings.autoRulesEnabled && (
               <button
                 type="button"
@@ -1004,10 +1004,10 @@ function AdvancedModal({
                   setSelected(next);
                   setTab('who');
                   setAdvancedOpen(false);
-                  toast.info('جهزت المسودة — ما بتنبعت إلا لما تضغطي «ابعتي هسا»');
+                  toast.info('جهزت المسودة — ما بتنبعت إلا لما تضغط «ابعت هسا»');
                 }}
               >
-                جهزي مسودة هسا
+                جهّز مسودة هسا
               </button>
             )}
           </div>
@@ -1023,7 +1023,7 @@ function ResultsPanel({ campaigns, messages, appointments, journeys, offers }) {
   if (!campaigns.length) {
     return (
       <div className={`${card} p-8 text-center text-[13px] text-[#64748B]`}>
-        ما في نتائج بعد، ابعتي أول حملة.
+        ما في نتائج بعد، ابعت أول حملة.
       </div>
     );
   }

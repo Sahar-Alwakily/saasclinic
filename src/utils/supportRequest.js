@@ -11,7 +11,7 @@ export const SITE_REQUEST_TYPES = [
 export const REQUEST_TYPES = [
   ...SITE_REQUEST_TYPES,
   { id: 'feature', label: 'إضافة جديدة' },
-  { id: 'staff_branch', label: 'موظفات أو فروع زيادة' },
+  { id: 'staff_branch', label: 'موظفين أو فروع زيادة' },
   { id: 'subscription_upgrade', label: 'باقة أكبر' },
   { id: 'support', label: 'مشكلة بالموقع' },
   { id: 'other', label: 'شي ثاني' },

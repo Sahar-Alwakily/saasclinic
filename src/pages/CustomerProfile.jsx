@@ -170,14 +170,14 @@ const CustomerProfile = () => {
       setShowSessionModal(false);
     } catch (e) {
       console.error(e);
-      toast.error('ما انحفظت، جربي مرة ثانية');
+      toast.error('ما انحفظت، جرّب مرة ثانية');
     } finally {
       migrationDoneRef.current = false;
     }
   };
 
   const handleDeleteSession = async (session) => {
-    if (!window.confirm('تحذفي هالجلسة؟')) return;
+    if (!window.confirm('تحذف هالجلسة؟')) return;
     try {
       const sessions = (customer.sessions || []).filter((s) => s.id !== session.id);
       const treatments = { ...(customer.treatments || {}) };
@@ -192,12 +192,12 @@ const CustomerProfile = () => {
       await update(ref(database, clinicPath(`customers/${id}`)), { sessions, treatments, updatedAt: Date.now() });
       toast.success('انحذفت الجلسة');
     } catch {
-      toast.error('ما انحذفت، جربي مرة ثانية');
+      toast.error('ما انحذفت، جرّب مرة ثانية');
     }
   };
 
   const handleEditSessionNote = async (session) => {
-    const next = window.prompt('عدلي الملاحظة', session.note || '');
+    const next = window.prompt('عدّل الملاحظة', session.note || '');
     if (next == null) return;
     const sessions = (customer.sessions || []).map((s) => (s.id === session.id ? { ...s, note: next, updatedAt: new Date().toISOString() } : s));
     const treatments = { ...(customer.treatments || {}) };
@@ -214,7 +214,7 @@ const CustomerProfile = () => {
       toast.success('تعدلت الجلسة');
     } catch (error) {
       console.error(error);
-      toast.error('ما انحفظ تعديل الجلسة، جربي مرة ثانية');
+      toast.error('ما انحفظ تعديل الجلسة، جرّب مرة ثانية');
     }
   };
 
@@ -234,17 +234,17 @@ const CustomerProfile = () => {
       toast.success('تعدلت حالتها');
     } catch (error) {
       console.error(error);
-      toast.error('ما انحفظت حالتها، جربي مرة ثانية');
+      toast.error('ما انحفظت حالتها، جرّب مرة ثانية');
     }
   };
 
   const handleDeleteTreatment = async (tid) => {
-    if (!window.confirm('تحذفي هالعلاج؟ جلساتها بتضل.')) return;
+    if (!window.confirm('تحذف هالعلاج؟ جلساته بتضل.')) return;
     try {
       await remove(ref(database, clinicPath(`customers/${id}/treatments/${tid}`)));
       toast.success('انحذف العلاج');
     } catch {
-      toast.error('ما انحذفت، جربي مرة ثانية');
+      toast.error('ما انحذفت، جرّب مرة ثانية');
     }
   };
 
@@ -252,7 +252,7 @@ const CustomerProfile = () => {
     const m = customer?.medicalInfo || {};
     const rows = [
       ['الحساسية', m.allergies],
-      ['أمراض عندها', m.chronicDiseases],
+      ['أمراض عنده', m.chronicDiseases],
       ['أدوية بتاخدها', m.currentMedications],
       ['عمليات عملتها', m.previousSurgeries],
       ['ملاحظات صحية', m.notes],
@@ -282,19 +282,19 @@ const CustomerProfile = () => {
       setNoteDraft('');
       toast.success('انحفظت الملاحظة');
     } catch {
-      toast.error('ما انحفظت الملاحظة، جربي مرة ثانية');
+      toast.error('ما انحفظت الملاحظة، جرّب مرة ثانية');
     } finally {
       setSavingNote(false);
     }
   };
 
   const handleDeleteNote = async (noteId) => {
-    if (!window.confirm('تحذفي هالملاحظة؟')) return;
+    if (!window.confirm('تحذف هالملاحظة؟')) return;
     try {
       await remove(ref(database, clinicPath(`customers/${id}/ownerNotes/${noteId}`)));
       toast.success('انحذفت الملاحظة');
     } catch {
-      toast.error('ما انحذفت، جربي مرة ثانية');
+      toast.error('ما انحذفت، جرّب مرة ثانية');
     }
   };
 
@@ -313,20 +313,20 @@ const CustomerProfile = () => {
   const actionPrimary = 'inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#059669] px-1.5 py-2 text-[9.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:flex-none sm:px-4 sm:text-[12.5px]';
 
   if (loading) return <div className="flex justify-center py-20"><div className="h-10 w-10 animate-spin rounded-full border-2 border-[#DCEBE2] border-t-[#059669]" /></div>;
-  if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">ما لقينا هالزبونة</div>;
+  if (!customer) return <div className="py-20 text-center text-[13px] text-[#64748B]">ما لقينا هالزبون</div>;
 
   const tabs = [
     ...(careEnabled ? [['sessions', 'الجلسات'], ['treatments', 'العلاجات']] : []),
-    ['waraf', `مواعيدها ${warafBookings.length}`],
-    ...(healthEnabled ? [['medical', 'صحتها']] : []),
+    ['waraf', `مواعيده ${warafBookings.length}`],
+    ...(healthEnabled ? [['medical', 'صحته']] : []),
     ['notes', 'ملاحظات'],
   ];
   const kpis = careEnabled ? [
-    { label: 'جلساتها', value: String(sortedSessions.length), note: 'بملفها', accent: '#059669' },
-    { label: 'علاجاتها', value: String(treatmentsList.length), note: 'كل علاجاتها', accent: '#059669' },
+    { label: 'جلساته', value: String(sortedSessions.length), note: 'بملفه', accent: '#059669' },
+    { label: 'علاجاته', value: String(treatmentsList.length), note: 'كل علاجاته', accent: '#059669' },
     { label: 'بعد العلاج', value: String(afterCount), note: 'لسا بالمتابعة', accent: '#B45309' },
   ] : [
-    { label: 'مواعيدها', value: String(warafBookings.length), note: 'كل مواعيدها', accent: '#059669' },
+    { label: 'مواعيده', value: String(warafBookings.length), note: 'كل مواعيده', accent: '#059669' },
   ];
 
   return (
@@ -343,36 +343,36 @@ const CustomerProfile = () => {
               {customer.idNumber ? ` · ${customer.idNumber}` : ''}
             </p>
           </div>
-          <button type="button" onClick={() => navigate('/customers')} className={`${ghost} shrink-0`}>الزبونات ←</button>
+          <button type="button" onClick={() => navigate('/customers')} className={`${ghost} shrink-0`}>الزباين ←</button>
         </div>
         {flags.length > 0 && (
-          <p className="mt-3 inline-flex rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-bold text-[#DC2626]">انتبهي: {flags.join(' · ')}</p>
+          <p className="mt-3 inline-flex rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-bold text-[#DC2626]">انتبه: {flags.join(' · ')}</p>
         )}
         <div className="mt-3 flex flex-nowrap items-center gap-1.5 sm:gap-2">
           {careEnabled && (
             <button type="button" onClick={() => setShowSessionModal(true)} className={actionPrimary}>+ جلسة جديدة</button>
           )}
-          <button type="button" onClick={() => setShowEditForm(true)} className={actionGhost}>عدلي بياناتها</button>
+          <button type="button" onClick={() => setShowEditForm(true)} className={actionGhost}>عدّل بياناتها</button>
           <button
             type="button"
             onClick={async () => {
               const next = !customer.doNotContact;
               try {
                 await update(ref(database, clinicPath(`customers/${id}`)), { doNotContact: next, winbackOptOut: next, optOutAt: next ? Date.now() : null });
-                toast.success(next ? 'وقفنا عروضها' : 'رجعنا عروضها');
+                toast.success(next ? 'وقفنا عروضه' : 'رجعنا عروضه');
               } catch (error) {
                 console.error(error);
-                toast.error('ما انحفظ، جربي مرة ثانية');
+                toast.error('ما انحفظ، جرّب مرة ثانية');
               }
             }}
             className={`${customer.doNotContact || customer.winbackOptOut ? 'inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-1.5 py-2 text-[9.5px] font-bold text-[#DC2626] sm:flex-none sm:px-3.5 sm:text-[12.5px]' : actionGhost} ${hasCap('winback') ? '' : 'hidden'}`}
           >
-            {customer.doNotContact || customer.winbackOptOut ? 'رجعي عروضها' : 'وقفي عروضها'}
+            {customer.doNotContact || customer.winbackOptOut ? 'رجّع عروضه' : 'وقّف عروضه'}
           </button>
         </div>
       </header>
 
-      <section aria-label="أرقام ملفها" className={`grid gap-2 sm:gap-3 ${kpis.length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
+      <section aria-label="أرقام ملفه" className={`grid gap-2 sm:gap-3 ${kpis.length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
             <p className="flex items-center gap-1.5 truncate text-[11px] font-bold text-[#64748B]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
@@ -401,7 +401,7 @@ const CustomerProfile = () => {
             {sortedSessions.length === 0 ? (
               <div className="rounded-3xl border border-[#DCEBE2] bg-white px-4 py-10 text-center shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
                 <p className="text-[14px] font-bold">ما في جلسات بعد</p>
-                <p className="mt-1 text-[12.5px] text-[#64748B]">سجلي أول جلسة وبتطلع هون.</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">سجّل أول جلسة وبتطلع هون.</p>
               </div>
             ) : sortedSessions.map((session) => (
               <article key={session.id} className="relative overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white px-4 py-3.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
@@ -428,7 +428,7 @@ const CustomerProfile = () => {
             {warafBookings.length === 0 ? (
               <div className="rounded-3xl border border-[#DCEBE2] bg-white px-4 py-10 text-center shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
                 <p className="text-[14px] font-bold">ما في مواعيد بعد</p>
-                <p className="mt-1 text-[12.5px] text-[#64748B]">مواعيدها من الحجز بتطلع هون.</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">مواعيده من الحجز بتطلع هون.</p>
               </div>
             ) : warafBookings.map((apt) => (
               <article key={apt.id} className="relative overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white px-4 py-3.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
@@ -453,7 +453,7 @@ const CustomerProfile = () => {
             {treatmentsList.length === 0 && (
               <div className="rounded-3xl border border-[#DCEBE2] bg-white px-4 py-10 text-center shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
                 <p className="text-[14px] font-bold">ما في علاجات بعد</p>
-                <p className="mt-1 text-[12.5px] text-[#64748B]">أول جلسة بتنشئ علاجها لحالها.</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">أول جلسة بتنشئ علاجه لحالها.</p>
               </div>
             )}
             {treatmentsList.map((t) => {
@@ -481,9 +481,9 @@ const CustomerProfile = () => {
                       })}
                       className="rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]"
                     >
-                      ابعتي تعليماتها واتساب
+                      ابعت تعليماته واتساب
                     </button>
-                    <button type="button" onClick={() => handleDeleteTreatment(t.id)} className="rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1.5 text-[11.5px] font-bold text-[#DC2626]">احذفي العلاج</button>
+                    <button type="button" onClick={() => handleDeleteTreatment(t.id)} className="rounded-full border border-[#F7D3D3] bg-[#FEF2F2] px-3 py-1.5 text-[11.5px] font-bold text-[#DC2626]">احذف العلاج</button>
                   </div>
                   {(t.sessions || []).length > 0 && (
                     <div className="mt-3 space-y-1 ps-1.5">
@@ -505,7 +505,7 @@ const CustomerProfile = () => {
                 value={noteDraft}
                 onChange={(e) => setNoteDraft(e.target.value)}
                 rows={3}
-                placeholder="اكتبي ملاحظة عنها…"
+                placeholder="اكتب ملاحظة عنها…"
                 className="w-full resize-none rounded-2xl border border-[#DCEBE2] bg-[#F6FBF8] px-3.5 py-3 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white"
               />
               <button
@@ -514,13 +514,13 @@ const CustomerProfile = () => {
                 onClick={handleAddNote}
                 className={`${primary} mt-3 disabled:opacity-40`}
               >
-                احفظي الملاحظة
+                احفظ الملاحظة
               </button>
             </div>
             {ownerNotes.length === 0 ? (
               <div className="rounded-3xl border border-[#DCEBE2] bg-white px-4 py-10 text-center shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
                 <p className="text-[14px] font-bold">ما في ملاحظات بعد</p>
-                <p className="mt-1 text-[12.5px] text-[#64748B]">اكتبي أول ملاحظة عنها فوق.</p>
+                <p className="mt-1 text-[12.5px] text-[#64748B]">اكتب أول ملاحظة عنها فوق.</p>
               </div>
             ) : ownerNotes.map((note) => (
               <article key={note.id} className="relative overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white px-4 py-3.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
@@ -542,7 +542,7 @@ const CustomerProfile = () => {
         {healthEnabled && activeTab === 'medical' && (
           <div className="space-y-3">
             <div className="flex sm:justify-end">
-              <button type="button" onClick={() => setShowMedicalForm(true)} className={`${primary} flex-1 sm:flex-none`}>عدلي صحتها</button>
+              <button type="button" onClick={() => setShowMedicalForm(true)} className={`${primary} flex-1 sm:flex-none`}>عدّل صحته</button>
             </div>
             {medicalRows.length === 0
               ? <p className="rounded-3xl border border-[#DCEBE2] bg-white px-4 py-10 text-center text-[13px] font-bold text-[#64748B] shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">ما في معلومات صحية بعد.</p>
@@ -584,10 +584,10 @@ const CustomerProfile = () => {
               adsStamp: form.adsStamp || null,
               updatedAt: Date.now(),
             });
-            toast.success('تعدل ملفها');
+            toast.success('تعدل ملفه');
             setShowEditForm(false);
           } catch {
-            toast.error('ما انحفظت بياناتها، جربي مرة ثانية');
+            toast.error('ما انحفظت بياناتها، جرّب مرة ثانية');
           }
         }}
       />
@@ -608,7 +608,7 @@ const CustomerProfile = () => {
             toast.success('انحفظت معلوماتها الصحية');
             setShowMedicalForm(false);
           } catch {
-            toast.error('ما انحفظت معلوماتها الصحية، جربي مرة ثانية');
+            toast.error('ما انحفظت معلوماتها الصحية، جرّب مرة ثانية');
           }
         }}
       />

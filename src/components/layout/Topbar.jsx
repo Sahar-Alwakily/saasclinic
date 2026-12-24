@@ -8,23 +8,23 @@ import { useShellNav } from './shellNav';
 import { FaBars } from 'react-icons/fa';
 
 const TITLES = [
-  ['/appointments/waitlist', 'زبونات بدون موعد'],
+  ['/appointments/waitlist', 'زباين بدون موعد'],
   ['/appointments/gaps', 'أوقات فاضية'],
   ['/appointments/reminders', 'التذكيرات والقواعد'],
-  ['/appointments/schedule', 'دوام الموظفات'],
+  ['/appointments/schedule', 'دوام الموظفين'],
   ['/appointments/attendance', 'الحضور'],
   ['/appointments', 'المواعيد'],
-  ['/customers', 'الزبونات'],
+  ['/customers', 'الزباين'],
   ['/services', 'الخدمات'],
   ['/treatments', 'متابعة العلاجات'],
   ['/products', 'المنتجات'],
   ['/website', 'موقع العيادة'],
   ['/assistant', 'مساعدة ذكية'],
-  ['/winback', 'زبونات غابوا'],
-  ['/marketing', 'عروض للزبونات'],
+  ['/winback', 'زباين غابوا'],
+  ['/marketing', 'عروض للزباين'],
   ['/orders', 'طلبيات المنتجات'],
   ['/reports', 'التقارير'],
-  ['/staff', 'الموظفات'],
+  ['/staff', 'الموظفين'],
   ['/branches', 'الفروع'],
   ['/team', 'الفريق والفروع'],
   ['/billing', 'المدفوعات'],
@@ -34,7 +34,7 @@ const TITLES = [
 ];
 
 function pageTitle(pathname, search) {
-  if (pathname.startsWith('/customers/')) return 'ملف الزبونة';
+  if (pathname.startsWith('/customers/')) return 'ملف الزبون';
   const tab = new URLSearchParams(search).get('tab');
   if (pathname === '/settings' && tab === 'integrations') return 'حسابات التواصل';
   if (pathname === '/website' && tab === 'policies') return 'قوانين الموقع';

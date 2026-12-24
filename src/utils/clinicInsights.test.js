@@ -97,8 +97,8 @@ describe('clinicHealth', () => {
 describe('dailyTasks', () => {
   const NOW_TASKS = new Date(2026, 5, 15, 13, 0); // بعد الظهر
   const apts = [
-    { id: 'a1', status: 'pending', date: '2026-06-16' },      // ناطرة تأكيد قادمة → pending
-    { id: 'a2', status: 'pending', date: '2026-06-14' },      // ناطرة تأكيد فائتة → مستثناة
+    { id: 'a1', status: 'pending', date: '2026-06-16' },      // ناطر تأكيد قادمة → pending
+    { id: 'a2', status: 'pending', date: '2026-06-14' },      // ناطر تأكيد فائتة → مستثناة
     { id: 'a3', status: 'confirmed', date: '2026-06-16' },    // مؤكد قادم → تذكير مستحق
     { id: 'a4', status: 'rescheduled', date: '2026-06-16' },  // معاد جدولته → تذكير مستحق أيضاً
     { id: 'a5', status: 'noshow', date: '2026-06-15' },       // غياب اليوم → متابعة
@@ -108,7 +108,7 @@ describe('dailyTasks', () => {
   it('يصنّف المهام ويشمل المواعيد المعاد جدولتها بالتذكيرات', () => {
     const t = dailyTasks({ appointments: apts, now: NOW_TASKS });
     expect(t.pending.map((a) => a.id)).toEqual(['a1']);
-    expect(t.followups.map((a) => a.id)).toEqual(['a1', 'a3', 'a4']); // الناطرة تأكيد القادمة أيضاً تدخل نافذة التذكير
+    expect(t.followups.map((a) => a.id)).toEqual(['a1', 'a3', 'a4']); // الناطر تأكيد القادمة أيضاً تدخل نافذة التذكير
     expect(t.noshowToday.map((a) => a.id)).toEqual(['a5']);
     expect(t.gaps).toEqual([]);
   });
@@ -164,7 +164,7 @@ describe('occupancyInsights', () => {
 });
 
 describe('interventionAlerts', () => {
-  it('ينبّه عن الناطرات تأكيد والانخفاض', () => {
+  it('ينبّه عن الناطرين تأكيد والانخفاض', () => {
     const alerts = interventionAlerts({
       appointments: [],
       customers: [],
@@ -223,7 +223,7 @@ describe('answerFromData', () => {
 
   it('بدون سؤال ولا نية يطلب توضيحاً', () => {
     const r = answerFromData('', { health });
-    expect(r.answer).toContain('اكتبي');
+    expect(r.answer).toContain('اكتب');
   });
 
   it('سؤال عن اليوم يعطي ملخص المهام', () => {

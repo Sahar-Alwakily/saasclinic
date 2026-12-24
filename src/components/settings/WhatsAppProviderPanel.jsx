@@ -23,7 +23,7 @@ const WhatsAppProviderPanel = () => {
     return onValue(ref(database, clinicPath('messaging')), (snap) => {
       const merged = mergeMessaging(snap.val());
       if (!merged.autoReply.greeting) {
-        merged.autoReply.greeting = `مرحباً بكِ في ${clinicInfo?.name || 'العيادة'}. هذا الرد الآلي — اكتبي «حجز» أو انتظري رد الفريق في ساعات العمل.`;
+        merged.autoReply.greeting = `مرحباً بك في ${clinicInfo?.name || 'العيادة'}. هذا الرد الآلي — اكتب «حجز» أو انتظر رد الفريق في ساعات العمل.`;
       }
       setForm(merged);
     });
@@ -120,14 +120,14 @@ const WhatsAppProviderPanel = () => {
 
   const activate = async () => {
     if (form.provider === 'twilio') {
-      if (!form.twilio.accountSid || !form.twilio.whatsappFrom) return toast.info('كمّلي بيانات Twilio');
-      if (!form.twilio.hasAuthToken && !form.twilio.authToken) return toast.info('أدخلي Auth Token ليُحفظ على الخادم');
-      if (!form.displayNumber) return toast.info('أدخلي رقم الواتساب الذي سيُفعَّل');
+      if (!form.twilio.accountSid || !form.twilio.whatsappFrom) return toast.info('كمّل بيانات Twilio');
+      if (!form.twilio.hasAuthToken && !form.twilio.authToken) return toast.info('أدخل Auth Token ليُحفظ على الخادم');
+      if (!form.displayNumber) return toast.info('أدخل رقم الواتساب الذي سيُفعَّل');
       await save({ numberActive: true, autoReply: { ...form.autoReply, enabled: true } });
       return;
     }
-    if (!ready) return toast.info('كمّلي بيانات المزود المختار قبل تفعيل الرقم');
-    if (!form.displayNumber) return toast.info('أدخلي رقم الواتساب الذي سيُفعَّل');
+    if (!ready) return toast.info('كمّل بيانات المزود المختار قبل تفعيل الرقم');
+    if (!form.displayNumber) return toast.info('أدخل رقم الواتساب الذي سيُفعَّل');
     await save({ numberActive: true, autoReply: { ...form.autoReply, enabled: true } });
   };
 
@@ -144,7 +144,7 @@ const WhatsAppProviderPanel = () => {
           {form.numberActive && ready
             ? <span className="text-[#5eead4] font-bold">الرقم مفعّل للرد الآلي</span>
             : ready
-              ? <span className="text-[#fde68a]">المزوّد مكتمل — فعّلي الرقم</span>
+              ? <span className="text-[#fde68a]">المزوّد مكتمل — فعّل الرقم</span>
               : <span className="text-white/50">المزوّد غير مكتمل بعد</span>}
         </p>
       </div>
@@ -225,7 +225,7 @@ const WhatsAppProviderPanel = () => {
 
       <div className="bg-[#F7F8F6] dark:bg-slate-800 rounded-3xl p-5 text-sm space-y-1">
         <p className="font-bold">ويب هوك (عند المزود)</p>
-        <p className="text-xs text-gray-500">انسخيه في Twilio أو ميتا بعد تجهيز الخادم. رمز التحقق أعلاه لميتا.</p>
+        <p className="text-xs text-gray-500">انسخه في Twilio أو ميتا بعد تجهيز الخادم. رمز التحقق أعلاه لميتا.</p>
         <p className="font-mono text-xs break-all" dir="ltr">{webhookHint}</p>
       </div>
 

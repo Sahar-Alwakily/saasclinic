@@ -84,12 +84,12 @@ const Login = () => {
             </div>
             <h1 className="text-4xl xl:text-5xl font-extrabold text-white leading-[1.25] tracking-tight mb-6 whitespace-pre-line">{t('login.h1')}</h1>
             <p className="text-white/70 text-base leading-relaxed mb-10 max-w-lg">
-              {arabic ? 'مساحة عمل موحّدة تجمع المواعيد المجدولة، زبونات بدون موعد لملء الأوقات الفاضية، وزبونات غابوا مع ملفاتهن.' : t('login.lead')}
+              {arabic ? 'مساحة عمل موحّدة تجمع المواعيد المجدولة، زباين بدون موعد لملء الأوقات الفاضية، وزباين غابوا مع ملفاتهن.' : t('login.lead')}
             </p>
             <div className="grid grid-cols-3 gap-3.5">
               <Feature icon="calendar_month" title={arabic ? 'إدارة المواعيد' : 'Schedule'} body={arabic ? 'جدولة الغرف وتأكيد العربون' : 'Rooms and deposits'} />
               <Feature icon="auto_awesome" title={arabic ? 'استرجاع ذكي' : 'Win-back'} body={arabic ? 'إعادة المريضات المنقطعات' : 'Bring clients back'} gold />
-              <Feature icon="clinical_notes" title={arabic ? 'ملفات الزبونات' : 'Chart'} body={arabic ? 'توثيق الجرعات والإقرارات' : 'Doses and consent'} />
+              <Feature icon="clinical_notes" title={arabic ? 'ملفات الزباين' : 'Chart'} body={arabic ? 'توثيق الجرعات والإقرارات' : 'Doses and consent'} />
             </div>
           </div>
           <div className="relative z-10 flex items-center justify-between text-xs text-white/45 pt-6 border-t border-white/10">
@@ -120,7 +120,7 @@ const Login = () => {
                 {arabic ? 'تسجيل الدخول إلى مساحة عمل العيادة' : t('login.title')}
               </h2>
               <p className="text-xs sm:text-sm text-[#717985] mt-2 leading-relaxed">
-                {arabic ? 'أدخلي بريدكِ الإلكتروني وكلمة المرور لمتابعة تشغيل العيادة ومواعيد اليوم.' : t('login.lead')}
+                {arabic ? 'أدخل بريدك الإلكتروني وكلمة المرور لمتابعة تشغيل العيادة ومواعيد اليوم.' : t('login.lead')}
               </p>
             </div>
 
@@ -148,8 +148,8 @@ const Login = () => {
                 <Icon name="arrow_back" className="!text-base" />
               </button>
               <p className="pt-3 border-t border-[#F2EFEA] text-center text-xs text-[#717985]">
-                {arabic ? 'ليس لديكِ حساب عيادة؟' : t('login.noAccount')}{' '}
-                <Link to="/register" className="font-bold text-[#1F5C4D] underline">{arabic ? 'أنشئي مساحة عمل جديدة' : t('login.create')}</Link>
+                {arabic ? 'ليس لديك حساب عيادة؟' : t('login.noAccount')}{' '}
+                <Link to="/register" className="font-bold text-[#1F5C4D] underline">{arabic ? 'أنشئ مساحة عمل جديدة' : t('login.create')}</Link>
               </p>
             </form>
           </div>

@@ -197,7 +197,7 @@ export const createStaffUser = onCall(async (request) => {
   try {
     userRecord = await auth().createUser({ email, password, displayName: name });
   } catch (error) {
-    throw mapAuthError(error, 'تعذّر إنشاء حساب الموظفة');
+    throw mapAuthError(error, 'تعذّر إنشاء حساب الموظف');
   }
 
   const uid = userRecord.uid;
@@ -227,7 +227,7 @@ export const createStaffUser = onCall(async (request) => {
       db().ref(`clinics/${clinicId}/users/${uid}`).remove().catch(() => {}),
       db().ref(`meta/users/${uid}`).remove().catch(() => {}),
     ]);
-    throw mapAuthError(error, 'تعذّر حفظ بيانات الموظفة');
+    throw mapAuthError(error, 'تعذّر حفظ بيانات الموظف');
   }
 
   return { ok: true, uid };

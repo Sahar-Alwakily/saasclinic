@@ -1,6 +1,6 @@
 export const SITE_POLICIES = [
-  { id: 'privacy', key: 'privacyPolicy', label: 'بيانات الزبونة', placeholder: 'شو بتعملي برقم الزبونة ومعلوماتها.' },
-  { id: 'refund', key: 'refundPolicy', label: 'رجوع المصاري', placeholder: 'إيمتى بترجعي المصاري أو الجلسة، وإيمتى لا.' },
+  { id: 'privacy', key: 'privacyPolicy', label: 'بيانات الزبون', placeholder: 'شو بتعمل برقم الزبون ومعلوماته.' },
+  { id: 'refund', key: 'refundPolicy', label: 'رجوع المصاري', placeholder: 'إيمتى بترجع المصاري أو الجلسة، وإيمتى لا.' },
   { id: 'booking', key: 'bookingPolicy', label: 'الحجز والإلغاء', placeholder: 'تأكيد الموعد، الإلغاء، والتأخير.' },
   { id: 'deposit', key: 'depositPolicy', label: 'العربون', placeholder: 'قديش العربون وإيمتى بينخصم أو بيرجع.' },
 ];

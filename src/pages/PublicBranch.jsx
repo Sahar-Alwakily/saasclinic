@@ -91,7 +91,7 @@ const PublicBranch = () => {
             className="inline-block px-8 py-3 rounded-xl text-white font-bold"
             style={{ backgroundColor: primaryColor }}
           >
-            احجزي في هذا الفرع
+            احجز في هذا الفرع
           </Link>
         </div>
 

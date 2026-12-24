@@ -124,7 +124,7 @@ export function clientFileReport(customers = []) {
       const stamps = [...groups.values()].sort((a, b) => String(b.recordedAt).localeCompare(String(a.recordedAt)));
       return {
         id: c.id,
-        name: [c.firstName, c.lastName].filter(Boolean).join(' ') || 'زبونة',
+        name: [c.firstName, c.lastName].filter(Boolean).join(' ') || 'زبون',
         phone: c.phone || '',
         birthDate: c.birthDate || '',
         idNumber: c.idNumber || '',

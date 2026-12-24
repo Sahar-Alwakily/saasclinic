@@ -24,7 +24,7 @@ import {
 
 
 const WAIT_STATUS = {
-  waiting: { label: 'لسا ناطرة', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
+  waiting: { label: 'لسا ناطر', accent: '#B45309', soft: '#FFFBEB', softBorder: '#F3E2C2', ink: '#B45309' },
   offered: { label: 'وصلها عرض', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
   booked: { label: 'أخذت موعد', accent: '#059669', soft: '#ECFDF5', softBorder: '#C9EEE0', ink: '#047857' },
 };
@@ -106,13 +106,13 @@ function useAptDesk() {
       status: 'waiting',
       createdAt: Date.now(),
     });
-    toast.success('أُضيفت لزبونات بدون موعد');
+    toast.success('أُضيفت لزباين بدون موعد');
     setWaitForm({ name: '', phone: '', serviceId: '', branchId: '', specialistId: '', preferredTimes: 'any' });
   };
 
   const sendOffers = async (vacancy) => {
     const ranked = rankWaitlist(waitlist, vacancy).slice(0, 5);
-    if (!ranked.length) return toast.info('ما في زبونة يناسبها هالوقت');
+    if (!ranked.length) return toast.info('ما في زبون يناسبه هالوقت');
     const expiresAt = Date.now() + Number(settings.waitlistOfferMinutes || 30) * 60000;
     let manualFallbacks = 0;
     let blockedNotices = 0;
@@ -144,7 +144,7 @@ function useAptDesk() {
         toPhone: entry.phone,
         idempotencyKey: token,
         vars: {
-          1: entry.name || 'زبونتنا',
+          1: entry.name || 'زبوننا',
           2: clinicInfo?.name || 'العيادة',
           3: `${vacancy.date} ${vacancy.time}`,
           4: url,
@@ -152,7 +152,7 @@ function useAptDesk() {
       });
       if (!notice.ok) {
         if (canUseWaMeFallback(notice)) {
-          const body = `فضي وقت لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. إذا بناسبك ردّي خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
+          const body = `فضي وقت لجلسة ${vacancy.service} يوم ${vacancy.date} ${vacancy.time}. إذا بناسبك رد خلال ${settings.waitlistOfferMinutes} دقيقة: ${url}`;
           window.open(`https://wa.me/${waDigits(entry.phone)}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
           manualFallbacks += 1;
         } else {
@@ -169,7 +169,7 @@ function useAptDesk() {
   };
 
   const offerFromGap = async (gap) => {
-    if (!rankWaitlist(waitlist, gap).length) return toast.info('ما في زبونة يناسبها هالوقت');
+    if (!rankWaitlist(waitlist, gap).length) return toast.info('ما في زبون يناسبه هالوقت');
     const rec = {
       open: true,
       date: gap.date,
@@ -208,9 +208,9 @@ function useAptDesk() {
     if (apt.noshowFollowupSent) return toast.info('أُرسلت متابعة مسبقاً');
     const body = noshowFollowupBody(clinicInfo?.name, apt, clinicId);
     const opened = window.open(`https://wa.me/${waDigits(apt.phoneNumber)}?text=${encodeURIComponent(body)}`, '_blank');
-    if (!opened) return toast.error('ما انفتح واتساب، اسمحي بالنوافذ وجربي كمان');
+    if (!opened) return toast.error('ما انفتح واتساب، اسمح بالنوافذ وجرّب كمان');
     await update(ref(database, clinicPath(`appointments/${apt.id}`)), noshowManualPatch());
-    return toast.info('انفتح واتساب — أكّدي هون بعد ما تبعتي');
+    return toast.info('انفتح واتساب — أكّد هون بعد ما تبعت');
   };
 
   const confirmNoshow = async (apt) => {
@@ -224,7 +224,7 @@ function useAptDesk() {
       .split(/[,\s]+/)
       .map(Number)
       .filter((n) => n > 0);
-    if (!reminderHours.length) return toast.error('اكتبي ساعة واحدة على الأقل، مثل 24, 3');
+    if (!reminderHours.length) return toast.error('اكتب ساعة واحدة على الأقل، مثل 24, 3');
     const rest = { ...form };
     delete rest.reminderHoursText;
     try {
@@ -263,7 +263,7 @@ export function WaitlistView() {
   const staffName = (id) => d.staff.find((s) => s.id === id)?.name;
   const branchName = (id) => d.branches.find((b) => b.id === id)?.name;
   const filters = [
-    { id: 'waiting', label: 'لسا ناطرة', short: 'ناطرة', n: waiting.length },
+    { id: 'waiting', label: 'لسا ناطر', short: 'ناطر', n: waiting.length },
     { id: 'offered', label: 'وصلها عرض', short: 'عرض', n: offered.length },
     { id: 'booked', label: 'أخذت موعد', short: 'أخذت', n: booked.length },
     { id: 'all', label: 'الكل', short: 'الكل', n: d.waitlist.length },
@@ -271,7 +271,7 @@ export function WaitlistView() {
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const softField = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white';
   const stats = [
-    { label: 'لسا ناطرة', short: 'ناطرة', value: waiting.length, note: 'بانتظار وقت مناسب', accent: '#B45309' },
+    { label: 'لسا ناطر', short: 'ناطر', value: waiting.length, note: 'بانتظار وقت مناسب', accent: '#B45309' },
     { label: 'وصلها عرض', short: 'عرض', value: offered.length, note: `وقت الرد ${d.settings.waitlistOfferMinutes} د`, accent: '#059669' },
     { label: 'أخذت موعد', short: 'أخذت', value: booked.length, note: 'تحوّلت إلى موعد', accent: '#047857' },
     { label: 'أوقات فاضية', short: 'فاضية', value: d.openVacancies.length, note: 'جاهزة للعرض الآن', accent: '#059669' },
@@ -288,11 +288,11 @@ export function WaitlistView() {
           onClick={() => setShowAdd((v) => !v)}
           className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] lg:hidden"
         >
-          <FaPlus className="text-[10px]" /> زبونة
+          <FaPlus className="text-[10px]" /> زبون
         </button>
       </header>
 
-      <section aria-label="مؤشرات زبونات بدون موعد" className="grid grid-cols-4 gap-2 sm:gap-3">
+      <section aria-label="مؤشرات زباين بدون موعد" className="grid grid-cols-4 gap-2 sm:gap-3">
         {stats.map((it) => (
           <div key={it.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
             <p className="flex items-center gap-1 whitespace-nowrap text-[10.5px] font-bold text-[#4B5D6E] sm:gap-1.5 sm:truncate sm:text-[12px]">
@@ -320,7 +320,7 @@ export function WaitlistView() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-[#0F172A]">{v.service || 'وقت فاضي'}</p>
                     <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
-                    <p className="mt-0.5 text-[11px] font-bold text-[#047857]">{matches.length} زبونة يناسبها</p>
+                    <p className="mt-0.5 text-[11px] font-bold text-[#047857]">{matches.length} زبون يناسبه</p>
                   </div>
                   <button
                     type="button"
@@ -328,7 +328,7 @@ export function WaitlistView() {
                     disabled={!matches.length}
                     className="shrink-0 rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40"
                   >
-                    اعرضي الوقت عليهن
+                    اعرض الوقت عليهن
                   </button>
                 </div>
               );
@@ -341,7 +341,7 @@ export function WaitlistView() {
         <section className={`${card} min-w-0 overflow-hidden`}>
           <div className="border-b border-[#E3EFE7] px-4 py-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-extrabold">زبونات بدون موعد</h2>
+              <h2 className="text-[15px] font-extrabold">زباين بدون موعد</h2>
               <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{d.waitlist.length}</span>
             </div>
             <div className="mt-3 grid grid-cols-4 gap-1 rounded-full border border-[#DCEBE2] bg-[#F7FBF8] p-1">
@@ -371,7 +371,7 @@ export function WaitlistView() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="min-w-0 truncate text-[13.5px] font-extrabold text-[#0F172A]">{w.name || 'زبونة'}</p>
+                        <p className="min-w-0 truncate text-[13.5px] font-extrabold text-[#0F172A]">{w.name || 'زبون'}</p>
                         <span className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold" style={{ background: st.soft, color: st.ink, borderColor: st.softBorder }}>{st.label}</span>
                       </div>
                       <p className="mt-0.5 truncate text-[12px] text-[#4B5D6E]">{w.service || 'بدون خدمة'}{w.duration ? ` · ${w.duration}` : ''}</p>
@@ -385,7 +385,7 @@ export function WaitlistView() {
                         )}
                       </div>
                       {matches > 0 && w.status !== 'booked' && (
-                        <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{matches} وقت فاضي يناسبها الآن</p>
+                        <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{matches} وقت فاضي يناسبه الآن</p>
                       )}
                     </div>
                     {w.phone && (
@@ -404,8 +404,8 @@ export function WaitlistView() {
             })}
             {!visible.length && (
               <div className="px-4 py-8 text-center">
-                <p className="text-[13px] font-bold text-[#334155]">ما في زبونات هون بعد</p>
-                <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أضيفي زبونة من زر «+ زبونة» حتى تظهر هنا.</p>
+                <p className="text-[13px] font-bold text-[#334155]">ما في زباين هون بعد</p>
+                <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أضف زبون من زر «+ زبون» حتى تظهر هنا.</p>
               </div>
             )}
           </div>
@@ -414,7 +414,7 @@ export function WaitlistView() {
         <form onSubmit={d.addWaitlist} className={`${card} space-y-3 p-4 lg:sticky lg:top-24 ${showAdd ? 'block' : 'hidden'} lg:block`}>
           <div className="flex items-center gap-2 border-b border-[#E3EFE7] pb-3">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF5] text-[#047857]"><FaPlus className="text-[11px]" /></span>
-            <h2 className="text-[14px] font-extrabold">إضافة زبونة بدون موعد</h2>
+            <h2 className="text-[14px] font-extrabold">إضافة زبون بدون موعد</h2>
           </div>
           <label className="block text-[11px] font-bold text-[#4B5D6E]">الاسم
             <input value={d.waitForm.name} onChange={(e) => d.setWaitForm({ ...d.waitForm, name: e.target.value })} className={`${softField} mt-1`} />
@@ -424,7 +424,7 @@ export function WaitlistView() {
           </label>
           <label className="block text-[11px] font-bold text-[#4B5D6E]">الخدمة
             <select value={d.waitForm.serviceId} onChange={(e) => d.setWaitForm({ ...d.waitForm, serviceId: e.target.value })} className={`${softField} mt-1`}>
-              <option value="">اختاري الخدمة</option>
+              <option value="">اختار الخدمة</option>
               {d.services.map((s) => <option key={s.id} value={s.id}>{s.title} {s.duration ? `· ${s.duration}` : ''}</option>)}
             </select>
           </label>
@@ -435,9 +435,9 @@ export function WaitlistView() {
                 {d.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </label>
-            <label className="block min-w-0 text-[11px] font-bold text-[#4B5D6E]">المختصة
+            <label className="block min-w-0 text-[11px] font-bold text-[#4B5D6E]">المختص
               <select value={d.waitForm.specialistId} onChange={(e) => d.setWaitForm({ ...d.waitForm, specialistId: e.target.value })} className={`${softField} mt-1`}>
-                <option value="">أي مختصة</option>
+                <option value="">أي مختص</option>
                 {specialistsFrom(d.staff).map((s) => <option key={s.id} value={s.id}>{specialistLabel(s)}</option>)}
               </select>
             </label>
@@ -449,7 +449,7 @@ export function WaitlistView() {
               <option value="afternoon">بعد الظهر</option>
             </select>
           </label>
-          <button type="submit" className="w-full rounded-full bg-[#059669] py-3 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">إضافة زبونة بدون موعد</button>
+          <button type="submit" className="w-full rounded-full bg-[#059669] py-3 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">إضافة زبون بدون موعد</button>
         </form>
       </div>
     </div>
@@ -498,9 +498,9 @@ export function GapsView() {
   const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
   const stats = [
     { label: 'فاضية اليوم', value: d.gapsToday.length, note: 'أوقات ما فيها موعد', accent: '#059669' },
-    { label: 'فاضية غداً', value: d.gapsTom.length, note: 'من دوام الموظفات', accent: '#047857' },
+    { label: 'فاضية غداً', value: d.gapsTom.length, note: 'من دوام الموظفين', accent: '#047857' },
     { label: 'بعد إلغاء', value: d.openVacancies.length, note: 'جاهزة للعرض', accent: '#B45309' },
-    { label: 'لسا ناطرة', value: waiting, note: 'بدها وقت يناسبها', accent: '#059669' },
+    { label: 'لسا ناطر', value: waiting, note: 'بده وقت يناسبه', accent: '#059669' },
   ];
 
   return (
@@ -508,7 +508,7 @@ export function GapsView() {
       <ToastContainer position="top-left" rtl />
       <header className="flex items-center gap-2">
         <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
-        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">زبونات بدون موعد</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">زباين بدون موعد</Link>
       </header>
 
       <section aria-label="مؤشرات الأوقات الفاضية" className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -558,14 +558,14 @@ export function GapsView() {
                 <div className="ps-1.5">
                   <p className="truncate text-[13.5px] font-extrabold text-[#0F172A]">{v.service || 'وقت فاضي'}</p>
                   <p className="mt-1 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{v.date} · {v.time}{v.branchName ? ` · ${v.branchName}` : ''}</p>
-                  <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{n} زبونة يناسبها هالوقت</p>
+                  <p className="mt-1.5 text-[11px] font-bold text-[#047857]">{n} زبون يناسبه هالوقت</p>
                   <button
                     type="button"
                     onClick={() => d.sendOffers(v)}
                     disabled={!n}
                     className="mt-3 w-full rounded-full bg-[#059669] py-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#047857] disabled:opacity-40"
                   >
-                    اعرضي الوقت عليهن · وقت الرد {d.settings.waitlistOfferMinutes} د
+                    اعرض الوقت عليهن · وقت الرد {d.settings.waitlistOfferMinutes} د
                   </button>
                 </div>
               </article>
@@ -574,7 +574,7 @@ export function GapsView() {
           {!vacancies.length && (
             <div className={`${card} px-4 py-8 text-center md:col-span-2 xl:col-span-3`}>
               <p className="text-[13px] font-bold text-[#334155]">ما في وقت فاضي من إلغاء هسا</p>
-              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أول ما يلتغي موعد بيبين هون عشان تعرضيه على زبونات بدون موعد.</p>
+              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">أول ما يلتغي موعد بيبين هون عشان تعرضيه على زباين بدون موعد.</p>
             </div>
           )}
         </section>
@@ -608,7 +608,7 @@ export function GapsView() {
                     >
                       <p className="text-[13px] font-extrabold tabular-nums text-[#0F172A]">{slot.time}</p>
                       <p className={`mt-0.5 truncate text-[10.5px] ${n ? 'font-bold text-[#047857]' : 'text-[#94A3B8]'}`}>
-                        {n ? `${n} زبونة يناسبها` : 'ما في زبونة'}
+                        {n ? `${n} زبون يناسبه` : 'ما في زبون'}
                       </p>
                     </button>
                   );
@@ -619,7 +619,7 @@ export function GapsView() {
           {!groups.length && (
             <div className={`${card} px-4 py-8 text-center`}>
               <p className="text-[13px] font-bold text-[#334155]">ما في أوقات فاضية بهاليوم</p>
-              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">بنحسبها من دوام الموظفات ناقص المواعيد اللي ما التغت.</p>
+              <p className="mt-1 text-[11.5px] text-[#5F6F7E]">بنحسبها من دوام الموظفين ناقص المواعيد اللي ما التغت.</p>
             </div>
           )}
         </div>
@@ -636,7 +636,7 @@ export function RemindersView() {
   const softField = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F7FBF8] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#059669] focus:bg-white';
   const stats = [
     { label: 'تذكير هسا', value: due.length, note: 'جاهز ينبعت هسا', accent: '#059669' },
-    { label: 'لسا ما أكدت', value: pending.length, note: 'مواعيد جاية ناطرة تأكيد', accent: '#B45309' },
+    { label: 'لسا ما أكّد', value: pending.length, note: 'مواعيد جاية ناطر تأكيد', accent: '#B45309' },
     { label: 'رسائل للموعد', value: d.form.reminderCap, note: 'أكثر عدد للموعد الواحد', accent: '#047857' },
     { label: 'وقت الرد', value: `${d.form.waitlistOfferMinutes} د`, note: 'للرد عالوقت الفاضي', accent: '#059669' },
   ];
@@ -647,7 +647,7 @@ export function RemindersView() {
       <header className="flex items-center gap-2">
         <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
         <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">أوقات فاضية</Link>
-        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زبونات بدون موعد</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زباين بدون موعد</Link>
       </header>
 
       <section aria-label="مؤشرات التذكيرات" className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -680,7 +680,7 @@ export function RemindersView() {
                       <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{a.date} · {a.time} · {a.service}</p>
                     </div>
                     <button type="button" onClick={() => d.sendReminder(a, hours)} className="shrink-0 rounded-full bg-[#059669] px-4 py-2 text-[12px] font-bold text-white transition hover:bg-[#047857]">
-                      ابعتي واتساب
+                      ابعت واتساب
                     </button>
                   </div>
                 );
@@ -691,17 +691,17 @@ export function RemindersView() {
 
           <section className={`${card} overflow-hidden`}>
             <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
-              <h2 className="text-[14px] font-extrabold">لسا ما أكدت</h2>
+              <h2 className="text-[14px] font-extrabold">لسا ما أكّد</h2>
               <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#B45309]">{pending.length}</span>
             </div>
             <div className="grid gap-2 p-3">
               {pending.map((a) => (
                 <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3">
                   <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-[#334155]">{a.customerName} · <span className="tabular-nums font-normal text-[#5F6F7E]">{a.date} {a.time}</span></p>
-                  <button type="button" onClick={() => d.sendReminder(a, 'confirm')} className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]">ذكّريها تأكد</button>
+                  <button type="button" onClick={() => d.sendReminder(a, 'confirm')} className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]">ذكّره يأكد</button>
                 </div>
               ))}
-              {!pending.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في مواعيد ناطرة تأكيد.</p>}
+              {!pending.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في مواعيد ناطر تأكيد.</p>}
             </div>
           </section>
         </div>
@@ -713,9 +713,9 @@ export function RemindersView() {
           </div>
           <label className="flex items-center gap-2 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-3.5 py-3 text-[12.5px] font-bold text-[#334155]">
             <input type="checkbox" className="h-4 w-4 accent-[#059669]" checked={!!d.form.autoConfirm} onChange={(e) => d.setForm({ ...d.form, autoConfirm: e.target.checked })} />
-            أكّدي الموعد لحاله بعد الحجز
+            أكّد الموعد لحاله بعد الحجز
           </label>
-          <label className="block text-[12px] font-bold text-[#334155]">ذكّريها قبل الموعد بـ (ساعات)
+          <label className="block text-[12px] font-bold text-[#334155]">ذكّره قبل الموعد بـ (ساعات)
             <input
               value={d.form.reminderHoursText ?? (d.form.reminderHours || []).join(',')}
               onChange={(e) => d.setForm({ ...d.form, reminderHoursText: e.target.value })}
@@ -732,7 +732,7 @@ export function RemindersView() {
               <input type="number" value={d.form.waitlistOfferMinutes} onChange={(e) => d.setForm({ ...d.form, waitlistOfferMinutes: Number(e.target.value) })} className={`${softField} mt-1.5`} />
             </label>
           </div>
-          <label className="block text-[12px] font-bold text-[#334155]">كلام الإلغاء للزبونة
+          <label className="block text-[12px] font-bold text-[#334155]">كلام الإلغاء للزبون
             <textarea value={d.form.cancellationPolicy} onChange={(e) => d.setForm({ ...d.form, cancellationPolicy: e.target.value })} className={`${softField} mt-1.5`} rows={3} />
             <span className="mt-1 block text-[11px] font-normal text-[#5F6F7E]">بيبين بصفحة الحجز إذا ما في كلام إلغاء بموقع العيادة.</span>
           </label>
@@ -809,7 +809,7 @@ export function AttendanceView() {
     const row = attendance[person.id];
     const open = openShift(row);
     if (kind === 'start') {
-      if (open) return toast.info('هي بالشغل أصلاً — خلّصي شغلها بالأول');
+      if (open) return toast.info('هي بالشغل أصلاً — خلّص شغله بالأول');
       await update(ref(database, dayPath), {
         userId: person.id,
         name: person.name || '',
@@ -825,7 +825,7 @@ export function AttendanceView() {
           toast.success(`خلّصت شغل الساعة ${clockLabel(Date.now())}`);
           return;
         }
-        return toast.info('بلّشي شغلها بالأول عشان تتسجّل ساعة الدخول');
+        return toast.info('بلّش شغله بالأول عشان تتسجّل ساعة الدخول');
       }
       await update(ref(database, `${dayPath}/shifts/${open.id}`), { endAt: Date.now() });
       toast.success(`خلّصت شغل الساعة ${clockLabel(Date.now())}`);
@@ -834,14 +834,14 @@ export function AttendanceView() {
 
   const markClient = async (apt, status) => {
     await d.patchApt(apt, { status }, { action: 'status', from: apt.status, to: status });
-    toast.success(status === 'attended' ? 'تسجّلت إنها إجت' : 'تسجّلت إنها ما إجت');
+    toast.success(status === 'attended' ? 'تسجّل إنه حضر' : 'تسجّل إنه ما حضر');
   };
 
   const stats = [
-    { label: 'ناطرة تجي', value: expected.length, note: 'مواعيد اليوم اللي لسا ما إجت', accent: '#B45309' },
-    { label: 'إجت', value: arrived.length, note: 'إجت اليوم', accent: '#059669' },
-    { label: 'ما إجت', value: missed.length, note: 'ما إجت لموعدها', accent: '#DC2626' },
-    { label: 'بالشغل هسا', value: workingCount, note: 'موظفات بالشغل هسا', accent: '#047857' },
+    { label: 'ناطر يجي', value: expected.length, note: 'مواعيد اليوم اللي لسا ما حضروا', accent: '#B45309' },
+    { label: 'حضر', value: arrived.length, note: 'حضر اليوم', accent: '#059669' },
+    { label: 'ما حضر', value: missed.length, note: 'ما حضر لموعده', accent: '#DC2626' },
+    { label: 'بالشغل هسا', value: workingCount, note: 'موظفين بالشغل هسا', accent: '#047857' },
   ];
 
   return (
@@ -850,7 +850,7 @@ export function AttendanceView() {
       <header className="flex items-center gap-2">
         <Link to="/appointments" className="inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">المواعيد ←</Link>
         <Link to="/appointments/gaps" className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">أوقات فاضية</Link>
-        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زبونات بدون موعد</Link>
+        <Link to="/appointments/waitlist" className="ms-auto inline-flex shrink-0 items-center rounded-full border border-[#DCEBE2] bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">زباين بدون موعد</Link>
       </header>
 
       <section aria-label="مؤشرات الحضور" className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -869,8 +869,8 @@ export function AttendanceView() {
       <div className="flex items-center gap-2">
         <div className="grid flex-1 grid-cols-2 gap-1 rounded-full border border-[#DCEBE2] bg-white p-1">
           {[
-            { id: 'clients', label: 'الزبونات', n: expected.length + arrived.length + missed.length },
-            { id: 'staff', label: 'الموظفات', n: people.length },
+            { id: 'clients', label: 'الزباين', n: expected.length + arrived.length + missed.length },
+            { id: 'staff', label: 'الموظفين', n: people.length },
           ].map((t) => (
             <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`min-w-0 truncate rounded-full px-2 py-1.5 text-[12px] font-bold transition sm:text-[12.5px] ${tab === t.id ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`}>
               {t.label} <span className="tabular-nums">{t.n}</span>
@@ -884,7 +884,7 @@ export function AttendanceView() {
         <div className="space-y-3 sm:space-y-4">
           <section className={`${card} overflow-hidden`}>
             <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
-              <h2 className="text-[14px] font-extrabold">ناطرة تجي اليوم</h2>
+              <h2 className="text-[14px] font-extrabold">ناطر يجي اليوم</h2>
               <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#B45309]">{expected.length}</span>
             </div>
             <div className="grid gap-2 p-3">
@@ -898,19 +898,19 @@ export function AttendanceView() {
                     <p className="mt-0.5 truncate text-[11.5px] tabular-nums text-[#5F6F7E]">{a.time} · {a.service || '—'}{a.specialistName ? ` · ${a.specialistName}` : ''}</p>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <button type="button" onClick={() => markClient(a, 'attended')} className="rounded-full bg-[#059669] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#047857]">إجت</button>
-                    <button type="button" onClick={() => markClient(a, 'noshow')} className="rounded-full border border-[#F7D3D3] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#DC2626] transition hover:bg-[#FEF2F2]">ما إجت</button>
+                    <button type="button" onClick={() => markClient(a, 'attended')} className="rounded-full bg-[#059669] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#047857]">حضر</button>
+                    <button type="button" onClick={() => markClient(a, 'noshow')} className="rounded-full border border-[#F7D3D3] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#DC2626] transition hover:bg-[#FEF2F2]">ما حضر</button>
                   </div>
                 </div>
               ))}
-              {!expected.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في زبونة ناطرة تجي اليوم.</p>}
+              {!expected.length && <p className="px-2 py-4 text-center text-[12.5px] text-[#5F6F7E]">ما في زبون ناطر يجي اليوم.</p>}
             </div>
           </section>
 
           {arrived.length > 0 && (
             <section className={`${card} overflow-hidden`}>
               <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
-                <h3 className="text-[14px] font-extrabold">إجت اليوم</h3>
+                <h3 className="text-[14px] font-extrabold">حضر اليوم</h3>
                 <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#047857]">{arrived.length}</span>
               </div>
               <div className="divide-y divide-[#EDF5F0] px-4">
@@ -924,7 +924,7 @@ export function AttendanceView() {
           {missed.length > 0 && (
             <section className={`${card} overflow-hidden`}>
               <div className="flex items-center gap-2 border-b border-[#E3EFE7] px-4 py-3">
-                <h3 className="text-[14px] font-extrabold">ما إجت</h3>
+                <h3 className="text-[14px] font-extrabold">ما حضر</h3>
                 <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#DC2626]">{missed.length}</span>
               </div>
               <div className="divide-y divide-[#EDF5F0] px-4">
@@ -933,12 +933,12 @@ export function AttendanceView() {
                     <span className="min-w-0 truncate text-[#334155]"><span className="font-bold tabular-nums text-[#DC2626]">{a.time}</span> · {a.customerName}</span>
                     {!a.noshowFollowupSent && a.noshowFollowupStatus === 'awaiting_manual' && (
                       <span className="flex shrink-0 gap-1.5">
-                        <button type="button" className="rounded-full bg-[#059669] px-3 py-1 text-[11.5px] font-bold text-white transition hover:bg-[#047857]" onClick={() => d.confirmNoshow(a)}>بعتّها، أكّدي</button>
-                        <button type="button" className="rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>افتحي واتساب كمان</button>
+                        <button type="button" className="rounded-full bg-[#059669] px-3 py-1 text-[11.5px] font-bold text-white transition hover:bg-[#047857]" onClick={() => d.confirmNoshow(a)}>بعتّها، أكّد</button>
+                        <button type="button" className="rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>افتح واتساب كمان</button>
                       </span>
                     )}
                     {!a.noshowFollowupSent && a.noshowFollowupStatus !== 'awaiting_manual' && (
-                      <button type="button" className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>ابعتي واتساب</button>
+                      <button type="button" className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#ECFDF5]" onClick={() => d.followNoshow(a)}>ابعت واتساب</button>
                     )}
                   </div>
                 ))}
@@ -986,7 +986,7 @@ export function AttendanceView() {
                   </div>
                 </div>
                 <div className="mt-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] px-4 py-3 text-center">
-                  <p className="text-[11px] font-bold text-[#5F6F7E]">{open ? 'شغلها هسا' : 'شغل اليوم'}</p>
+                  <p className="text-[11px] font-bold text-[#5F6F7E]">{open ? 'شغله هسا' : 'شغل اليوم'}</p>
                   <p className={`mt-1 text-[28px] font-extrabold leading-none tabular-nums ${open ? 'text-[#047857]' : 'text-[#334155]'}`} dir="ltr">{formatHms(liveMs)}</p>
                   <p className="mt-2 text-[11.5px] text-[#5F6F7E]">اليوم {formatDurationAr(todayMs)} · الشهر {formatDurationAr(monthMs)}</p>
                 </div>
@@ -1005,7 +1005,7 @@ export function AttendanceView() {
             );
           })}
           {!people.length && (
-            <div className={`${card} px-5 py-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في موظفات هون بعد.</div>
+            <div className={`${card} px-5 py-10 text-center text-[12.5px] text-[#5F6F7E]`}>ما في موظفين هون بعد.</div>
           )}
           {people.length > 0 && (
             <section className={`${card} overflow-hidden`}>

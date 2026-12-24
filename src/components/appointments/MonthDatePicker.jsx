@@ -33,8 +33,8 @@ export default function MonthDatePicker({ selectedDate, onSelect, counts = {} })
   };
 
   return (
-    <section className="rounded-xl border border-[#E4EAEE] bg-white p-3" aria-label="اختاري التاريخ">
-      <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">اختاري التاريخ</p>
+    <section className="rounded-xl border border-[#E4EAEE] bg-white p-3" aria-label="اختار التاريخ">
+      <p className="text-[11px] font-bold tracking-wide text-[#94A3B8]">اختار التاريخ</p>
       <p className="mt-0.5 text-[13px] font-extrabold text-[#0F172A]">{selectedLabel}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <button type="button" onClick={() => shiftMonth(-1)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="الشهر السابق">

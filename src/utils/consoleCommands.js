@@ -16,9 +16,9 @@ const POLICIES = [
 ];
 
 const NAME_STOP = new Set([
-  'دوري', 'دور', 'ابحث', 'عن', 'وين', 'ملف', 'ملفها', 'جلسات', 'جلساتها', 'العميل', 'العميله', 'العميلة', 'الزبونة', 'زبونة', 'الزبونات',
-  'بدي', 'ابي', 'ابغى', 'عايزه', 'اشوف', 'شوف', 'شوفي', 'وريني', 'جيب', 'جيبلي', 'احكيلي', 'احكي',
-  'رقم', 'رقمها', 'تلفون', 'تلفونها', 'هاتف', 'جوال', 'وينها', 'كم', 'عند', 'عندها', 'عندي',
+  'دوري', 'دوّر', 'دور', 'ابحث', 'عن', 'وين', 'ملف', 'ملفها', 'ملفه', 'جلسات', 'جلساتها', 'جلساته', 'العميل', 'العميله', 'العميلة', 'الزبونة', 'زبونة', 'الزبون', 'زبون', 'الزبونات', 'الزباين',
+  'بدي', 'ابي', 'ابغى', 'عايزه', 'اشوف', 'شوفي', 'شوف', 'وريني', 'جيب', 'جيبلي', 'احكيلي', 'احكي',
+  'رقم', 'رقمها', 'رقمه', 'تلفون', 'تلفونها', 'تلفونه', 'هاتف', 'جوال', 'وينها', 'كم', 'عند', 'عندها', 'عندي',
   'في', 'فيه', 'هل', 'شو', 'طيب', 'ممكن', 'مين', 'جلسة', 'جلسه',
 ]);
 
@@ -56,7 +56,7 @@ function lastPerson(brief, history) {
 function describePerson(person) {
   const sessions = person.sessions || [];
   const lines = [`${person.name}${person.phone ? ` · ${person.phone}` : ''}`];
-  if (!sessions.length) lines.push('ما في جلسات مختومة بملفها.');
+  if (!sessions.length) lines.push('ما في جلسات مختومة بملفه.');
   else lines.push(sessions.map((s) => `${s.title}${s.date ? ` (${s.date})` : ''}`).join('، '));
   return {
     answer: lines.join('\n'),
@@ -66,15 +66,15 @@ function describePerson(person) {
 
 function searchReply(brief, question, history) {
   const n = foldAr(question);
-  const bare = /جلساتها|ملفها|رقمها|تلفونها|وينها/.test(n) && !peopleHits(brief.people, question).length;
+  const bare = /جلساته|ملفه|رقمه|تلفونه|وينها|وينه/.test(n) && !peopleHits(brief.people, question).length;
   const hits = bare ? [lastPerson(brief, history)].filter(Boolean) : peopleHits(brief.people, question);
   if (!hits.length) {
-    return { answer: 'ما لقيت زبونة بهالاسم. اكتبي الاسم كما هو بالملف.', links: [{ path: '/customers', label: 'الزبونات' }] };
+    return { answer: 'ما لقيت زبون بهالاسم. اكتب الاسم كما هو بالملف.', links: [{ path: '/customers', label: 'الزباين' }] };
   }
   if (hits.length > 1) {
     return {
-      answer: `في أكثر من زبونة: ${hits.map((p) => p.name).join('، ')}. حددي الاسم الكامل.`,
-      links: [{ path: '/customers', label: 'الزبونات' }],
+      answer: `في أكثر من زبون: ${hits.map((p) => p.name).join('، ')}. حدّد الاسم الكامل.`,
+      links: [{ path: '/customers', label: 'الزباين' }],
     };
   }
   return describePerson(hits[0]);
@@ -86,7 +86,7 @@ function reportReply(brief) {
   const sales = (brief.orders || []).filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + Number(o.total || 0), 0);
   const rate = curr.attendRate == null ? '—' : `${curr.attendRate}%`;
   return {
-    answer: `التقرير: هذا الشهر ${curr.total || 0} حجز، حضور ${rate}، اليوم ${today.total || 0} موعد، زبونات ${(brief.people || []).length}، طلبيات ${(brief.orders || []).length} بقيمة ${sales} ₪.`,
+    answer: `التقرير: هذا الشهر ${curr.total || 0} حجز، حضور ${rate}، اليوم ${today.total || 0} موعد، زباين ${(brief.people || []).length}، طلبيات ${(brief.orders || []).length} بقيمة ${sales} ₪.`,
     links: [{ path: '/reports', label: 'التقارير' }, { path: '/products?tab=orders', label: 'الطلبيات' }],
   };
 }
@@ -104,20 +104,20 @@ function ordersReply(brief) {
 }
 
 function addCustomer(question) {
-  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|أضف|اضف|سجلي)\s+(?:عميل[ةه]?|زبون[ةه]?)\s+(.+?)\s+(?:رقم|تلفون|هاتف|جوال)\s*([0-9][0-9\s+-]{6,})/);
-  if (!m) return { answer: 'اكتبي: اضيفي زبونة الاسم رقم 05...', links: [{ path: '/customers', label: 'الزبونات' }] };
+  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|ضيف|أضف|اضف|سجّل|سجل|سجلي)\s+(?:عميل[ةه]?|زبون[ةه]?)\s+(.+?)\s+(?:رقم|تلفون|هاتف|جوال)\s*([0-9][0-9\s+-]{6,})/);
+  if (!m) return { answer: 'اكتب: ضيف زبون الاسم رقم 05...', links: [{ path: '/customers', label: 'الزباين' }] };
   const parts = m[1].trim().split(/\s+/);
   const phone = m[2].replace(/\s+/g, '');
   return {
     answer: `رح أضيف ${m[1].trim()} برقم ${phone}.`,
-    links: [{ path: '/customers', label: 'الزبونات' }],
+    links: [{ path: '/customers', label: 'الزباين' }],
     action: { type: 'addCustomer', firstName: parts[0], lastName: parts.slice(1).join(' '), phone },
   };
 }
 
 function addProduct(question) {
-  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|أضف|اضف)\s+منتج\s+(.+?)\s+(?:سعره|سعر|ب)\s*(\d+(?:[.,]\d+)?)/);
-  if (!m) return { answer: 'اكتبي: اضيفي منتج الاسم سعر 100', links: [{ path: '/products', label: 'المنتجات' }] };
+  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|ضيف|أضف|اضف)\s+منتج\s+(.+?)\s+(?:سعره|سعر|ب)\s*(\d+(?:[.,]\d+)?)/);
+  if (!m) return { answer: 'اكتب: ضيف منتج الاسم سعر 100', links: [{ path: '/products', label: 'المنتجات' }] };
   return {
     answer: `رح أضيف منتج ${m[1].trim()} بسعر ${m[2]}.`,
     links: [{ path: '/products', label: 'المنتجات' }],
@@ -134,17 +134,17 @@ function clockOf(question, raw) {
 }
 
 function addBooking(brief, question) {
-  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|سجلي)\s+(?:حجز|موعد)\s+(?:ل|لل)?\s*(.+?)\s+((?:يوم\s+)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكرا|بكرة|بكره|بعد\s+بكرا|بعد\s+بكرة|اليوم)|\d{4}-\d{2}-\d{2})\s+(?:الساعة|الساعه|ساعة)\s*(\d{1,2}(?::\d{2})?)/);
+  const m = question.match(/(?:أضيفي|اضيفي|ضيفي|ضيف|سجّل|سجل|سجلي)\s+(?:حجز|موعد)\s+(?:ل|لل)?\s*(.+?)\s+((?:يوم\s+)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكرا|بكرة|بكره|بعد\s+بكرا|بعد\s+بكرة|اليوم)|\d{4}-\d{2}-\d{2})\s+(?:الساعة|الساعه|ساعة)\s*(\d{1,2}(?::\d{2})?)/);
   if (!m) {
-    return { answer: 'اكتبي: اضيفي حجز لاسم الزبونة يوم الأحد الساعة 10 خدمة الليزر', links: [{ path: '/appointments', label: 'التقويم' }] };
+    return { answer: 'اكتب: ضيف حجز لاسم الزبون يوم الأحد الساعة 10 خدمة الليزر', links: [{ path: '/appointments', label: 'التقويم' }] };
   }
   const day = spokenDay(m[2], brief);
   if (!day.known || !day.day?.date) {
-    return { answer: 'ما حددت اليوم. قولي بكرا، أو اسم اليوم، أو التاريخ.', links: [{ path: '/appointments', label: 'التقويم' }] };
+    return { answer: 'ما حددت اليوم. قول بكرا، أو اسم اليوم، أو التاريخ.', links: [{ path: '/appointments', label: 'التقويم' }] };
   }
   const branch = (brief.branchRows || [])[0];
   if (!branch) {
-    return { answer: 'ما في فرع محفوظ. أضيفي فرعاً قبل الحجز.', links: [{ path: '/branches', label: 'الفروع' }] };
+    return { answer: 'ما في فرع محفوظ. أضف فرعاً قبل الحجز.', links: [{ path: '/branches', label: 'الفروع' }] };
   }
   const name = m[1].trim();
   const known = peopleHits(brief.people, name)[0];
@@ -169,7 +169,7 @@ function addBooking(brief, question) {
 }
 
 function oneHit(rows, label) {
-  if (!rows.length) return { error: `ما لقيت ${label}. اكتبي الاسم كما هو بالسجل.` };
+  if (!rows.length) return { error: `ما لقيت ${label}. اكتب الاسم كما هو بالسجل.` };
   if (rows.length > 1) return { error: `في أكثر من ${label}: ${rows.map((row) => row.name || row.title).join('، ')}.` };
   return { row: rows[0] };
 }
@@ -183,7 +183,7 @@ function titledHits(rows, raw) {
 }
 
 function editOrDelete(brief, question) {
-  const customerLink = [{ path: '/customers', label: 'الزبونات' }];
+  const customerLink = [{ path: '/customers', label: 'الزباين' }];
   const productLink = [{ path: '/products', label: 'المنتجات' }];
   const calendarLink = [{ path: '/appointments', label: 'التقويم' }];
   const blogLink = [{ path: '/website?tab=blog', label: 'المقالات' }];
@@ -191,7 +191,7 @@ function editOrDelete(brief, question) {
 
   const dropCustomer = question.match(/(?:احذفي|أحذفي|امسحي|أمسحي|احذف|امسح)\s+(?:عميل[ةه]?|زبون[ةه]?|ملف)\s+(.+)$/);
   if (dropCustomer) {
-    const found = oneHit(peopleHits(brief.people, dropCustomer[1]), 'زبونة');
+    const found = oneHit(peopleHits(brief.people, dropCustomer[1]), 'زبون');
     if (found.error) return { answer: found.error, links: customerLink };
     return {
       answer: `رح أحذف ملف ${found.row.name}.`,
@@ -200,9 +200,9 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const phoneEdit = question.match(/(?:عدلي|غيري)\s+رقم\s+(.+?)\s+(?:الى|إلى|ل)\s*([0-9][0-9\s+-]{6,})/);
+  const phoneEdit = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+رقم\s+(.+?)\s+(?:الى|إلى|ل)\s*([0-9][0-9\s+-]{6,})/);
   if (phoneEdit) {
-    const found = oneHit(peopleHits(brief.people, phoneEdit[1]), 'زبونة');
+    const found = oneHit(peopleHits(brief.people, phoneEdit[1]), 'زبون');
     if (found.error) return { answer: found.error, links: customerLink };
     const phone = phoneEdit[2].replace(/\s+/g, '');
     return {
@@ -212,9 +212,9 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const nameEdit = question.match(/(?:عدلي|غيري)\s+اسم\s+(?!منتج)(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
+  const nameEdit = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+اسم\s+(?!منتج)(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
   if (nameEdit) {
-    const found = oneHit(peopleHits(brief.people, nameEdit[1]), 'زبونة');
+    const found = oneHit(peopleHits(brief.people, nameEdit[1]), 'زبون');
     if (found.error) return { answer: found.error, links: customerLink };
     const parts = nameEdit[2].trim().split(/\s+/);
     return {
@@ -235,7 +235,7 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const priceEdit = question.match(/(?:عدلي|غيري)\s+سعر\s+(.+?)\s+(?:الى|إلى|ل)\s*(\d+(?:[.,]\d+)?)/);
+  const priceEdit = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+سعر\s+(.+?)\s+(?:الى|إلى|ل)\s*(\d+(?:[.,]\d+)?)/);
   if (priceEdit) {
     const found = oneHit(titledHits(brief.catalog, priceEdit[1]), 'منتج');
     if (found.error) return { answer: found.error, links: productLink };
@@ -247,7 +247,7 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const productName = question.match(/(?:عدلي|غيري)\s+اسم\s+منتج\s+(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
+  const productName = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+اسم\s+منتج\s+(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
   if (productName) {
     const found = oneHit(titledHits(brief.catalog, productName[1]), 'منتج');
     if (found.error) return { answer: found.error, links: productLink };
@@ -258,11 +258,11 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const serviceEdit = question.match(/(?:عدلي|غيري)\s+خدمة\s+(?:حجز|موعد)\s+(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
+  const serviceEdit = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+خدمة\s+(?:حجز|موعد)\s+(.+?)\s+(?:الى|إلى|ل)\s+(.+)$/);
   if (serviceEdit) {
     const rows = openForPerson(brief, serviceEdit[1]);
     if (rows.length !== 1) {
-      return { answer: rows.length ? 'في أكثر من حجز مفتوح. زيدي اليوم.' : 'ما في حجز مفتوح بهالاسم.', links: calendarLink };
+      return { answer: rows.length ? 'في أكثر من حجز مفتوح. زيد اليوم.' : 'ما في حجز مفتوح بهالاسم.', links: calendarLink };
     }
     const title = serviceEdit[2].trim();
     const service = (brief.serviceRows || []).find((item) => foldAr(item.title) === foldAr(title));
@@ -273,7 +273,7 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const move = question.match(/(?:عدلي|غيري|أجلي|اجلي)\s+(?:حجز|موعد)\s+(.+?)\s+((?:يوم\s+)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكرا|بكرة|بكره|بعد\s+بكرا|بعد\s+بكرة|اليوم)|\d{4}-\d{2}-\d{2})\s+(?:الساعة|الساعه|ساعة)\s*(\d{1,2}(?::\d{2})?)/);
+  const move = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري|أجّل|اجل|أجلي|اجلي)\s+(?:حجز|موعد)\s+(.+?)\s+((?:يوم\s+)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكرا|بكرة|بكره|بعد\s+بكرا|بعد\s+بكرة|اليوم)|\d{4}-\d{2}-\d{2})\s+(?:الساعة|الساعه|ساعة)\s*(\d{1,2}(?::\d{2})?)/);
   if (move) {
     const rows = openForPerson(brief, move[1]);
     if (rows.length !== 1) {
@@ -300,7 +300,7 @@ function editOrDelete(brief, question) {
     };
   }
 
-  const editPost = question.match(/(?:عدلي|غيري)\s+مقال\s+(.+?)\s+نص\s+(.{4,})$/);
+  const editPost = question.match(/(?:عدّل|عدل|عدلي|غيّر|غير|غيري)\s+مقال\s+(.+?)\s+نص\s+(.{4,})$/);
   if (editPost) {
     const found = oneHit(titledHits(brief.posts, editPost[1]), 'مقال');
     if (found.error) return { answer: found.error, links: blogLink };
@@ -352,9 +352,9 @@ function cancelReply(brief, question) {
           action: { type: 'cancelAppointments', label: hers[0].name, appointments: hers },
         };
       }
-      if (hers.length > 1) return { answer: `عند ${named[0].name} ${hers.length} حجوزات مفتوحة. حددي اليوم.`, links: calendar };
+      if (hers.length > 1) return { answer: `عند ${named[0].name} ${hers.length} حجوزات مفتوحة. حدّد اليوم.`, links: calendar };
     }
-    return { answer: 'حددي اليوم اللي بدك تلغي حجوزاته.', links: calendar };
+    return { answer: 'حدّد اليوم اللي بدك تلغي حجوزاته.', links: calendar };
   }
   const date = day.day?.date;
   let rows = (brief.openAppointments || []).filter((a) => !date || a.date === date);
@@ -372,13 +372,13 @@ function cancelReply(brief, question) {
 
 function siteReply(question) {
   const n = foldAr(question);
-  if (/انشري الموقع|انشر الموقع/.test(n)) {
+  if (/انشر الموقع|انشر الموقع/.test(n)) {
     return { answer: 'رح أنشر الموقع.', links: [{ path: '/website', label: 'الموقع' }], action: { type: 'setPublished', value: true } };
   }
-  if (/اخفي الموقع|وقفي النشر|الغاء النشر/.test(n)) {
+  if (/اخفي الموقع|وقّف النشر|الغاء النشر/.test(n)) {
     return { answer: 'رح أخفي الموقع.', links: [{ path: '/website', label: 'الموقع' }], action: { type: 'setPublished', value: false } };
   }
-  const policy = question.match(/(?:سياسة|قانون|قوانين|غيري|عدلي)\s*(الخصوصية|الاسترجاع|الحجوزات|العربون)\s*[:：]?\s*(.{4,})/);
+  const policy = question.match(/(?:سياسة|قانون|قوانين|غيّر|غير|غيري|عدّل|عدل|عدلي)\s*(الخصوصية|الاسترجاع|الحجوزات|العربون)\s*[:：]?\s*(.{4,})/);
   if (policy) {
     const hit = POLICIES.find((item) => foldAr(policy[1]).includes(item[0]) || foldAr(policy[1]).includes(foldAr(item[2])));
     if (hit) {
@@ -389,7 +389,7 @@ function siteReply(question) {
       };
     }
   }
-  const post = question.match(/(?:أضيفي|اضيفي|ضيفي)\s+مقال\s+(.+?)\s+(?:نص|المحتوى)\s+(.{4,})/);
+  const post = question.match(/(?:أضيفي|اضيفي|ضيفي|ضيف)\s+مقال\s+(.+?)\s+(?:نص|المحتوى)\s+(.{4,})/);
   if (post) {
     return {
       answer: `رح أنشر مقال «${post[1].trim()}».`,
@@ -403,21 +403,21 @@ function siteReply(question) {
 export function planConsoleCommand(brief, question = '', history = []) {
   const n = foldAr(question);
   if (!n) return null;
-  if (/(?:احذف|امسح|عدلي|غيري|اجلي|الغي)/.test(n)) {
+  if (/(?:احذف|امسح|عدل|غير|اجل|الغي)/.test(n)) {
     const changed = editOrDelete(brief, question);
     if (changed) return changed;
   }
   const askingWay = /وين|كيف اوصل|بروح|بفتح|من وين|الاقي/.test(n);
   if (/تقرير/.test(n) && !askingWay) return reportReply(brief);
   if (/طلبيات|طلبات المنتجات/.test(n) && !askingWay) return ordersReply(brief);
-  if (/دوري|ابحث|وين ملف|جلسات|ملفها|ملف العميل|ملف الزبون|رقمها|تلفونها|وينها|بدي ملف|اشوف ملف/.test(n)) return searchReply(brief, question, history);
-  if (/(?:اضيفي|ضيفي|اضف|سجلي)/.test(n) && /عميل|زبون/.test(n)) return addCustomer(question);
-  if (/(?:اضيفي|ضيفي|اضف)/.test(n) && /منتج/.test(n)) return addProduct(question);
-  if (/(?:اضيفي|ضيفي|سجلي)/.test(n) && /حجز|موعد/.test(n)) return addBooking(brief, question);
+  if (/دوّر|ابحث|وين ملف|جلسات|ملفه|ملف العميل|ملف الزبون|رقمه|تلفونه|وينها|وينه|بدي ملف|اشوف ملف/.test(n)) return searchReply(brief, question, history);
+  if (/(?:ضيف|اضف|سجل)/.test(n) && /عميل|زبون/.test(n)) return addCustomer(question);
+  if (/(?:ضيف|اضف)/.test(n) && /منتج/.test(n)) return addProduct(question);
+  if (/(?:ضيف|سجل)/.test(n) && /حجز|موعد/.test(n)) return addBooking(brief, question);
   if (/الغي|الغاء|كنسل/.test(n) && !/كيف|ليش|وين/.test(n) && /حجز|موعد|ادوار|يوم|بكرا|بكره|اليوم|الاحد|الاتنين|الثلاثا|الاربعا|الخميس|الجمعه|السبت/.test(n)) {
     return cancelReply(brief, question);
   }
-  if (/انشري الموقع|انشر الموقع|اخفي الموقع|وقفي النشر|مقال|سياسه|قوانين|قانون|غيري الخصوص|عدلي/.test(n)) return siteReply(question);
+  if (/انشر الموقع|اخفي الموقع|وقف النشر|مقال|سياسه|قوانين|قانون|غير الخصوص|عدل/.test(n)) return siteReply(question);
   if (peopleHits(brief.people, question).length) return searchReply(brief, question, history);
   return null;
 }

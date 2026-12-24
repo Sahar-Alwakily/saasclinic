@@ -86,7 +86,7 @@ const Services = () => {
     setShowModal(true);
   };
 
-  // رابط مباشر من قائمة التجهيز: /services?new=1 بيفتح خدمة جديدة معبّاة عليكي
+  // رابط مباشر من قائمة التجهيز: /services?new=1 بيفتح خدمة جديدة معبّاة عليك
   useEffect(() => {
     if (searchParams.get('new') !== '1' || !usersLoaded || openedNewRef.current) return;
     openedNewRef.current = true;
@@ -114,8 +114,8 @@ const Services = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return toast.error('اكتبي اسم الخدمة');
-    if (!form.category.trim()) return toast.error('اكتبي قسم الخدمة');
+    if (!form.title.trim()) return toast.error('اكتب اسم الخدمة');
+    if (!form.category.trim()) return toast.error('اكتب قسم الخدمة');
     const basePath = clinicPath('services');
     if (!basePath) return;
 
@@ -144,19 +144,19 @@ const Services = () => {
       setEditingId(null);
       setForm({ ...emptyServiceForm });
     } catch {
-      toast.error('ما انحفظت، جربي مرة ثانية');
+      toast.error('ما انحفظت، جرّب مرة ثانية');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('تحذفي هالخدمة؟')) return;
+    if (!window.confirm('تحذف هالخدمة؟')) return;
     const pathToDelete = clinicPath(`services/${id}`);
     if (!pathToDelete) return;
     try {
       await remove(ref(database, pathToDelete));
       toast.success('انحذفت');
     } catch {
-      toast.error('ما انحفظت، جربي مرة ثانية');
+      toast.error('ما انحفظت، جرّب مرة ثانية');
     }
   };
 
@@ -198,7 +198,7 @@ const Services = () => {
       {filtered.length === 0 ? (
         <div className={`${card} px-4 py-12 text-center`}>
           <h3 className="text-[15px] font-extrabold">ما في خدمات هون بعد</h3>
-          <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيفي خدمة وبتطلع بالحجز وبملف الزبونة.</p>
+          <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيف خدمة وبتطلع بالحجز وبملف الزبون.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -209,7 +209,7 @@ const Services = () => {
               ['القسم', categoryName(item.category)],
               ['المدة', durationLabel(item.duration)],
               ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'السعر بالعيادة'],
-              ['مين بتعملها', specialist || (item.specialistId ? 'معها مختصة' : 'لسا ما تعينت')],
+              ['مين بيعملها', specialist || (item.specialistId ? 'معه مختص' : 'لسا ما تعيّن')],
             ];
             return (
               <article key={item.id} className={`${card} flex min-w-0 flex-col p-4`}>
@@ -222,8 +222,8 @@ const Services = () => {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <button type="button" onClick={() => openEditService(item)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#A7F3D0]" aria-label="عدلي الخدمة"><FaPen className="text-[11px]" /></button>
-                    <button type="button" onClick={() => handleDelete(item.id)} className="grid h-8 w-8 place-items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="احذفي الخدمة"><FaTrash className="text-[11px]" /></button>
+                    <button type="button" onClick={() => openEditService(item)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#A7F3D0]" aria-label="عدّل الخدمة"><FaPen className="text-[11px]" /></button>
+                    <button type="button" onClick={() => handleDelete(item.id)} className="grid h-8 w-8 place-items-center rounded-full border border-[#F7D3D3] bg-[#FEF2F2] text-[#DC2626]" aria-label="احذف الخدمة"><FaTrash className="text-[11px]" /></button>
                   </div>
                 </div>
                 {item.imageUrl && <img src={item.imageUrl} alt={item.title || ''} className="mt-3 h-28 w-full rounded-2xl border border-[#DCEBE2] object-cover" />}
@@ -231,7 +231,7 @@ const Services = () => {
                   {facts.map(([label, value]) => (
                     <div key={label} className="min-w-0 rounded-2xl bg-[#F2FAF6] px-3 py-2">
                       <dt className="text-[10.5px] font-bold text-[#5F6F7E]">{label}</dt>
-                      <dd className={`mt-0.5 truncate text-[12.5px] font-extrabold ${value === 'ما انكتبت' || value === 'لسا ما تعينت' ? 'text-[#B45309]' : 'text-[#0F172A]'}`}>{value}</dd>
+                      <dd className={`mt-0.5 truncate text-[12.5px] font-extrabold ${value === 'ما انكتبت' || value === 'لسا ما تعيّن' ? 'text-[#B45309]' : 'text-[#0F172A]'}`}>{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -246,7 +246,7 @@ const Services = () => {
           <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]" dir="rtl">
             <div className="flex shrink-0 items-center justify-between border-b border-[#DCEBE2] px-5 py-4">
               <h3 className="text-[16px] font-extrabold">{editingId ? 'تعديل خدمة' : 'خدمة جديدة'}</h3>
-              <button type="button" onClick={() => setShowModal(false)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#5F6F7E]" aria-label="سكّري"><FaTimes className="text-[11px]" /></button>
+              <button type="button" onClick={() => setShowModal(false)} className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#5F6F7E]" aria-label="سكّر"><FaTimes className="text-[11px]" /></button>
             </div>
 
             <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto">
@@ -256,11 +256,11 @@ const Services = () => {
               </div>
               <div>
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">قسم الخدمة</label>
-                <input type="text" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} list="service-sections" placeholder="اكتبي القسم بنفسك، مثال: أسنان" required className={field} />
+                <input type="text" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} list="service-sections" placeholder="اكتب القسم بنفسك، مثال: أسنان" required className={field} />
                 <datalist id="service-sections">
                   {categories.map((c) => <option key={c.id} value={c.name} />)}
                 </datalist>
-                <p className="mt-1 text-[11px] text-[#5F6F7E]">اكتبي قسم جديد أو اختاري من أقسامك الموجودة.</p>
+                <p className="mt-1 text-[11px] text-[#5F6F7E]">اكتب قسم جديد أو اختار من أقسامك الموجودة.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مدة الجلسة</label>
@@ -272,14 +272,14 @@ const Services = () => {
                 <p className="mt-1 text-[11px] text-[#5F6F7E]">خليه فاضي إذا السعر بينقال بالعيادة.</p>
               </div>
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مين بتعملها</label>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مين بيعملها</label>
                 <select value={form.specialistId} onChange={(e) => setForm({ ...form, specialistId: e.target.value })} className={field}>
-                  <option value="">لسا ما تعينت</option>
+                  <option value="">لسا ما تعيّن</option>
                   {[...staff, ...users.filter((u) => u.id === form.specialistId && !staff.some((s) => s.id === u.id))].map((s) => (
                     <option key={s.id} value={s.id}>{specialistLabel(s)}{sectionLabel(s.category) ? ` · ${sectionLabel(s.category)}` : ''}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامها.</p>
+                <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامه.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">وصف الخدمة</label>
@@ -287,7 +287,7 @@ const Services = () => {
               </div>
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-sm font-medium text-[#111827]">أسئلة الزبونات</label>
+                  <label className="block text-sm font-medium text-[#111827]">أسئلة الزباين</label>
                   <button type="button" onClick={() => setForm({ ...form, faqs: [...(form.faqs || []), { q: '', a: '' }] })} className="text-xs text-emerald-700 font-bold">+ سؤال</button>
                 </div>
                 <div className="space-y-2">
@@ -322,7 +322,7 @@ const Services = () => {
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">رابط الصورة</label>
                 <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." className={field} dir="ltr" />
               </div>
-              <button type="submit" className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">احفظي الخدمة</button>
+              <button type="submit" className="w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">احفظ الخدمة</button>
             </form>
           </div>
         </div>

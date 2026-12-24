@@ -90,7 +90,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/impersonate/:token" element={<SupportAccess />} />
             
-            {/* ✅ مسارات واجهة الزبونات (عامة، بدون حماية) */}
+            {/* ✅ مسارات واجهة الزباين (عامة، بدون حماية) */}
             <Route path="/book/:clinicId" element={<PublicClinicGate><PublicBooking /></PublicClinicGate>} />
             <Route path="/book/:clinicId/service/:serviceId" element={<PublicClinicGate><ServiceDetails /></PublicClinicGate>} />
             <Route path="/book/:clinicId/branch/:branchId" element={<PublicClinicGate><PublicBranch /></PublicClinicGate>} />

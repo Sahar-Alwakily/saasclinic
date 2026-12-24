@@ -40,7 +40,7 @@ function viewStatus(onboarding, otpRequired) {
 const STATUS_AR = {
   connected: { label: 'مربوط', chip: chipMint },
   pending: { label: 'عم ينربط', chip: chipGold },
-  otp: { label: 'بدها رمز', chip: chipGold },
+  otp: { label: 'بده رمز', chip: chipGold },
   idle: { label: 'ما انربط بعد', chip: chipMuted },
 };
 
@@ -87,7 +87,7 @@ const WhatsAppConnectPanel = () => {
   const connect = async () => {
     setError('');
     if (!isAdmin) {
-      setError('بس صاحبة العيادة بتقدر تربط واتساب.');
+      setError('بس صاحب المحل بيقدر يربط واتساب.');
       return;
     }
     setBusy('connect');
@@ -153,7 +153,7 @@ const WhatsAppConnectPanel = () => {
   const submitOtp = async () => {
     setError('');
     if (!session) {
-      setError('اربطي واتساب من جديد قبل ما تكتبي الرمز.');
+      setError('اربط واتساب من جديد قبل ما تكتب الرمز.');
       return;
     }
     setBusy('otp');
@@ -175,10 +175,10 @@ const WhatsAppConnectPanel = () => {
     <section className="max-w-lg rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]">
       <div>
         <div className="flex flex-nowrap items-center justify-between gap-2">
-          <h2 className="truncate text-[15px] font-extrabold text-[#0F172A]">اربطي واتساب</h2>
+          <h2 className="truncate text-[15px] font-extrabold text-[#0F172A]">اربط واتساب</h2>
           <span className={`${statusUi.chip} shrink-0`}>{statusUi.label}</span>
         </div>
-        <p className="mt-1 text-[12px] text-[#5F6F7E]">من هون بتربطي رقم العيادة حتى توصل رسائل التذكير والمتابعة للزبونات.</p>
+        <p className="mt-1 text-[12px] text-[#5F6F7E]">من هون بتربط رقم العيادة حتى توصل رسائل التذكير والمتابعة للزباين.</p>
         {statusKey === 'connected' && (
           <div className="mt-3 rounded-2xl bg-[#F2FAF6] px-3.5 py-3 text-[13px]">
             <p className="font-extrabold" dir="ltr">{onboarding?.displayNumber}</p>
@@ -195,7 +195,7 @@ const WhatsAppConnectPanel = () => {
               <input className={field} dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+9725..." />
             </label>
             <button type="button" disabled={!!busy} onClick={connect} className={primary}>
-              {busy === 'connect' ? 'عم ينربط...' : 'اربطي واتساب'}
+              {busy === 'connect' ? 'عم ينربط...' : 'اربط واتساب'}
             </button>
           </div>
         )}
@@ -211,7 +211,7 @@ const WhatsAppConnectPanel = () => {
               onClick={submitOtp}
               className={primary}
             >
-              {busy === 'otp' ? 'عم يتحقق...' : 'ابعتي الرمز'}
+              {busy === 'otp' ? 'عم يتحقق...' : 'ابعت الرمز'}
             </button>
           </div>
         )}

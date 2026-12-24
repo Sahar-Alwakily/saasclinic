@@ -36,7 +36,7 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
     const key = slotKey(action.branchId, '', action.date, action.time);
     const aptRef = push(ref(database, clinicPath('appointments')));
     const locked = await claimSlot(database, clinicId, key, aptRef.key);
-    if (!locked) return { ok: false, code: 'slot_conflict', answer: 'الساعة محجوزة. اختاري ساعة ثانية.' };
+    if (!locked) return { ok: false, code: 'slot_conflict', answer: 'الساعة محجوزة. اختار ساعة ثانية.' };
     const token = makeToken();
     try {
       await set(aptRef, {
@@ -98,7 +98,7 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       patch.lastName = action.lastName || '';
     }
     await update(ref(database, clinicPath(`customers/${action.id}`)), patch);
-    return { ok: true, answer: 'انحفظ تعديل الزبونة.' };
+    return { ok: true, answer: 'انحفظ تعديل الزبون.' };
   }
   if (action.type === 'deleteCustomer') {
     await remove(ref(database, clinicPath(`customers/${action.id}`)));

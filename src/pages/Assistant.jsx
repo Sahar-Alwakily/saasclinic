@@ -33,18 +33,18 @@ const Assistant = () => {
   const openInbox = inbox.filter((r) => r.status === 'open' || !r.status).length;
 
   const kpis = [
-    { short: 'محادثات', label: 'محادثات الزبونات', value: String(inbox.length), note: openInbox ? `${openInbox} بدها رد` : 'ما في بدها رد', accent: '#059669' },
+    { short: 'محادثات', label: 'محادثات الزباين', value: String(inbox.length), note: openInbox ? `${openInbox} بده رد` : 'ما في بده رد', accent: '#059669' },
     { short: 'هدوء', label: 'ساعات الهدوء', value: `${apt.quietStart}–${apt.quietEnd}`, note: 'ما منبعت فيها رسائل', accent: '#059669' },
-    { short: 'رسائل', label: 'أكثر رسائل بالشهر', value: wb.contactCapPerMonth != null ? String(wb.contactCapPerMonth) : '—', note: 'لكل زبونة بالشهر', accent: '#B45309' },
+    { short: 'رسائل', label: 'أكثر رسائل بالشهر', value: wb.contactCapPerMonth != null ? String(wb.contactCapPerMonth) : '—', note: 'لكل زبون بالشهر', accent: '#B45309' },
   ];
 
   return (
     <div className="mx-auto max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <div className="flex flex-nowrap items-center justify-between gap-2">
-        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">محادثات الزبونات</span>
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">محادثات الزباين</span>
         <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
           <Link to="/appointments/reminders" className={pill}>التذكيرات والقواعد</Link>
-          <Link to="/winback" className={pill}>زبونات غابوا</Link>
+          <Link to="/winback" className={pill}>زباين غابوا</Link>
         </div>
       </div>
 
@@ -76,20 +76,20 @@ const Assistant = () => {
         <article className={`${card} p-4`}>
           <p className="text-[11px] font-bold text-[#5F6F7E]">أكثر رسائل بالشهر</p>
           <p className="mt-2 text-[20px] font-extrabold tabular-nums">{wb.contactCapPerMonth ?? '—'}</p>
-          <Link to="/winback" className="mt-2 inline-block rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">زبونات غابوا</Link>
+          <Link to="/winback" className="mt-2 inline-block rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] transition hover:bg-[#D1FAE5]">زباين غابوا</Link>
         </article>
       </div>
 
       <section className={`${card} p-4`}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[15px] font-extrabold">محادثات الزبونات</h2>
+          <h2 className="text-[15px] font-extrabold">محادثات الزباين</h2>
           <span className="shrink-0 rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]">{inbox.length}</span>
         </div>
-        <p className="mt-1 text-[12px] text-[#5F6F7E]">ردود الزبونات اللي وصلت عالواتساب.</p>
+        <p className="mt-1 text-[12px] text-[#5F6F7E]">ردود الزباين اللي وصلت عالواتساب.</p>
         {inbox.length === 0 ? (
           <div className="px-4 py-10 text-center">
             <p className="text-[14px] font-extrabold">ما في محادثات بعد</p>
-            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">أول ما زبونة ترد عالواتساب، محادثتها بتبين هون.</p>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">أول ما زبون ترد عالواتساب، محادثتها بتبين هون.</p>
           </div>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -102,10 +102,10 @@ const Assistant = () => {
                 <div className="flex flex-wrap items-start justify-between gap-2 ps-1.5">
                   <p className="flex min-w-0 items-center gap-2 font-extrabold">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[12px] font-extrabold text-[#047857]">{(row.name || row.phone || 'ز').trim().charAt(0) || 'ز'}</span>
-                    <span className="truncate">{row.name || row.phone || 'زبونة'}</span>
+                    <span className="truncate">{row.name || row.phone || 'زبون'}</span>
                   </p>
                   {(row.status === 'open' || !row.status) && (
-                    <span className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#047857]">بدها رد</span>
+                    <span className="shrink-0 rounded-full border border-[#C9EEE0] bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#047857]">بده رد</span>
                   )}
                 </div>
                 <p className="mt-1.5 line-clamp-2 ps-1.5 text-[12px] text-[#5F6F7E]">{row.body || row.message || row.preview || 'ما في كلام'}</p>

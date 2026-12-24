@@ -43,7 +43,7 @@ export const WA_REMINDER_EVENTS = [
     label: 'عرض وقت فاضي',
     event: 'waitlist.offer',
     approvalNameSuffix: 'waitlist',
-    defaultBody: 'مرحباً {{1}}، فضي وقت في {{2}} بتاريخ {{3}}. إذا بناسبك وافقي من هون: {{4}}',
+    defaultBody: 'مرحباً {{1}}، فضي وقت في {{2}} بتاريخ {{3}}. إذا بناسبك وافق من هون: {{4}}',
   },
   {
     // Winback is marketing, not utility: own template, MARKETING approval.
@@ -73,7 +73,7 @@ export const SAMPLE_TEMPLATE_VARS = {
 
 export const STATUS_LABELS_AR = {
   draft: 'جديدة',
-  pending: 'ناطرة موافقة',
+  pending: 'ناطر موافقة',
   approved: 'موافق عليها',
   rejected: 'مرفوضة',
   unavailable: 'مو شغالة',
@@ -91,7 +91,7 @@ export function sanitizeApprovalName(clinicId, eventId) {
 
 export function fillTemplateVars({ patientName, clinicName, date, time }) {
   return {
-    1: String(patientName || '').trim() || 'زبونتنا',
+    1: String(patientName || '').trim() || 'زبوننا',
     2: String(clinicName || '').trim() || 'العيادة',
     3: String(date || '').trim() || '—',
     4: String(time || '').trim() || '—',
@@ -155,7 +155,7 @@ export function policyBindingForEvent(eventId, settings) {
       bound: true,
       rule: settings?.autoConfirm
         ? 'بتنبعت لحالها أول ما يتأكد الموعد.'
-        : 'بتنبعت أول ما تأكدي الموعد من المواعيد.',
+        : 'بتنبعت أول ما تأكّد الموعد من المواعيد.',
     };
   }
   if (eventId === 'reminder_24h') {
@@ -163,7 +163,7 @@ export function policyBindingForEvent(eventId, settings) {
       bound: early.length > 0,
       rule: early.length
         ? `بتنبعت ${hoursClause(early)} الموعد.`
-        : 'مو شغالة، ضيفي 24 بقواعد التذكير فوق.',
+        : 'مو شغالة، ضيف 24 بقواعد التذكير فوق.',
     };
   }
   if (eventId === 'reminder_day') {
@@ -171,7 +171,7 @@ export function policyBindingForEvent(eventId, settings) {
       bound: sameDay.length > 0,
       rule: sameDay.length
         ? `بتنبعت ${hoursClause(sameDay)} الموعد، بنفس اليوم.`
-        : 'مو شغالة، ضيفي 3 بقواعد التذكير فوق.',
+        : 'مو شغالة، ضيف 3 بقواعد التذكير فوق.',
     };
   }
   if (eventId === 'cancel') {
@@ -181,13 +181,13 @@ export function policyBindingForEvent(eventId, settings) {
     return { bound: true, rule: 'بتنبعت أول ما يتغير تاريخ الموعد أو ساعته.' };
   }
   if (eventId === 'waitlist') {
-    return { bound: true, rule: 'بتنبعت للزبونة بدون موعد لما يفضى وقت، بعد موافقة واتساب.' };
+    return { bound: true, rule: 'بتنبعت للزبون بدون موعد لما يفضى وقت، بعد موافقة واتساب.' };
   }
   if (eventId === 'followup') {
     return { bound: true, rule: 'بتنبعت بعد الزيارة، وإذا واتساب ما وافقت عليها بتنبعت يدوي.' };
   }
   if (eventId === 'winback') {
-    return { bound: true, rule: 'بتنبعت للزبونات اللي غابوا مع العرض. إذا لسا ما توافق عليها، الرسالة الكاملة بتنبعت يدوي بواتساب.' };
+    return { bound: true, rule: 'بتنبعت للزباين اللي غابوا مع العرض. إذا لسا ما توافق عليها، الرسالة الكاملة بتنبعت يدوي بواتساب.' };
   }
   return { bound: false, rule: '' };
 }

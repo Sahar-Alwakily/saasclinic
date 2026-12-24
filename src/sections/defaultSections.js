@@ -18,7 +18,7 @@ export function createDefaultSections() {
         title: '',
         subtitle: '',
         image: '',
-        ctaText: 'احجزي استشارة البشرة',
+        ctaText: 'احجز استشارة البشرة',
       },
     },
     {
@@ -46,7 +46,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'whyChooseUs',
       visible: true,
-      settings: { title: 'لماذا تختارين محلنا؟', description: '', features: [] },
+      settings: { title: 'لماذا تختار محلنا؟', description: '', features: [] },
     },
     {
       id: newSectionId(),
@@ -74,7 +74,7 @@ export function createDefaultSections() {
         title: 'أسئلة شائعة',
         items: [
           { question: 'كم تستغرق الجلسة؟', answer: 'المدة مكتوبة في صفحة الجلسة، ويُؤكَّد الوقت عند اختيار الموعد.' },
-          { question: 'كيف أحجز؟', answer: 'اختاري الفرع ثم اليوم من جدول دوام المختصة.' },
+          { question: 'كيف أحجز؟', answer: 'اختار الفرع ثم اليوم من جدول دوام المختص.' },
         ],
       },
     },
@@ -88,13 +88,13 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'contact',
       visible: true,
-      settings: { title: 'تواصلي معنا', phone: '', address: '', mapEmbed: '' },
+      settings: { title: 'تواصل معنا', phone: '', address: '', mapEmbed: '' },
     },
     {
       id: newSectionId(),
       type: 'whatsappCta',
       visible: true,
-      settings: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
+      settings: { title: 'احجز عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
     },
   ];
 }

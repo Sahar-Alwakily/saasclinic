@@ -68,7 +68,7 @@ export default function ElegantTheme({
               <a href="#services" onClick={() => setMobileMenu(false)} className="block">الجلسات</a>
               {clinic.showBlog !== false && <a href="#blog" onClick={() => setMobileMenu(false)} className="block">المقالات</a>}
               <a href="#visit" onClick={() => setMobileMenu(false)} className="block">الفروع</a>
-              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full py-3 text-black text-base tracking-widest" style={{ backgroundColor: gold }}>احجزي</button>
+              <button onClick={() => { setMobileMenu(false); onOpenBooking(); }} className="w-full py-3 text-black text-base tracking-widest" style={{ backgroundColor: gold }}>احجز</button>
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function ElegantTheme({
               <p className="mt-6 text-lg leading-relaxed opacity-80 max-w-xl">{copy}</p>
             )}
             <div className="mt-10 flex flex-wrap gap-4">
-              <button onClick={onOpenBooking} className="px-8 py-3.5 text-black font-bold tracking-wide" style={{ backgroundColor: gold }}>احجزي جلسة خاصة</button>
+              <button onClick={onOpenBooking} className="px-8 py-3.5 text-black font-bold tracking-wide" style={{ backgroundColor: gold }}>احجز جلسة خاصة</button>
               <a href="#services" className="px-8 py-3.5 border font-medium" style={{ borderColor: gold, color: gold }}>قائمة الطقوس</a>
             </div>
             {demo && <div className="mt-14 flex gap-10 text-sm">
@@ -124,7 +124,7 @@ export default function ElegantTheme({
       {(clinic?.doctorName || clinic?.doctorBio) && (
         <section className="px-5 pb-24">
           <div className="max-w-5xl mx-auto border p-10 md:p-14" style={{ borderColor: withAlpha(gold, 0.25) }}>
-            <p className="text-xs tracking-[0.4em] uppercase mb-3" style={{ color: gold }}>الأخصائية المقيمة</p>
+            <p className="text-xs tracking-[0.4em] uppercase mb-3" style={{ color: gold }}>الأخصائي المقيمة</p>
             <h2 className="font-display text-5xl mb-4">{clinic.doctorName}</h2>
             <p className="text-sm mb-6" style={{ color: gold }}>{[clinic.degree, clinic.specialty].filter(Boolean).join("  ·  ")}</p>
             <p className="text-lg leading-relaxed opacity-80 max-w-3xl">{clinic.doctorBio}</p>
@@ -156,7 +156,7 @@ export default function ElegantTheme({
                   <span className="font-bold" style={{ color: gold }}>{s.price} ₪</span>
                   <div className="flex gap-4 text-xs tracking-widest">
                     {clinicId && <Link to={`/book/${clinicId}/service/${s.id}`}>التفاصيل</Link>}
-                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجزي</button>
+                    <button type="button" onClick={() => onOpenBooking({ serviceId: s.id })}>احجز</button>
                   </div>
                 </div>
               ))}
@@ -179,7 +179,7 @@ export default function ElegantTheme({
                   <h3 className="font-medium mb-1">{p.title}</h3>
                   <p className="text-sm mb-4" style={{ color: gold }}>{p.price} ₪</p>
                   <button onClick={() => addToCart(setCart, p)} className="text-xs tracking-widest uppercase flex items-center gap-2" style={{ color: gold }}>
-                    <FiPlus /> أضيفي
+                    <FiPlus /> أضف
                   </button>
                 </div>
               ))}
@@ -205,7 +205,7 @@ export default function ElegantTheme({
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-start">
           <div>
             <h2 className="font-display text-5xl mb-6">فروع العيادة</h2>
-            {branches.length === 0 && <p className="opacity-60 text-sm">أضيفي الفروع من مساحة العمل.</p>}
+            {branches.length === 0 && <p className="opacity-60 text-sm">أضف الفروع من مساحة العمل.</p>}
             {branches.map((b) => (
               <Link key={b.id} to={clinicId ? `/book/${clinicId}/branch/${b.id}` : '#'} className="flex gap-3 py-4 border-t" style={{ borderColor: withAlpha(gold, 0.2) }}>
                 <FiMapPin style={{ color: gold }} />
@@ -220,8 +220,8 @@ export default function ElegantTheme({
           <div className="border p-10" style={{ borderColor: gold }}>
             <p className="text-[11px] tracking-[0.35em] uppercase mb-3" style={{ color: gold }}>Private suite</p>
             <p className="font-display text-3xl mb-4">موعد خاص</p>
-            <p className="opacity-70 mb-8">اختاري وقتكِ بهدوء. لا انتظار، ولا زحام — فقط أخصائية وبشرتكِ.</p>
-            <button onClick={onOpenBooking} className="w-full py-4 text-black font-bold" style={{ backgroundColor: gold }}>احجزي الآن</button>
+            <p className="opacity-70 mb-8">اختار وقتك بهدوء. لا انتظار، ولا زحام — فقط أخصائي وبشرتك.</p>
+            <button onClick={onOpenBooking} className="w-full py-4 text-black font-bold" style={{ backgroundColor: gold }}>احجز الآن</button>
           </div>
         </div>
       </section>
@@ -242,7 +242,7 @@ export default function ElegantTheme({
       )}
       <div className="sm:hidden h-20" />
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t" style={{ backgroundColor: withAlpha(bg, 0.95), borderColor: withAlpha(gold, 0.25) }}>
-        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 font-bold text-black" style={{ backgroundColor: gold }}>احجزي موعداً</button>
+        <button type="button" onClick={onOpenBooking} className="w-full py-3.5 font-bold text-black" style={{ backgroundColor: gold }}>احجز موعداً</button>
       </div>
     </div>
   );

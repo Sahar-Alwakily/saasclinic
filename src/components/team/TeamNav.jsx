@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 const TABS = [
   { to: '/team', label: 'نظرة', exact: true },
-  { to: '/staff', label: 'الموظفات' },
+  { to: '/staff', label: 'الموظفين' },
   { to: '/appointments/schedule', label: 'الدوام' },
   { to: '/branches', label: 'الفروع' },
 ];

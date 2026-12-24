@@ -56,17 +56,17 @@ const TemplateCard = ({ ev, rec, clinicName, policy = {}, ruleText, onToggle }) 
         </label>
       </div>
       <div className="rounded-2xl border border-[#C9EEE0] bg-[#ECFDF5] p-3.5 text-[12.5px] leading-relaxed text-[#065F46]" dir="rtl">
-        <p className="mb-1 text-[10.5px] font-extrabold text-[#047857]">هيك بتوصل الزبونة</p>
+        <p className="mb-1 text-[10.5px] font-extrabold text-[#047857]">هيك بتوصل الزبون</p>
         {preview}
       </div>
-      {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">ناطرة موافقة المنصة، ما بتنبعت قبل ما توافق عليها.</p>}
+      {status === 'pending' && <p className="text-[10.5px] text-[#B45309]">بانتظار موافقة المنصة، ما بتنبعت قبل ما توافق عليها.</p>}
       {status === 'rejected' && <p className="text-[10.5px] text-[#DC2626]">المنصة رفضتها{rec.rejectionReason ? `: ${rec.rejectionReason}` : ''}.</p>}
-      {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربطي واتساب.</p>}
+      {status === 'unavailable' && <p className="text-[10.5px] text-[#94A3B8]">مو شغالة عهالرقم. اربط واتساب.</p>}
     </article>
   );
 };
 
-// رسالة الرجوع مكانها صفحة زبونات غابوا، مو التذكيرات والقواعد. بتنبعت بس بعد موافقة واتساب عليها كرسالة تسويقية؛ قبلها الرسالة الكاملة يدوية.
+// رسالة الرجوع مكانها صفحة زباين غابوا، مو التذكيرات والقواعد. بتنبعت بس بعد موافقة واتساب عليها كرسالة تسويقية؛ قبلها الرسالة الكاملة يدوية.
 export const FollowupMessageCard = () => {
   const { clinicPath, clinicId, clinicInfo } = useClinic();
   const [record, setRecord] = useState(null);
@@ -94,7 +94,7 @@ export const FollowupMessageCard = () => {
       ev={ev}
       rec={rec}
       clinicName={clinicInfo?.name}
-      ruleText="هاي الرسالة اللي بتنبعت للزبونات اللي غابوا."
+      ruleText="هاي الرسالة اللي بتنبعت للزباين اللي غابوا."
       onToggle={saveLocal}
     />
   );

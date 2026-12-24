@@ -52,7 +52,7 @@ export default function SectionBranches({ settings = {} }) {
                 className="mt-auto w-full py-2.5 rounded-full text-white text-sm font-bold"
                 style={{ backgroundColor: primaryColor }}
               >
-                احجزي في هذا الفرع
+                احجز في هذا الفرع
               </button>
             </article>
           ))}
@@ -67,7 +67,7 @@ export default function SectionBranches({ settings = {} }) {
         <div className={`md:col-span-1 p-7 border ${skin.radius}`} style={{ backgroundColor: skin.cardBg, borderColor: skin.border }}>
           <h2 className="font-display text-3xl mb-4">{title}</h2>
           <p className="text-sm opacity-70">{places.length === 1 ? 'موقع الحجز' : `${places.length} فروع للحجز`}</p>
-          <button type="button" onClick={() => bookAt(places[0])} className="mt-6 w-full py-3 rounded-full text-white font-bold" style={{ backgroundColor: skin.primaryColor }}>احجزي موعداً</button>
+          <button type="button" onClick={() => bookAt(places[0])} className="mt-6 w-full py-3 rounded-full text-white font-bold" style={{ backgroundColor: skin.primaryColor }}>احجز موعداً</button>
         </div>
         <div className="md:col-span-2 grid gap-4">
           {places.map((place) => (

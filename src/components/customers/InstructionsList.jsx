@@ -81,14 +81,14 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
 
   const inner = (
     <div className="space-y-3" dir="rtl">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوري عالخدمة" className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-sm outline-none transition focus:border-[#059669]" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر عالخدمة" className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-sm outline-none transition focus:border-[#059669]" />
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === 'all' ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>الكل</button>
         {categories.map((c) => (
           <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.name} {services.filter((s) => s.category === c.id).length}</button>
         ))}
       </div>
-      {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">ما في خدمات بعد — ضيفي الخدمة من قسم الخدمات.</p>}
+      {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">ما في خدمات بعد — ضيف الخدمة من قسم الخدمات.</p>}
       {list.map((s) => {
         const ins = instructions[s.title] || {};
         const open = openId === s.id;

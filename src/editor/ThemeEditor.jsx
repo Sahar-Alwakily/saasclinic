@@ -151,7 +151,7 @@ export default function ThemeEditor({ embedded = false }) {
             </div>
           </div>
           {sections.length === 0 ? (
-            <p className="text-xs text-stone-500">لا أقسام — أضيفي قسماً من الزر أعلاه.</p>
+            <p className="text-xs text-stone-500">لا أقسام — أضف قسماً من الزر أعلاه.</p>
           ) : (
             <SortableList
               items={sections}

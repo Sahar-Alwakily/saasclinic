@@ -36,7 +36,7 @@ function SortableRow({ item, selected, onSelect, onToggle, onRemove }) {
       <button
         type="button"
         className="p-2 text-stone-400 cursor-grab active:cursor-grabbing"
-        aria-label="اسحبي للترتيب"
+        aria-label="اسحب للترتيب"
         {...attributes}
         {...listeners}
       >

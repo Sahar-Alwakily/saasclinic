@@ -42,7 +42,7 @@ describe('spokenLocal booking count', () => {
       { role: 'user', text: 'اليوم فيه حجوزات؟' },
       { role: 'assistant', text: 'اليوم ما في حجوزات.' },
     ]);
-    expect(reply.answer).toBe('بكرا في 2 حجز: ناطرة تأكيد 1، ملغي 0.');
+    expect(reply.answer).toBe('بكرا في 2 حجز: ناطر تأكيد 1، ملغي 0.');
     expect(reply.answer).not.toContain('ما فهمت');
   });
 
@@ -55,7 +55,7 @@ describe('spokenLocal booking count', () => {
       { role: 'user', text: 'في ادوار بكرا؟' },
       { role: 'assistant', text: 'بكرا ما في حجوزات.' },
     ]);
-    expect(reply.answer).toBe('بعد بكرا في 1 حجز: ناطرة تأكيد 1، ملغي 0.');
+    expect(reply.answer).toBe('بعد بكرا في 1 حجز: ناطر تأكيد 1، ملغي 0.');
     expect(reply.answer).not.toContain('بكرا ما في');
   });
 
@@ -107,11 +107,11 @@ describe('spokenLocal booking count', () => {
     expect(spokenLocal(live, 'شو الوضع؟').answer).toContain('19');
     expect(spokenLocal(live, 'شو الوضع؟').answer).not.toContain('ما لقطت');
     expect(spokenLocal(live, 'اي يوم فاضي؟').answer).toContain('السبت');
-    expect(spokenLocal(live, 'كم عميلة عندي؟').answer).toContain('2');
+    expect(spokenLocal(live, 'كم زبون عندي؟').answer).toContain('2');
     expect(spokenLocal(live, 'شو الخدمات؟').answer).toContain('ليزر');
     expect(spokenLocal(live, 'كم الدخل؟').answer).toContain('80');
     expect(spokenLocal(live, 'شو سياسة العربون؟').answer).toContain('50');
-    expect(spokenLocal(live, 'شو بتقدر تعملي؟').answer).toContain('دوري على اسم الزبونة');
+    expect(spokenLocal(live, 'شو بتقدر تعملي؟').answer).toContain('دوّر على اسم الزبون');
     const templates = spokenLocal(live, 'وين بروح اشوف قوالب الواتس؟');
     expect(templates.answer).toContain('التذكيرات والقواعد');
     expect(templates.answer).toContain('رسائل الواتساب الجاهزة');

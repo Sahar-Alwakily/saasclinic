@@ -41,7 +41,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
     items.push({
       id: 'today',
       title: `${todayApts.length} موعد اليوم`,
-      detail: todayApts.slice(0, 2).map((a) => `${a.customerName || 'زبونة'} ${a.time || ''}`.trim()).join('، '),
+      detail: todayApts.slice(0, 2).map((a) => `${a.customerName || 'زبون'} ${a.time || ''}`.trim()).join('، '),
       to: '/appointments',
     });
   }
@@ -50,7 +50,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
       items.push({
         id: `inbox-${i.id}`,
         title: i.name || 'رسالة واردة',
-        detail: i.body || i.phone || 'من زبونات غابوا',
+        detail: i.body || i.phone || 'من زباين غابوا',
         to: '/winback',
       });
     });
@@ -59,7 +59,7 @@ function buildNotes({ appointments, inbox, messages, orders, canWinback, canMark
       items.push({
         id: 'failed',
         title: `${failed.length} رسالة فشل إرسالها`,
-        detail: 'من حملات زبونات غابوا',
+        detail: 'من حملات زباين غابوا',
         to: '/winback',
       });
     }

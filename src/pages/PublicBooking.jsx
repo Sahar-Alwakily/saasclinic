@@ -50,7 +50,7 @@ const PublicBooking = () => {
   const { clinicId } = useParams();
   const [searchParams] = useSearchParams();
   const { user: authUser, userMeta: authMeta } = useAuth();
-  // المعاينة قبل النشر لصاحبة العيادة المسجلة بس، مو لأي حدا معه الرابط
+  // المعاينة قبل النشر لصاحب المحل المسجلة بس، مو لأي حدا معه الرابط
   const canPreview = !!authUser && (authMeta?.clinicId === clinicId || authMeta?.role === 'support');
   const isDraft = searchParams.get('draft') === '1' && canPreview;
   const adminPreview = searchParams.get('preview') === '1' && canPreview;
@@ -268,7 +268,7 @@ const PublicBooking = () => {
     }
     const reasons = {
       not_target: 'هالرقم مو من اللي وصلهم العرض، فالخصم ما رح ينحسب على هالحجز.',
-      already_used: 'استعملتي هالعرض قبل، فالخصم ما رح ينحسب كمان مرة.',
+      already_used: 'استعملت هالعرض قبل، فالخصم ما رح ينحسب كمان مرة.',
       service_mismatch: 'العرض على خدمة ثانية، فالخصم ما رح ينحسب على هالخدمة.',
       offer_invalid_or_expired: 'العرض خلص أو مو صالح، فالخصم ما رح ينحسب.',
       campaign_not_active: 'هالحملة مو شغالة هسا، فالخصم ما رح ينحسب.',
@@ -363,7 +363,7 @@ const PublicBooking = () => {
   }, [loading, clinic, services, branches, searchParams]);
 
   const selectedService = services.find((s) => s.id === bookingData.serviceId);
-  // مختصة الخدمة بس إذا لسا بتعمل جلسات؛ غير هيك منرجع لمختصة الفرع
+  // مختص الخدمة بس إذا لسا بيعمل جلسات؛ غير هيك منرجع لمختص الفرع
   const assignedSpecialist = staff.find((u) => u.id === bookingData.specialistId);
   const resolvedSpecialistId = assignedSpecialist?.id
     || staff.find((u) => u.branch === bookingData.branchId && selectedService && (u.category === selectedService.category || u.category === 'all'))?.id
@@ -403,7 +403,7 @@ const PublicBooking = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FBF4F0] text-[#3A2A28] p-6 text-center" dir={dir}>
         <p className="font-display text-4xl mb-3">✦</p>
         <h1 className="text-2xl font-bold mb-2">العيادة متوقفة مؤقتاً</h1>
-        <p className="text-sm opacity-70">الحجز غير متاح حالياً. تواصلي مع العيادة لاحقاً.</p>
+        <p className="text-sm opacity-70">الحجز غير متاح حالياً. تواصل مع العيادة لاحقاً.</p>
       </div>
     );
   }

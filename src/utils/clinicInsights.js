@@ -167,8 +167,8 @@ export function interventionAlerts({
     list.push({
       id: 'pending',
       tone: 'gold',
-      title: `${tasks.pending.length} حجز تحتاج تأكيد الزبونة`,
-      detail: 'الزبونة لم تؤكد الحضور بعد — أرسلي تذكيراً اليوم.',
+      title: `${tasks.pending.length} حجز تحتاج تأكيد الزبون`,
+      detail: 'الزبون لم تؤكد الحضور بعد — أرسل تذكيراً اليوم.',
       to: '/appointments',
     });
   }
@@ -177,7 +177,7 @@ export function interventionAlerts({
       id: 'gaps',
       tone: 'azure',
       title: `${tasks.gaps.length} موعد متاح اليوم`,
-      detail: 'فترات لم تُحجز — يمكن عرضها على زبونات بدون موعد.',
+      detail: 'فترات لم تُحجز — يمكن عرضها على زباين بدون موعد.',
       to: '/appointments/gaps',
     });
   }
@@ -186,8 +186,8 @@ export function interventionAlerts({
     list.push({
       id: 'wait',
       tone: 'mint',
-      title: `${waiting.length} لسا ناطرة مقابل أوقات فاضية اليوم`,
-      detail: 'أول زبونة تقبل العرض تسكر الساعة.',
+      title: `${waiting.length} لسا ناطر مقابل أوقات فاضية اليوم`,
+      detail: 'أول زبون تقبل العرض تسكر الساعة.',
       to: '/appointments/waitlist',
     });
   }
@@ -196,7 +196,7 @@ export function interventionAlerts({
       id: 'failed',
       tone: 'coral',
       title: `${tasks.failed.length} رسالة فشل إرسالها`,
-      detail: 'جربي كمان من زبونات غابوا.',
+      detail: 'جرّب كمان من زباين غابوا.',
       to: '/winback',
     });
   }
@@ -205,7 +205,7 @@ export function interventionAlerts({
       id: 'remind',
       tone: 'lilac',
       title: `${tasks.followups.length} تذكير مستحق`,
-      detail: 'مواعيد مؤكدة أو ناطرة تأكيد دخلت نافذة التذكير.',
+      detail: 'مواعيد مؤكدة أو ناطر تأكيد دخلت نافذة التذكير.',
       to: '/appointments/reminders',
     });
   }
@@ -227,7 +227,7 @@ export function interventionAlerts({
       id: 'drop',
       tone: 'gold',
       title: `الحجوزات أقل ${Math.abs(health.deltas.book)}% عن نفس الأيام من الشهر الماضي`,
-      detail: 'هذا فرق عددي فقط — افتحي المساعد لمعرفة ما تسجّله البيانات.',
+      detail: 'هذا فرق عدّد فقط — افتح المساعد لمعرفة ما تسجّله البيانات.',
       to: '/dashboard',
     });
   }
@@ -244,7 +244,7 @@ export function interventionAlerts({
     list.push({
       id: 'lapsed',
       tone: 'lilac',
-      title: `${inactive.length} زبونة بلا زيارة مسجّلة منذ 90 يوماً`,
+      title: `${inactive.length} زبون بلا زيارة مسجّلة منذ 90 يوماً`,
       detail: 'مرشحات لحملة استرجاع إن كان الرقم غير موقوف.',
       to: '/winback',
     });
@@ -324,13 +324,13 @@ export function occupancyInsights({ appointments = [], schedules = {}, branches 
 
   const tips = [];
   if (sample.length >= 5 && peakDay?.count) {
-    tips.push(`${peakDay.name} أعلى يوم حجزاً في آخر 60 يوماً (${peakDay.count}) — لا تخفّضي الدوام فيه دون مراجعة.`);
+    tips.push(`${peakDay.name} أعلى يوم حجزاً في آخر 60 يوماً (${peakDay.count}) — لا تخفّض الدوام فيه دون مراجعة.`);
   }
   if (sample.length >= 5 && quietDay && quietDay.count < (peakDay?.count || 0)) {
-    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض الأوقات الفاضية على زبونات بدون موعد أو لحملة عودة.`);
+    tips.push(`${quietDay.name} الأهدأ (${quietDay.count}) — أنسب لعرض الأوقات الفاضية على زباين بدون موعد أو لحملة عودة.`);
   }
   if (peakHour?.count) {
-    tips.push(`ساعة ${peakHour.label} الأكثر ازدحاماً (${peakHour.count} حجز) — ثبّتي تأكيداً مبكراً قبلها.`);
+    tips.push(`ساعة ${peakHour.label} الأكثر ازدحاماً (${peakHour.count} حجز) — ثبّت تأكيداً مبكراً قبلها.`);
   }
   if (todayFill != null) {
     tips.push(`امتلاء جدول اليوم ${todayFill}% (${todayBooked} محجوز / ${gapsToday.length} وقت فاضي).`);
@@ -399,7 +399,7 @@ function factLine(health) {
 export function answerFromData(question, { health, tasks, appointments = [], services = [], waitlist = [], occupancy, intent } = {}) {
   const q = String(question || '').trim();
   if (!q && !intent) {
-    return { answer: 'اكتبي سؤالاً عن المواعيد أو الحضور أو الأوقات الفاضية.', facts: [], missing: [] };
+    return { answer: 'اكتب سؤالاً عن المواعيد أو الحضور أو الأوقات الفاضية.', facts: [], missing: [] };
   }
   const curr = health?.curr || {};
   const prev = health?.prev || {};
@@ -448,11 +448,11 @@ export function answerFromData(question, { health, tasks, appointments = [], ser
       ? `الذروة: ${pd?.name || '—'} / ${ph?.label || '—'} (${occupancy.sample} حجز). الأهدأ ${qd?.name || '—'}. امتلاء اليوم ${occupancy.todayFill == null ? '—' : `${occupancy.todayFill}%`}.`
       : 'لا حجوزات كافية في آخر 60 يوماً لحساب الازدحام.';
   } else if (kind === 'gap') {
-    answer = `أوقات فاضية اليوم: ${t.gaps.length}. لسا ناطرة: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
+    answer = `أوقات فاضية اليوم: ${t.gaps.length}. لسا ناطر: ${(waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length}.`;
   } else if (kind === 'today') {
-    answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد الزبونة، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
+    answer = `يحتاج تدخلاً اليوم: ${t.pending.length} بحاجة لتأكيد الزبون، ${t.gaps.length} موعد متاح، ${t.followups.length} تذكير، ${t.failed.length} رسالة فاشلة، ${t.noshowToday.length} غياب اليوم بلا متابعة.`;
   } else if (kind === 'book') {
-    answer = `حجوزات الفترة الحالية ${curr.total || 0} (مؤكد ${curr.confirmed || 0}، ناطرة تأكيد ${curr.pending || 0}، ملغي ${curr.cancelled || 0}).`;
+    answer = `حجوزات الفترة الحالية ${curr.total || 0} (مؤكد ${curr.confirmed || 0}، ناطر تأكيد ${curr.pending || 0}، ملغي ${curr.cancelled || 0}).`;
   } else {
     answer = `حجوزات ${curr.total || 0} · حضور ${curr.attendRate == null ? '—' : `${curr.attendRate}%`}.`;
   }

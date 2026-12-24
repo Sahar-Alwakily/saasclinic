@@ -14,7 +14,7 @@ export const DEFAULT_MESSAGING = {
   autoReply: {
     enabled: false,
     greeting: '',
-    fallback: 'للحجز راجعي الرابط أو انتظري رد العيادة خلال ساعات العمل.',
+    fallback: 'للحجز راجع الرابط أو انتظر رد العيادة خلال ساعات العمل.',
     quietStart: 21,
     quietEnd: 9,
   },

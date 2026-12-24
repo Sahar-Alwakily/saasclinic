@@ -174,7 +174,7 @@ export function buildJourneys({ customers = [], appointments = [], services = []
         customerId: null,
         firstName: nameBits.firstName || '',
         lastName: nameBits.lastName || '',
-        displayName: [nameBits.firstName, nameBits.lastName].filter(Boolean).join(' ') || nameBits.fullName || 'زبونة',
+        displayName: [nameBits.firstName, nameBits.lastName].filter(Boolean).join(' ') || nameBits.fullName || 'زبون',
         doNotContact: false,
         winbackOptOut: false,
         visits: [],

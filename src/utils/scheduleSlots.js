@@ -93,7 +93,7 @@ export function slotsForBooking(schedules, branchId, specialistId, dateStr, aptS
   const schedule = (key && map[key]) || null;
   if (!schedule) return { slots: [], closed: false, missing: true };
   if (isStaffHoliday(dateStr, schedule)) {
-    return { slots: [], closed: true, missing: false, holiday: 'staff', dayName: 'عطلة الموظفة' };
+    return { slots: [], closed: true, missing: false, holiday: 'staff', dayName: 'عطلة الموظف' };
   }
 
   const dayIdx = new Date(`${dateStr}T12:00:00`).getDay();

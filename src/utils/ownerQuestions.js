@@ -17,10 +17,10 @@ export function ownerKind(question) {
   if (/يوم فاضي|ايام فاضيه|وين فاضي|اي يوم فاضي/.test(n)) return 'quiet';
   if (/الاسبوع/.test(n) && /حجز|موعد|كيف|وضع|فاض|شغل/.test(n)) return 'weekScan';
   if (findPlace(n) && (/وين|كيف اوصل|من وين|بروح|بفتح|الاقي|مكان/.test(n) || /قوالب|قالب/.test(n)) && !/بكرا|بكره|اليوم|كم|عدد|فيه|جاي/.test(n)) return 'where';
-  if (/كم عميل|كم زبون|عدد العميل|عدد الزبون|بلا جلس|بدون جلس|ما عندها جلس|ما الهم جلس/.test(n)) return 'roster';
+  if (/كم عميل|كم زبون|عدد العميل|عدد الزبون|بلا جلس|بدون جلس|ما عندها جلس|ما عنده جلس|ما الهم جلس/.test(n)) return 'roster';
   if (/شو الخدمات|الخدمات|كم خدمه|اسماء الخدمات/.test(n)) return 'setup';
   if (/الفروع|كم فرع|شو الفروع|اي الفروع/.test(n)) return 'setup';
-  if (/شو بتقدر|شو بتعرف|ساعديني|كيف اضيف|كيف الغي|كيف ادور|شو اسال/.test(n)) return 'guide';
+  if (/شو بتقدر|شو بتعرف|ساعدني|كيف اضيف|كيف الغي|كيف ادور|شو اسال/.test(n)) return 'guide';
   if (/شو الوضع|كيف العياده|اخبار|شو الاخبار|لازم اعمل|اولويه|شو الشغل/.test(n)) return 'pulse';
   if (/اكثر خدمه|الخدمه الاكثر|انشط خدمه/.test(n)) return 'busyService';
   if (/منتج|اسعار/.test(n) && !/طلب/.test(n)) return 'shop';
@@ -32,22 +32,22 @@ const PLACES = [
   { keys: ['قوالب الواتس', 'قوالب واتس', 'قالب واتس', 'قالب تذكير', 'قوالب تذكير', 'قوالب الرسائل'], path: '/appointments/reminders', label: 'التذكيرات', trail: 'المواعيد ← التذكيرات والقواعد', note: 'الرسائل آخر الصفحة، عنوانها «رسائل الواتساب الجاهزة»، تحت قواعد التذكير.' },
   { keys: ['ربط الواتس', 'اربط الواتس', 'رقم الواتس', 'توصيل واتس', 'اعدادات الواتس'], path: '/settings?tab=whatsapp', label: 'واتساب', trail: 'الإعدادات ← واتساب', note: 'هون الربط والرقم. نصوص القوالب مو هون.' },
   { keys: ['واتس', 'واتساب'], path: '/settings?tab=whatsapp', label: 'واتساب', trail: 'الإعدادات ← واتساب', note: 'هون الربط والرقم. إذا قصدك نصوص الرسائل: المواعيد ← التذكيرات والقواعد، آخر الصفحة.' },
-  { keys: ['زبونات بدون موعد', 'بدون موعد', 'قائمة الانتظار', 'لائحة الانتظار', 'طابور الانتظار'], path: '/appointments/waitlist', label: 'زبونات بدون موعد', trail: 'المواعيد ← زبونات بدون موعد', note: '' },
+  { keys: ['زباين بدون موعد', 'زبونات بدون موعد', 'بدون موعد', 'قائمة الانتظار', 'لائحة الانتظار', 'طابور الانتظار'], path: '/appointments/waitlist', label: 'زباين بدون موعد', trail: 'المواعيد ← زباين بدون موعد', note: '' },
   { keys: ['المواعيد المتاحه', 'الساعات الفاضي', 'اوقات فاضيه', 'الأوقات الفاضية', 'وقت فاضي'], path: '/appointments/gaps', label: 'أوقات فاضية', trail: 'المواعيد ← أوقات فاضية', note: '' },
   { keys: ['دوام الموظف', 'جدول الدوام'], path: '/appointments/schedule', label: 'الدوام', trail: 'الفريق والفروع ← دوام الموظفين', note: '' },
-  { keys: ['حضور الموظفات', 'حضور العاملات'], path: '/appointments/attendance', label: 'الحضور', trail: 'المواعيد ← الحضور', note: '' },
+  { keys: ['حضور الموظفين', 'حضور الموظفات', 'حضور العاملين', 'حضور العاملات'], path: '/appointments/attendance', label: 'الحضور', trail: 'المواعيد ← الحضور', note: '' },
   { keys: ['قوانين الموقع', 'القوانين', 'سياسات الموقع', 'سياسه الموقع'], path: '/website?tab=policies', label: 'القوانين', trail: 'موقع العيادة ← القوانين', note: '' },
   { keys: ['المدونه', 'المقالات'], path: '/website?tab=blog', label: 'المقالات', trail: 'موقع العيادة ← المقالات', note: '' },
   { keys: ['طلبيات', 'طلبات المنتجات'], path: '/products?tab=orders', label: 'الطلبيات', trail: 'المنتجات ← الطلبيات', note: '' },
   { keys: ['التقارير', 'تقرير'], path: '/reports', label: 'التقارير', trail: 'التقارير', note: 'من مجموعة الإعدادات بالقائمة.' },
-  { keys: ['الموظفات', 'الفريق'], path: '/staff', label: 'الموظفات', trail: 'الفريق والفروع ← الموظفات', note: '' },
+  { keys: ['الموظفين', 'الموظفات', 'الفريق'], path: '/staff', label: 'الموظفين', trail: 'الفريق والفروع ← الموظفين', note: '' },
   { keys: ['الفروع'], path: '/branches', label: 'الفروع', trail: 'الفريق والفروع ← الفروع والجداول', note: '' },
   { keys: ['الاشتراك', 'المدفوعات', 'الباقه'], path: '/billing', label: 'المدفوعات', trail: 'المدفوعات', note: '' },
   { keys: ['جيميناي', 'التكاملات', 'حسابات التواصل'], path: '/settings?tab=integrations', label: 'حسابات التواصل', trail: 'الإعدادات ← حسابات التواصل', note: '' },
-  { keys: ['زبونات غابوا', 'غابوا', 'استرجاع العميلات', 'استرجاع الزبونات'], path: '/winback', label: 'زبونات غابوا', trail: 'زبونات غابوا', note: '' },
+  { keys: ['زباين غابوا', 'زبونات غابوا', 'غابوا', 'استرجاع العميلات', 'استرجاع الزبونات', 'استرجاع الزباين'], path: '/winback', label: 'زباين غابوا', trail: 'زباين غابوا', note: '' },
   { keys: ['موقع العياده', 'صفحه الحجز'], path: '/website', label: 'الموقع', trail: 'موقع العيادة ← معلومات الموقع', note: '' },
   { keys: ['الحجوزات', 'التقويم'], path: '/appointments', label: 'الحجوزات', trail: 'المواعيد ← الحجوزات', note: '' },
-  { keys: ['الزبونات', 'ملفات الزبونات', 'العميلات', 'ملفات العميلات'], path: '/customers', label: 'الزبونات', trail: 'الزبونات ← كل الزبونات', note: '' },
+  { keys: ['الزباين', 'الزبونات', 'ملفات الزباين', 'ملفات الزبونات', 'العميلات', 'ملفات العميلات'], path: '/customers', label: 'الزباين', trail: 'الزباين ← كل الزباين', note: '' },
   { keys: ['الخدمات'], path: '/services', label: 'الخدمات', trail: 'الخدمات', note: '' },
   { keys: ['المنتجات', 'الكتالوج'], path: '/products', label: 'المنتجات', trail: 'المنتجات ← الكتالوج', note: '' },
 ];
@@ -111,10 +111,10 @@ export function answerOwner(brief, question) {
 
   if (kind === 'pageDelete') {
     return {
-      answer: 'حذف الخدمة والفرع والموظفة والجلسة والعلاج من الصفحة نفسها. من الشات ينحذف ملف الزبونة والمنتج والمقال، وينلغى الطلب أو حجز اليوم.',
+      answer: 'حذف الخدمة والفرع والموظف والجلسة والعلاج من الصفحة نفسها. من الشات ينحذف ملف الزبون والمنتج والمقال، وينلغى الطلب أو حجز اليوم.',
       links: [
         { path: '/services', label: 'الخدمات' },
-        { path: '/customers', label: 'الزبونات' },
+        { path: '/customers', label: 'الزباين' },
       ],
     };
   }
@@ -127,7 +127,7 @@ export function answerOwner(brief, question) {
       return { answer: 'القوانين أربع: الخصوصية، الاسترجاع، الحجوزات، والعربون.', links: [{ path: '/website?tab=policies', label: 'القوانين' }] };
     }
     return {
-      answer: text ? `${hit[2]}: ${text.slice(0, 280)}` : `${hit[2]} فاضية. اكتبي النص من قوانين الموقع.`,
+      answer: text ? `${hit[2]}: ${text.slice(0, 280)}` : `${hit[2]} فاضية. اكتب النص من قوانين الموقع.`,
       links: [{ path: '/website?tab=policies', label: 'القوانين' }],
     };
   }
@@ -142,7 +142,7 @@ export function answerOwner(brief, question) {
     const first = rows[0];
     return {
       answer: first
-        ? `أقرب حجز ${first.date} الساعة ${first.time || '—'} · ${first.name || 'زبونة'}${first.service ? ` · ${first.service}` : ''}.`
+        ? `أقرب حجز ${first.date} الساعة ${first.time || '—'} · ${first.name || 'زبون'}${first.service ? ` · ${first.service}` : ''}.`
         : 'ما في حجز مفتوح جاي.',
       links: calendar,
     };
@@ -174,17 +174,17 @@ export function answerOwner(brief, question) {
     const people = brief.people || [];
     const n = foldAr(question);
     const empty = people.filter((person) => !(person.sessions || []).length);
-    if (/بلا جلس|بدون جلس|ما عندها جلس|ما الهم جلس/.test(n)) {
+    if (/بلا جلس|بدون جلس|ما عندها جلس|ما عنده جلس|ما الهم جلس/.test(n)) {
       return {
         answer: empty.length
           ? `بلا جلسات مختومة: ${empty.slice(0, 8).map((person) => person.name).join('، ')}.`
-          : 'كل الزبونات عندهن جلسة مختومة.',
-        links: [{ path: '/customers', label: 'الزبونات' }],
+          : 'كل الزباين عندهم جلسة مختومة.',
+        links: [{ path: '/customers', label: 'الزباين' }],
       };
     }
     return {
-      answer: `عندك ${people.length} زبونة.`,
-      links: [{ path: '/customers', label: 'الزبونات' }],
+      answer: `عندك ${people.length} زبون.`,
+      links: [{ path: '/customers', label: 'الزباين' }],
     };
   }
 
@@ -209,11 +209,11 @@ export function answerOwner(brief, question) {
       answer: [
         'احكي عادي ومن السجل:',
         'مين جاي اليوم، أو يوم الأحد، أو أقرب موعد.',
-        'دوري على اسم الزبونة، أو رقمها.',
-        'اضيفي زبونة الاسم رقم 05…',
-        'اضيفي حجز لاسم يوم الأحد الساعة 4 خدمة ليزر.',
+        'دوّر على اسم الزبون، أو رقمه.',
+        'ضيف زبون الاسم رقم 05…',
+        'ضيف حجز لاسم يوم الأحد الساعة 4 خدمة ليزر.',
         'الغي حجز الاسم، أو الغي الحجوزات يوم الأحد.',
-        'عدلي رقمها، سعر المنتج، أو خدمة الحجز.',
+        'عدّل رقمه، سعر المنتج، أو خدمة الحجز.',
         'التقرير، الطلبات، شو الوضع.',
       ].join('\n'),
       links: [{ path: '/dashboard', label: 'الرئيسية' }],
@@ -224,7 +224,7 @@ export function answerOwner(brief, question) {
     const today = brief.todayBookings || {};
     const tasks = brief.tasks || {};
     const { open, sum } = money(brief.orders);
-    const lines = [`اليوم ${today.total || 0} حجز، ناطرة تأكيد ${today.pending || (tasks.pending || []).length}.`];
+    const lines = [`اليوم ${today.total || 0} حجز، ناطر تأكيد ${today.pending || (tasks.pending || []).length}.`];
     if ((tasks.gaps || []).length) lines.push(`فاضي اليوم ${(tasks.gaps || []).length} ساعة.`);
     if (brief.waiting) lines.push(`بالانتظار ${brief.waiting}.`);
     if ((tasks.noshowToday || []).length) lines.push(`غياب اليوم ${tasks.noshowToday.length}.`);

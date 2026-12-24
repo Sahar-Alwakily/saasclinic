@@ -77,10 +77,10 @@ function PoliciesEditor({ clinicInfo, aptSettings, editing, form, saving, isAdmi
         <div className="flex flex-nowrap items-start justify-between gap-2">
           <div>
             <h2 className="text-[15px] font-extrabold">قوانين الموقع</h2>
-            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">بتطلع للزبونة تحت بالموقع، وبتوافق عليها قبل ما تحجز.</p>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">بتطلع للزبون تحت بالموقع، وبتوافق عليها قبل ما يحجز.</p>
           </div>
           {isAdmin && (
-            <button type="button" onClick={onEdit} className={ghost}>عدلي القوانين</button>
+            <button type="button" onClick={onEdit} className={ghost}>عدّل القوانين</button>
           )}
         </div>
         <dl className="mt-4 space-y-3">
@@ -92,7 +92,7 @@ function PoliciesEditor({ clinicInfo, aptSettings, editing, form, saving, isAdmi
                 <dt className="text-[11px] font-bold text-[#5F6F7E]">{item.label}</dt>
                 <dd className={`mt-1 whitespace-pre-wrap text-[13px] ${shown ? 'text-[#0F172A]' : 'font-bold text-[#B45309]'}`}>{shown || 'ما في كلام بعد'}</dd>
                 {!saved && shown && (
-                  <p className="mt-1 text-[11px] text-[#B45309]">هالكلام من قواعد المواعيد. احفظيه هون عشان يصير من الموقع.</p>
+                  <p className="mt-1 text-[11px] text-[#B45309]">هالكلام من قواعد المواعيد. احفظه هون عشان يصير من الموقع.</p>
                 )}
               </div>
             );
@@ -121,7 +121,7 @@ function PoliciesEditor({ clinicInfo, aptSettings, editing, form, saving, isAdmi
         </label>
       ))}
       <button type="button" onClick={onSave} disabled={saving || !isAdmin} className={`${primary} w-full justify-center disabled:opacity-60`}>
-        {saving ? 'عم ينحفظ...' : 'احفظي القوانين'}
+        {saving ? 'عم ينحفظ...' : 'احفظ القوانين'}
       </button>
     </section>
   );
@@ -167,7 +167,7 @@ const Website = () => {
 
   const patchInfo = async (partial) => {
     if (!isAdmin || !clinicPath) {
-      toast.error('التعديل لصاحبة العيادة بس');
+      toast.error('التعديل لصاحب المحل بس');
       return false;
     }
     setSaving(true);
@@ -176,7 +176,7 @@ const Website = () => {
       toast.success('تسجل');
       return true;
     } catch {
-      toast.error('ما انحفظ، جربي مرة ثانية');
+      toast.error('ما انحفظ، جرّب مرة ثانية');
       return false;
     } finally {
       setSaving(false);
@@ -222,13 +222,13 @@ const Website = () => {
 
   const togglePublish = async () => {
     if (!isAdmin || !clinicId) {
-      toast.error('النشر لصاحبة العيادة بس');
+      toast.error('النشر لصاحب المحل بس');
       return;
     }
     const next = !site.websitePublished;
     if (next && site.missingCount > 0) {
       const missingList = site.missing.map((c) => `• ${c.label}`).join('\n');
-      if (!window.confirm(`لسا ناقص موقعك:\n${missingList}\n\nتنشريه هيك؟`)) return;
+      if (!window.confirm(`لسا ناقص موقعك:\n${missingList}\n\nتنشره هيك؟`)) return;
     }
     setSaving(true);
     try {
@@ -237,9 +237,9 @@ const Website = () => {
         [`clinics/${clinicId}/info/websitePublished`]: next,
         [`meta/clinics/${clinicId}/websitePublished`]: next,
       });
-      toast.success(next ? 'اننشر موقعك' : 'تخفى موقعك عن الزبونات');
+      toast.success(next ? 'اننشر موقعك' : 'تخفى موقعك عن الزباين');
     } catch {
-      toast.error('ما انحفظ، جربي مرة ثانية');
+      toast.error('ما انحفظ، جرّب مرة ثانية');
     } finally {
       setSaving(false);
     }
@@ -258,7 +258,7 @@ const Website = () => {
   const savePost = async (e) => {
     e.preventDefault();
     if (!isAdmin || !clinicPath) return;
-    if (!blogForm.title.trim() || !blogForm.content.trim()) return toast.error('اكتبي العنوان والكلام');
+    if (!blogForm.title.trim() || !blogForm.content.trim()) return toast.error('اكتب العنوان والكلام');
     const payload = {
       title: blogForm.title.trim(),
       content: blogForm.content.trim(),
@@ -276,17 +276,17 @@ const Website = () => {
       setEditingPost(null);
       setBlogForm(emptyPost);
     } catch {
-      toast.error('ما انحفظ، جربي مرة ثانية');
+      toast.error('ما انحفظ، جرّب مرة ثانية');
     }
   };
 
   const deletePost = async (id) => {
-    if (!isAdmin || !window.confirm('تحذفي هالمقال؟')) return;
+    if (!isAdmin || !window.confirm('تحذف هالمقال؟')) return;
     try {
       await remove(ref(database, clinicPath(`blog/${id}`)));
       toast.success('انحذف');
     } catch {
-      toast.error('ما انحذف، جربي مرة ثانية');
+      toast.error('ما انحذف، جرّب مرة ثانية');
     }
   };
 
@@ -318,9 +318,9 @@ const Website = () => {
         <span className="inline-flex min-w-0 items-center truncate whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">{clinicInfo?.name || 'موقع العيادة'}</span>
         <div className="ms-auto flex shrink-0 flex-nowrap gap-1.5 sm:gap-2">
           {site.url && (
-            <button type="button" onClick={copyUrl} className={ghost}><FaCopy className="text-[11px]" /> انسخي الرابط</button>
+            <button type="button" onClick={copyUrl} className={ghost}><FaCopy className="text-[11px]" /> انسخ الرابط</button>
           )}
-          <a href={site.websitePublished ? (site.url || `/book/${clinicId}`) : `/book/${clinicId}?preview=1`} target="_blank" rel="noreferrer" className={primary}>{site.websitePublished ? 'افتحي الموقع' : 'عايني الموقع'}</a>
+          <a href={site.websitePublished ? (site.url || `/book/${clinicId}`) : `/book/${clinicId}?preview=1`} target="_blank" rel="noreferrer" className={primary}>{site.websitePublished ? 'افتح الموقع' : 'عاين الموقع'}</a>
         </div>
       </header>
 
@@ -352,19 +352,19 @@ const Website = () => {
                 <h2 className="text-[15px] font-extrabold">{site.websitePublished ? 'موقعك منشور' : 'موقعك مو منشور بعد'}</h2>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-[#5F6F7E]">
                   {site.websitePublished
-                    ? 'زبوناتك بيقدروا يفتحوه ويحجزوا منه.'
-                    : 'بس إنتِ بتشوفيه بالمعاينة. انشريه بس تجهزي.'}
+                    ? 'زباينك بيقدروا يفتحوه ويحجزوا منه.'
+                    : 'بس إنتِ بتشوفه بالمعاينة. انشره بس تجهز.'}
                   {' '}جاهزية الموقع {site.ready} من {site.total}
                   {site.missingCount ? `، وناقصه ${site.missingCount} ${site.missingCount === 1 ? 'شغلة' : 'شغلات'}.` : '، وكل شي جاهز.'}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="text-[12px] font-bold text-[#334155]">انشري الموقع</span>
+                <span className="text-[12px] font-bold text-[#334155]">انشر الموقع</span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={site.websitePublished}
-                  aria-label="انشري الموقع"
+                  aria-label="انشر الموقع"
                   disabled={saving || !isAdmin}
                   onClick={togglePublish}
                   className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${site.websitePublished ? 'bg-[#059669]' : 'bg-[#DCEBE2]'}`}
@@ -397,7 +397,7 @@ const Website = () => {
                   ) : (
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="rounded-full border border-[#F6E4C4] bg-[#FFFBEB] px-2 py-0.5 text-[10.5px] font-bold text-[#B45309]">ناقص</span>
-                      <Link to={c.to} className="whitespace-nowrap rounded-full bg-[#059669] px-2.5 py-1 text-[10.5px] font-bold text-white transition hover:bg-[#047857]">صلحيها</Link>
+                      <Link to={c.to} className="whitespace-nowrap rounded-full bg-[#059669] px-2.5 py-1 text-[10.5px] font-bold text-white transition hover:bg-[#047857]">صلّحها</Link>
                     </span>
                   )}
                 </div>
@@ -408,12 +408,12 @@ const Website = () => {
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <Link to="/products" className={`${card} min-w-0 p-3.5 transition hover:border-[#059669] sm:p-4`}>
               <p className="text-[13px] font-extrabold">المنتجات والطلبيات</p>
-              <p className="mt-1 hidden text-[12px] text-[#5F6F7E] sm:block">منتجاتك وطلبيات الزبونات.</p>
+              <p className="mt-1 hidden text-[12px] text-[#5F6F7E] sm:block">منتجاتك وطلبيات الزباين.</p>
               <p className="mt-3 text-[12px]"><span className="text-[#5F6F7E]">العدد </span><span className="font-bold">{products.length} منتج</span></p>
             </Link>
             <Link to="/services" className={`${card} min-w-0 p-3.5 transition hover:border-[#059669] sm:p-4`}>
               <p className="text-[13px] font-extrabold">خدمات الموقع</p>
-              <p className="mt-1 hidden text-[12px] text-[#5F6F7E] sm:block">خدماتك اللي بتطلع للزبونات.</p>
+              <p className="mt-1 hidden text-[12px] text-[#5F6F7E] sm:block">خدماتك اللي بتطلع للزباين.</p>
               <p className="mt-3 text-[12px]"><span className="text-[#5F6F7E]">العدد </span><span className="font-bold">{services.length} خدمة</span></p>
             </Link>
           </div>
@@ -421,7 +421,7 @@ const Website = () => {
           <section className={`${card} p-4 sm:p-5`}>
             <div className="mb-3 flex flex-nowrap items-center justify-between gap-2">
               <h2 className="text-[15px] font-extrabold">خدماتك بالموقع</h2>
-              <Link to="/services" className="shrink-0 whitespace-nowrap text-[12px] font-bold text-[#047857]">عدلي الخدمات</Link>
+              <Link to="/services" className="shrink-0 whitespace-nowrap text-[12px] font-bold text-[#047857]">عدّل الخدمات</Link>
             </div>
             {site.services.length === 0 ? (
               <p className="py-6 text-center text-[13px] text-[#5F6F7E]">ما في خدمات بعد.</p>
@@ -438,7 +438,7 @@ const Website = () => {
                       </p>
                     </div>
                     {clinicId && (
-                      <a href={`/book/${clinicId}/service/${s.id}`} target="_blank" rel="noreferrer" className="shrink-0 whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-1.5 text-[11px] font-bold text-[#047857] transition hover:border-[#059669] sm:text-[11.5px]">شوفيها بالموقع</a>
+                      <a href={`/book/${clinicId}/service/${s.id}`} target="_blank" rel="noreferrer" className="shrink-0 whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-1.5 text-[11px] font-bold text-[#047857] transition hover:border-[#059669] sm:text-[11.5px]">شوفها بالموقع</a>
                     )}
                   </div>
                 ))}
@@ -452,7 +452,7 @@ const Website = () => {
         <section className={`${card} space-y-5 p-4 sm:p-5`}>
           <div>
             <h2 className="text-[15px] font-extrabold">شكل موقعك</h2>
-            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">اختاري الشكل والألوان والكلام، وشوفي النتيجة جنبك قبل ما تنشري.</p>
+            <p className="mt-1 text-[12.5px] text-[#5F6F7E]">اختار الشكل والألوان والكلام، وشوف النتيجة جنبك قبل ما تنشر.</p>
           </div>
 
           {!shapeForm ? (
@@ -524,7 +524,7 @@ const Website = () => {
                 </label>
                 <label className="block min-w-0">
                   <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">تخصصك (اختياري)</span>
-                  <input type="text" value={shapeForm.specialty} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, specialty: e.target.value }))} className={field} placeholder="مثال: أخصائية بشرة" />
+                  <input type="text" value={shapeForm.specialty} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, specialty: e.target.value }))} className={field} placeholder="مثال: أخصائي بشرة" />
                 </label>
               </div>
 
@@ -535,10 +535,10 @@ const Website = () => {
 
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={saving || !isAdmin} onClick={saveShape} className={`${primary} flex-1 justify-center disabled:opacity-60`}>
-                  {saving ? 'عم ينحفظ...' : 'احفظي الشكل'}
+                  {saving ? 'عم ينحفظ...' : 'احفظ الشكل'}
                 </button>
                 <a href={`/book/${clinicId}?preview=1`} target="_blank" rel="noreferrer" className={`${ghost} justify-center`}>
-                  عايني الموقع
+                  عاين الموقع
                 </a>
               </div>
             </>
@@ -600,7 +600,7 @@ const Website = () => {
           {blog.length === 0 ? (
             <div className={`${card} px-4 py-12 text-center`}>
               <h3 className="text-[15px] font-extrabold">ما في مقالات بعد</h3>
-              <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيفي مقال إذا بدك مقالات بموقعك. مو إجباري.</p>
+              <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيف مقال إذا بدك مقالات بموقعك. مو إجباري.</p>
             </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -650,7 +650,7 @@ const Website = () => {
               <input required value={blogForm.title} onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })} className={field} placeholder="عنوان المقال" />
               <input type="url" value={blogForm.imageUrl} onChange={(e) => setBlogForm({ ...blogForm, imageUrl: e.target.value })} className={field} placeholder="رابط الصورة (إذا بدك)" dir="ltr" />
               <textarea required rows={6} value={blogForm.content} onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })} className={`${field} resize-none`} placeholder="كلام المقال" />
-              <button type="submit" className={`${primary} w-full justify-center`}>احفظي المقال</button>
+              <button type="submit" className={`${primary} w-full justify-center`}>احفظ المقال</button>
             </div>
           </form>
         </div>

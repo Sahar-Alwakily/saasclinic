@@ -67,7 +67,7 @@ const Branches = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.phone) return toast.error('اكتبي اسم الفرع وتلفونه');
+    if (!form.name || !form.phone) return toast.error('اكتب اسم الفرع وتلفونه');
     if (!editingId && !isSupport && !withinBranchLimit(clinicInfo, branches.length, planConfig)) {
       return toast.error(`باقتك بتسمح بـ ${Number.isFinite(plan?.maxBranches) ? plan.maxBranches : '—'} فروع بس`);
     }
@@ -92,19 +92,19 @@ const Branches = () => {
       setEditingId(null);
       setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
     } catch {
-      toast.error(editingId ? 'ما تسجل الفرع، جربي مرة ثانية' : 'ما انضاف الفرع، جربي مرة ثانية');
+      toast.error(editingId ? 'ما تسجل الفرع، جرّب مرة ثانية' : 'ما انضاف الفرع، جرّب مرة ثانية');
     }
   };
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
-    if (!window.confirm('متأكدة بدك تحذفي هالفرع؟')) return;
+    if (!window.confirm('متأكد بدك تحذف هالفرع؟')) return;
 
     try {
       await remove(ref(database, clinicPath(`branches/${id}`)));
       toast.success('انحذف الفرع');
     } catch {
-      toast.error('ما انحذف الفرع، جربي مرة ثانية');
+      toast.error('ما انحذف الفرع، جرّب مرة ثانية');
     }
   };
 
@@ -128,7 +128,7 @@ const Branches = () => {
             type="button"
             onClick={() => {
               if (!isSupport && !withinBranchLimit(clinicInfo, branches.length, planConfig)) {
-                return toast.error('وصلتي حد الفروع بباقتك');
+                return toast.error('وصلت حد الفروع بباقتك');
               }
               openAdd();
             }}
@@ -158,7 +158,7 @@ const Branches = () => {
       {branches.length === 0 ? (
         <div className={`${card} px-4 py-12 text-center`}>
           <h3 className="text-[15px] font-extrabold">ما في فروع بعد</h3>
-          <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيفي أول فرع وحطي الموظفات عليه.</p>
+          <p className="mt-1 text-[12.5px] text-[#5F6F7E]">ضيف أول فرع وحط الموظفين عليه.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -184,7 +184,7 @@ const Branches = () => {
                     type="button"
                     onClick={() => openEdit(branch)}
                     className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#047857] transition hover:border-[#059669]"
-                    aria-label={`عدلي ${branch.name}`}
+                    aria-label={`عدّل ${branch.name}`}
                   >
                     <FaPen className="text-[11px]" />
                   </button>
@@ -216,12 +216,12 @@ const Branches = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden ${card}`} dir="rtl">
             <div className="flex shrink-0 items-center justify-between border-b border-[#DCEBE2] px-5 py-4">
-              <h3 className="text-[16px] font-extrabold">{editingId ? 'عدلي فرعك' : 'فرع جديد'}</h3>
+              <h3 className="text-[16px] font-extrabold">{editingId ? 'عدّل فرعك' : 'فرع جديد'}</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
                 className="grid h-8 w-8 place-items-center rounded-full border border-[#DCEBE2] bg-[#F2FAF6] text-[#5F6F7E]"
-                aria-label="سكّري"
+                aria-label="سكّر"
               >
                 <FaTimes className="text-[11px]" />
               </button>
@@ -245,7 +245,7 @@ const Branches = () => {
               </label>
 
               <button type="submit" className="mt-1 w-full rounded-full bg-[#059669] py-2.5 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">
-                {editingId ? 'احفظي التعديل' : 'احفظي الفرع'}
+                {editingId ? 'احفظ التعديل' : 'احفظ الفرع'}
               </button>
             </form>
           </div>

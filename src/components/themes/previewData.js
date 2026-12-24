@@ -1,11 +1,11 @@
 const previewFaqs = [
   { q: "كم تستغرق الجلسة؟", a: "المدة مكتوبة في صفحة الجلسة، ويُؤكَّد الوقت عند اختيار الموعد." },
-  { q: "كيف أحجز؟", a: "اختاري الفرع ثم اليوم من جدول دوام المختصة. التفاصيل الطبية تُناقش في العيادة فقط." },
+  { q: "كيف أحجز؟", a: "اختار الفرع ثم اليوم من جدول دوام المختص. التفاصيل الطبية تُناقش في العيادة فقط." },
 ];
 
 const services = [
   { id: "s1", title: "تنظيف بشرة عميق", description: "تنقية المسام، إزالة الرؤوس السوداء، وماسك مهدئ يناسب البشرة المختلطة.", price: 180, duration: "60 د", specialistName: "أ. ليلى منصور", faqs: previewFaqs },
-  { id: "s2", title: "جلسة ليزر للوجه", description: "جلسة ليزر للوجه حسب تقييم الأخصائية في العيادة.", price: 250, duration: "45 د", specialistName: "أ. ليلى منصور", faqs: previewFaqs },
+  { id: "s2", title: "جلسة ليزر للوجه", description: "جلسة ليزر للوجه حسب تقييم الأخصائي في العيادة.", price: 250, duration: "45 د", specialistName: "أ. ليلى منصور", faqs: previewFaqs },
   { id: "s3", title: "إشراق وفيتامين", description: "جلسة عناية للبشرة الباهتة بتركيز لطيف، دون تقشير عنيف.", price: 220, duration: "50 د", specialistName: "أ. ليلى منصور", faqs: previewFaqs },
   { id: "s4", title: "عناية حول العين", description: "جلسة لطيفة لمنطقة حول العين. الخطة تُحدَّد بعد المعاينة.", price: 160, duration: "30 د", specialistName: "أ. ليلى منصور", faqs: previewFaqs },
 ];
@@ -27,17 +27,17 @@ const posts = [
 const base = {
   _demo: true,
   doctorName: "أ. ليلى منصور",
-  specialty: "أخصائية بشرة وتجميل",
+  specialty: "أخصائي بشرة وتجميل",
   degree: "دبلوم عناية متقدمة",
-  doctorBio: "أخصائية بشرة تركز على التشخيص الهادئ والخطط الواقعية: ليزر، إشراق، وتنظيف عميق بدون وعود مبالغ فيها. كل زيارة تبدأ بقراءة بشرتكِ، لا بقائمة جاهزة.",
+  doctorBio: "أخصائي بشرة يركز على التشخيص الهادئ والخطط الواقعية: ليزر، إشراق، وتنظيف عميق بدون وعود مبالغ فيها. كل زيارة تبدأ بقراءة بشرتك، لا بقائمة جاهزة.",
   address: "رهط — مجمع العيادات",
   whatsapp: "972500000000",
   instagram: "https://instagram.com",
   showServices: true,
   showProducts: true,
   showBlog: true,
-  whyChooseUsTitle: "لماذا تختارين هذه العيادة؟",
-  whyChooseUs: "خصوصية، أجهزة معتمدة، وخطة عناية مكتوبة تناسب نوع بشرتكِ — من أول استشارة.",
+  whyChooseUsTitle: "لماذا تختار هذه العيادة؟",
+  whyChooseUs: "خصوصية، أجهزة معتمدة، وخطة عناية مكتوبة تناسب نوع بشرتك — من أول استشارة.",
 };
 
 export function getPreviewClinic(clinicId) {
@@ -47,9 +47,9 @@ export function getPreviewClinic(clinicId) {
         ...base,
         name: "عيادة نوارة",
         storeTheme: "beauty",
-        heroTitle: "بشرتكِ تُقرأ\nقبل أن تُعالَج.",
+        heroTitle: "بشرتك تُقرأ\nقبل أن تُعالَج.",
         heroImage: "https://images.unsplash.com/photo-1570172619604-71fdc739a2ce?auto=format&fit=crop&w=1400&q=80",
-        storeDescription: "عيادة تجميل خاصة لأخصائيات البشرة: جلسات ليزر، إشراق، وتنظيف عميق في مساحة هادئة تليق بكِ.",
+        storeDescription: "عيادة تجميل خاصة لأخصائيين البشرة: جلسات ليزر، إشراق، وتنظيف عميق في مساحة هادئة تليق بك.",
         primaryColor: "#3B82F6",
         bgColor: "#EFF6FF",
         textColor: "#1F2937",
@@ -64,9 +64,9 @@ export function getPreviewClinic(clinicId) {
         ...base,
         name: "Maison Nour",
         storeTheme: "elegant",
-        heroTitle: "تجميل يُخاط\nعلى مقاس بشرتكِ.",
+        heroTitle: "تجميل يُخاط\nعلى مقاس بشرتك.",
         heroImage: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1400&q=80",
-        storeDescription: "أتيليه تجميل خاص بإضاءة خافتة وغرف VIP. طقوس عناية تُصمَّم لكِ وحدكِ.",
+        storeDescription: "أتيليه تجميل خاص بإضاءة خافتة وغرف VIP. طقوس عناية تُصمَّم لك وحدك.",
         primaryColor: "#C9A66B",
         bgColor: "#0C0B0A",
         textColor: "#F5EDE3",

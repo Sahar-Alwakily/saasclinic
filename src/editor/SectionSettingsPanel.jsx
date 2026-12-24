@@ -70,7 +70,7 @@ function StringsEditor({ items, onChange }) {
         </div>
       ))}
       <button type="button" onClick={() => onChange([...list, ''])} className="text-xs font-bold text-[#172B3A] flex items-center gap-1">
-        <FaPlus /> أضيفي نقطة
+        <FaPlus /> أضف نقطة
       </button>
     </div>
   );
@@ -80,7 +80,7 @@ export default function SectionSettingsPanel({ section, onChange }) {
   if (!section) {
     return (
       <div className="p-5 text-sm text-stone-500" dir="rtl">
-        اختاري قسماً من القائمة لتعديل إعداداته.
+        اختار قسماً من القائمة لتعديل إعداداته.
       </div>
     );
   }
@@ -111,7 +111,7 @@ export default function SectionSettingsPanel({ section, onChange }) {
             <ListEditor
               items={settings.items}
               onChange={(items) => setField('items', items)}
-              addLabel="أضيفي رأياً"
+              addLabel="أضف رأياً"
               fields={[
                 { key: 'quote', label: 'الرأي', kind: 'textarea' },
                 { key: 'name', label: 'الاسم', kind: 'text' },
@@ -121,7 +121,7 @@ export default function SectionSettingsPanel({ section, onChange }) {
             <ListEditor
               items={settings.items}
               onChange={(items) => setField('items', items)}
-              addLabel="أضيفي سؤالاً"
+              addLabel="أضف سؤالاً"
               fields={[
                 { key: 'question', label: 'السؤال', kind: 'text' },
                 { key: 'answer', label: 'الجواب', kind: 'textarea' },

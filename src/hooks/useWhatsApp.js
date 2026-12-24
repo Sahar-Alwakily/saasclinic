@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 
 /**
  * إرسال واتساب غير مربوط ببوابة بعد.
- * TODO: اربطي VITE_WHATSAPP_TOKEN / VITE_WHATSAPP_PHONE_ID بـ Cloud API.
+ * TODO: اربط VITE_WHATSAPP_TOKEN / VITE_WHATSAPP_PHONE_ID بـ Cloud API.
  */
 export function useWhatsApp() {
   const token = import.meta.env.VITE_WHATSAPP_TOKEN || '';

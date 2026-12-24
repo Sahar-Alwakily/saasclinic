@@ -19,7 +19,7 @@ export default function SectionContact({ settings = {} }) {
   const body = (
     <>
       <h2 className={themeVariant === 'beauty' ? 'text-2xl font-extrabold text-gray-800 mb-5' : skin.title}>
-        {settings.title || 'تواصلي معنا'}
+        {settings.title || 'تواصل معنا'}
       </h2>
       {phones.map((phone) => (
         <p key={phone} className="flex items-center gap-2 mb-3 text-gray-600" dir="ltr"><FiPhone /> {phone}</p>

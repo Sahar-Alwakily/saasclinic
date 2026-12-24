@@ -36,7 +36,7 @@ describe('planConsoleCommand', () => {
         { id: 'c3', name: 'نورا حداد', phone: '0500000002', sessions: [] },
       ],
     };
-    const reply = planConsoleCommand(crowded, 'دوري على سحر حداد');
+    const reply = planConsoleCommand(crowded, 'دوّر على سحر حداد');
     expect(reply.answer).toContain('سحر حداد');
     expect(reply.answer).toContain('ليزر');
     expect(reply.answer).not.toContain('ميساء');
@@ -53,8 +53,8 @@ describe('planConsoleCommand', () => {
       ],
     };
     const reply = planConsoleCommand(crowded, 'ميساء علي', [
-      { role: 'user', text: 'دوري على سحر حداد' },
-      { role: 'assistant', text: 'في أكثر من عميلة' },
+      { role: 'user', text: 'دوّر على سحر حداد' },
+      { role: 'assistant', text: 'في أكثر من زبون' },
     ]);
     expect(reply.answer).toContain('ميساء علي');
     expect(reply.answer).toContain('بشرة');
@@ -82,17 +82,17 @@ describe('planConsoleCommand', () => {
   });
 
   it('plans a client, a product, a booking, and a site change', () => {
-    expect(planConsoleCommand(brief, 'اضيفي عميلة ليلى نور رقم 0521234567').action).toMatchObject({
+    expect(planConsoleCommand(brief, 'ضيف زبون ليلى نور رقم 0521234567').action).toMatchObject({
       type: 'addCustomer',
       firstName: 'ليلى',
       phone: '0521234567',
     });
-    expect(planConsoleCommand(brief, 'اضيفي منتج واقي شمس سعر 90').action).toMatchObject({
+    expect(planConsoleCommand(brief, 'ضيف منتج واقي شمس سعر 90').action).toMatchObject({
       type: 'addProduct',
       title: 'واقي شمس',
       price: 90,
     });
-    expect(planConsoleCommand(brief, 'اضيفي حجز لسحر حداد يوم الاحد الساعة 10 خدمة ليزر').action).toMatchObject({
+    expect(planConsoleCommand(brief, 'ضيف حجز لسحر حداد يوم الاحد الساعة 10 خدمة ليزر').action).toMatchObject({
       type: 'addAppointment',
       date: '2026-11-08',
       time: '10:00',
@@ -111,21 +111,21 @@ describe('planConsoleCommand', () => {
       catalog: [{ id: 'p1', title: 'واقي شمس', price: 90 }],
       posts: [{ id: 'post1', title: 'عروض أكتوبر' }],
     };
-    expect(planConsoleCommand(full, 'احذفي عميلة سحر حداد').action).toMatchObject({ type: 'deleteCustomer', id: 'c1' });
-    expect(planConsoleCommand(full, 'عدلي رقم سحر حداد الى 0521111111').action).toMatchObject({ type: 'updateCustomer', phone: '0521111111' });
-    expect(planConsoleCommand(full, 'عدلي سعر واقي شمس الى 120').action).toMatchObject({ type: 'updateProduct', id: 'p1', price: 120 });
-    expect(planConsoleCommand(full, 'احذفي منتج واقي شمس').action).toMatchObject({ type: 'deleteProduct', id: 'p1' });
-    expect(planConsoleCommand(full, 'اجلي حجز سحر حداد يوم الاحد الساعة 4').action).toMatchObject({
+    expect(planConsoleCommand(full, 'احذف زبون سحر حداد').action).toMatchObject({ type: 'deleteCustomer', id: 'c1' });
+    expect(planConsoleCommand(full, 'عدّل رقم سحر حداد الى 0521111111').action).toMatchObject({ type: 'updateCustomer', phone: '0521111111' });
+    expect(planConsoleCommand(full, 'عدّل سعر واقي شمس الى 120').action).toMatchObject({ type: 'updateProduct', id: 'p1', price: 120 });
+    expect(planConsoleCommand(full, 'احذف منتج واقي شمس').action).toMatchObject({ type: 'deleteProduct', id: 'p1' });
+    expect(planConsoleCommand(full, 'أجّل حجز سحر حداد يوم الاحد الساعة 4').action).toMatchObject({
       type: 'updateAppointment',
       date: '2026-11-08',
       time: '04:00',
     });
-    expect(planConsoleCommand(full, 'عدلي خدمة حجز سحر حداد الى ليزر').action).toMatchObject({
+    expect(planConsoleCommand(full, 'عدّل خدمة حجز سحر حداد الى ليزر').action).toMatchObject({
       type: 'updateAppointment',
       service: 'ليزر',
       serviceId: 's1',
     });
-    expect(planConsoleCommand(full, 'احذفي مقال عروض أكتوبر').action).toMatchObject({ type: 'deletePost', id: 'post1' });
+    expect(planConsoleCommand(full, 'احذف مقال عروض أكتوبر').action).toMatchObject({ type: 'deletePost', id: 'post1' });
     expect(planConsoleCommand(full, 'الغي طلب ليلى').action).toMatchObject({ type: 'cancelOrder', id: 'o1' });
   });
 

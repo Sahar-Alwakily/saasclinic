@@ -33,7 +33,7 @@ export default function SectionProducts({ settings = {} }) {
                 <h3 className="font-bold text-sm mb-1 line-clamp-1">{nameOf(p)}</h3>
                 <p className="font-bold mb-3" style={{ color: skin.primaryColor }}>{p.price} ₪</p>
                 <button type="button" onClick={() => addToCart(setCart, p)} className="w-full py-2 rounded-full text-white text-sm font-bold flex items-center justify-center gap-1" style={{ backgroundColor: skin.primaryColor }}>
-                  <FiPlus size={14} /> أضيفي للسلة
+                  <FiPlus size={14} /> أضف للسلة
                 </button>
               </div>
             ))}

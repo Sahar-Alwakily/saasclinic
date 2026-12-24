@@ -136,7 +136,7 @@ const Dashboard = () => {
   const saveTarget = async () => {
     const value = Math.round(Number(targetDraft));
     if (!Number.isFinite(value) || value <= 0) {
-      setTargetError('أدخلي رقماً أكبر من صفر');
+      setTargetError('أدخل رقماً أكبر من صفر');
       return;
     }
     try {
@@ -144,7 +144,7 @@ const Dashboard = () => {
       setEditingTarget(false);
       setTargetError('');
     } catch {
-      setTargetError('ما زمّت الحفظ — تحققي من الصلاحية');
+      setTargetError('ما زمّت الحفظ — تحقق من الصلاحية');
     }
   };
 
@@ -154,7 +154,7 @@ const Dashboard = () => {
       id: 'today',
       label: 'مواعيد اليوم',
       value: todayApts.length,
-      note: `${pendingToday} ناطرة تأكيد · ${cancelledToday} ملغى`,
+      note: `${pendingToday} ناطر تأكيد · ${cancelledToday} ملغى`,
       accent: GREEN,
     },
     {
@@ -166,7 +166,7 @@ const Dashboard = () => {
     },
     {
       id: 'customers',
-      label: 'الزبونات',
+      label: 'الزباين',
       value: customers.length,
       note: 'مسجّلات في العيادة',
       accent: '#94A3B8',
@@ -216,7 +216,7 @@ const Dashboard = () => {
     .filter(Boolean)
     .sort((a, b) => a.minutes - b.minutes)[0];
 
-  // ----- زبونات بدون موعد والمتجر -----
+  // ----- زباين بدون موعد والمتجر -----
   const waiting = waitlist.filter((w) => w.status === 'waiting' || w.status === 'offered');
   const nextGap = (occupancy.lookahead || []).find((d) => d.gaps > 0);
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
@@ -410,7 +410,7 @@ const Dashboard = () => {
 
           <div className="px-5 py-4">
             {todayApts.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#64748B]">لا مواعيد مسجّلة اليوم — ابدئي بإضافة موعد.</p>
+              <p className="py-8 text-center text-sm text-[#64748B]">لا مواعيد مسجّلة اليوم — ابدأ بإضافة موعد.</p>
             ) : (
               <div className="space-y-0">
                 {tlHours.map((h) => {
@@ -433,7 +433,7 @@ const Dashboard = () => {
                               }}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <p className="truncate text-[12.5px] font-bold">{a.customerName || 'زبونة'}</p>
+                                <p className="truncate text-[12.5px] font-bold">{a.customerName || 'زبون'}</p>
                                 <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.cls}`}>{st.label}</span>
                               </div>
                               <p className="mt-0.5 truncate text-[10.5px] text-[#64748B]">
@@ -487,11 +487,11 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* زبونات بدون موعد */}
+          {/* زباين بدون موعد */}
           {hasCap('ops') && (
             <section className={panel}>
               <div className="flex items-center justify-between border-b border-[#E4EAEE] px-5 py-3.5">
-                <h2 className="text-[14px] font-extrabold">زبونات بدون موعد</h2>
+                <h2 className="text-[14px] font-extrabold">زباين بدون موعد</h2>
                 <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${waiting.length ? 'border-[#F3E2C2] bg-[#FFFBEB] text-[#B45309]' : 'border-[#C9EEE0] bg-[#ECFDF5] text-[#047857]'}`}>
                   {waiting.length}
                 </span>
@@ -507,7 +507,7 @@ const Dashboard = () => {
                     {nextGap ? `${nextGap.name} · ${nextGap.gaps} ${nextGap.gaps >= 3 && nextGap.gaps <= 10 ? 'أوقات فاضية' : 'وقت فاضي'}` : 'ما في وقت فاضي بـ٧ أيام'}
                   </span>
                 </div>
-                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض زبونات بدون موعد ←</Link>
+                <Link to="/appointments/waitlist" className={`inline-block pb-1 text-[10.5px] ${linkTone}`}>عرض زباين بدون موعد ←</Link>
               </div>
             </section>
           )}
@@ -585,11 +585,11 @@ const Dashboard = () => {
                       <p className="text-[17px] font-bold tabular-nums">{b.total}</p>
                     </div>
                     <div className="py-2.5">
-                      <p className="text-[10px] text-[#B45309]">ناطرة تأكيد</p>
+                      <p className="text-[10px] text-[#B45309]">ناطر تأكيد</p>
                       <p className="text-[17px] font-bold tabular-nums text-[#B45309]">{b.pending}</p>
                     </div>
                     <div className="py-2.5">
-                      <p className="text-[10px] text-[#047857]">حضرت</p>
+                      <p className="text-[10px] text-[#047857]">حضر</p>
                       <p className="text-[17px] font-bold tabular-nums text-[#047857]">{b.attended}</p>
                     </div>
                   </div>

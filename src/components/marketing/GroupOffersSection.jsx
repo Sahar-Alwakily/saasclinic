@@ -18,7 +18,7 @@ const GroupOffersSection = ({
 }) => (
   <section className="rounded-3xl border border-[#E7F5EE] bg-white p-4 shadow-[0_2px_12px_rgba(5,150,105,0.06)]">
     <h2 className="text-[15px] font-bold">عروض بتفتح لما يكتمل العدد</h2>
-    <p className="mt-1 text-[12px] text-[#64748B]">العرض بيضل مسكر حتى يكتمل عدد الزبونات (10 عادة).</p>
+    <p className="mt-1 text-[12px] text-[#64748B]">العرض بيضل مسكر حتى يكتمل عدد الزباين (10 عادة).</p>
     <form onSubmit={onSubmit} className="mb-5 mt-4 grid grid-cols-2 gap-2 lg:grid-cols-6">
       <input
         value={draft.title}
@@ -52,7 +52,7 @@ const GroupOffersSection = ({
         aria-label="عدد الموافقات"
       />
       <button type="submit" disabled={saving} className={primary}>
-        {saving ? 'عم بينحفظ...' : 'اعملي العرض'}
+        {saving ? 'عم بينحفظ...' : 'اعمل العرض'}
       </button>
     </form>
 
@@ -71,8 +71,8 @@ const GroupOffersSection = ({
             </span>
             <span className="flex items-center gap-2">
               <span className={open ? chipMint : chipGold}>{open ? 'فتح' : 'ناطر موافقات'}</span>
-              <button type="button" onClick={() => onCopy(o.id)} className="whitespace-nowrap rounded-full bg-[#059669] px-3 py-1.5 text-[11px] font-bold text-white">انسخي الرابط</button>
-              <button type="button" onClick={() => onDelete(o.id)} className="whitespace-nowrap rounded-full border border-[#FECACA] bg-white px-3 py-1.5 text-[11px] font-bold text-[#B91C1C]">احذفي</button>
+              <button type="button" onClick={() => onCopy(o.id)} className="whitespace-nowrap rounded-full bg-[#059669] px-3 py-1.5 text-[11px] font-bold text-white">انسخ الرابط</button>
+              <button type="button" onClick={() => onDelete(o.id)} className="whitespace-nowrap rounded-full border border-[#FECACA] bg-white px-3 py-1.5 text-[11px] font-bold text-[#B91C1C]">احذف</button>
             </span>
           </li>
         );
@@ -83,7 +83,7 @@ const GroupOffersSection = ({
       <Ticket size={16} className="text-[#059669]" />
       عروض وكوبونات
     </h3>
-    {offers.length === 0 && <p className="text-[12.5px] text-[#94A3B8]">ما في عروض بعد. بينعملوا من زبونات غابوا.</p>}
+    {offers.length === 0 && <p className="text-[12.5px] text-[#94A3B8]">ما في عروض بعد. بينعملوا من زباين غابوا.</p>}
     <ul className="space-y-2">
       {offers.map((o) => {
         const amount = o.discountType === 'percent' ? `${o.value}%` : o.value;

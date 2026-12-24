@@ -117,7 +117,7 @@ const Settings = () => {
 
   const handleSaveProfile = async () => {
     if (!clinicPath) return;
-    if (!profileData.name.trim()) return toast.error('اكتبي اسم العيادة');
+    if (!profileData.name.trim()) return toast.error('اكتب اسم العيادة');
     setLoading(true);
     try {
       await update(ref(database, clinicPath('info')), {
@@ -130,7 +130,7 @@ const Settings = () => {
       setEditingProfile(false);
       toast.success(`تسجلت بيانات ${place}`);
     } catch {
-      toast.error('ما تسجلت، جربي مرة ثانية');
+      toast.error('ما تسجلت، جرّب مرة ثانية');
     } finally {
       setLoading(false);
     }
@@ -143,7 +143,7 @@ const Settings = () => {
       await update(ref(database, clinicPath('info')), social);
       toast.success('تسجلت الحسابات');
     } catch {
-      toast.error('ما تسجلت، جربي مرة ثانية');
+      toast.error('ما تسجلت، جرّب مرة ثانية');
     } finally {
       setLoading(false);
     }
@@ -204,7 +204,7 @@ const Settings = () => {
         {activeTab === 'integrations' && (
           <section className={`${card} space-y-3 p-4`}>
             <h2 className="text-[15px] font-extrabold">حسابات التواصل</h2>
-            <p className="text-[12px] text-[#5F6F7E]">اكتبي رقم واتساب وروابط حسابات {place}.</p>
+            <p className="text-[12px] text-[#5F6F7E]">اكتب رقم واتساب وروابط حسابات {place}.</p>
             {['whatsapp', 'facebook', 'instagram', 'tiktok'].map((key) => (
               <label key={key} className="block text-[12px] font-bold text-[#4B5D6E]">
                 {SOCIAL_LABELS[key]}
@@ -217,7 +217,7 @@ const Settings = () => {
               </label>
             ))}
             <button type="button" onClick={handleSaveSocial} disabled={loading} className={primary}>
-              {loading ? 'عم تحفظ...' : 'احفظي الحسابات'}
+              {loading ? 'عم تحفظ...' : 'احفظ الحسابات'}
             </button>
           </section>
         )}
@@ -230,7 +230,7 @@ const Settings = () => {
                 <h2 className="truncate text-[15px] font-extrabold">بيانات {place}</h2>
               </div>
               <button type="button" onClick={startProfileEdit} className={ghost}>
-                <FaPen className="text-[10px]" /> عدلي البيانات
+                <FaPen className="text-[10px]" /> عدّل البيانات
               </button>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-2">
@@ -254,7 +254,7 @@ const Settings = () => {
         {activeTab === 'profile' && editingProfile && (
           <section className={`${card} space-y-3 p-4`}>
             <div className="flex flex-nowrap items-center justify-between gap-2">
-              <h2 className="truncate text-[15px] font-extrabold">عدلي بيانات {place}</h2>
+              <h2 className="truncate text-[15px] font-extrabold">عدّل بيانات {place}</h2>
               <button type="button" onClick={cancelProfileEdit} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-bold text-[#B91C1C]">
                 <FaTimes className="text-[10px]" /> الغي التعديل
               </button>
@@ -291,7 +291,7 @@ const Settings = () => {
               <input type="email" value={profileData.ownerEmail} onChange={(e) => setProfileData({ ...profileData, ownerEmail: e.target.value })} className={`${field} mt-1`} dir="ltr" />
             </label>
             <button type="button" onClick={handleSaveProfile} disabled={loading} className={primary}>
-              <FaSave /> {loading ? 'عم تحفظ...' : 'احفظي البيانات'}
+              <FaSave /> {loading ? 'عم تحفظ...' : 'احفظ البيانات'}
             </button>
           </section>
         )}

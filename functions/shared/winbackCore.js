@@ -176,7 +176,7 @@ export function buildWinbackMessage({ clinicName, clinicId, campaignId, journey,
       : `تواصل من ${clinicName || 'العيادة'}، مرّ وقت على آخر زيارة${serviceTitle ? ` (${serviceTitle})` : ''} وحابين نحجزلك موعد.`,
   ];
   if (offer?.adminApproved && label) {
-    lines.push(`عرض رجوع إلك: «${offer.title || 'عرض الرجوع'}» — ${label}${serviceTitle ? ` على ${serviceTitle}` : ''}${offer.expiresAt ? `، صالح حتى ${String(offer.expiresAt).slice(0, 10)}` : ''}. الخصم بينحسب لحاله لما تحجزي من الرابط.`);
+    lines.push(`عرض رجوع إلك: «${offer.title || 'عرض الرجوع'}» — ${label}${serviceTitle ? ` على ${serviceTitle}` : ''}${offer.expiresAt ? `، صالح حتى ${String(offer.expiresAt).slice(0, 10)}` : ''}. الخصم بينحسب لحاله لما تحجز من الرابط.`);
   }
   const slotText = formatSlots(slots);
   if (slotText) lines.push(`أوقات فاضية قريبة: ${slotText}.`);

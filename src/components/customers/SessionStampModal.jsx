@@ -52,12 +52,12 @@ const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecord
     e.preventDefault();
     setError('');
     const picked = (services || []).filter((s) => selected[s.id]);
-    if (!picked.length) return setError('اختاري خدمة واحدة على الأقل');
+    if (!picked.length) return setError('اختار خدمة واحدة على الأقل');
     if (!signature) return setError('التوقيع إلزامي');
     if (!recordedBy.trim()) return setError('من سجّل الجلسة مطلوب');
     for (const s of picked) {
       if ((s.category === 'laser' || s.category === 'ليزر') && !(zones[s.id] || []).length) {
-        return setError(`حددي منطقة ليزر لخدمة ${s.title}`);
+        return setError(`حدّد منطقة ليزر لخدمة ${s.title}`);
       }
     }
     const groupId = `g_${Date.now()}`;

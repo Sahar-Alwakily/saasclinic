@@ -18,7 +18,7 @@ export function createDefaultSections() {
         title: '',
         subtitle: '',
         image: '',
-        ctaText: 'احجزي استشارة البشرة',
+        ctaText: 'احجز استشارة البشرة',
       },
     },
     {
@@ -38,7 +38,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'whyChooseUs',
       visible: true,
-      settings: { title: 'لماذا تختارين محلنا؟', description: '', features: [] },
+      settings: { title: 'لماذا تختار محلنا؟', description: '', features: [] },
     },
     { id: newSectionId(), type: 'products', visible: true, settings: { title: 'بوتيك العناية' } },
     {
@@ -56,7 +56,7 @@ export function createDefaultSections() {
         title: 'الأسئلة الشائعة',
         items: [
           { question: 'كم تستغرق الجلسة؟', answer: 'المدة مكتوبة في صفحة الجلسة، ويُؤكَّد الوقت عند اختيار الموعد.' },
-          { question: 'كيف أحجز؟', answer: 'اختاري الفرع ثم اليوم من جدول دوام المختصة.' },
+          { question: 'كيف أحجز؟', answer: 'اختار الفرع ثم اليوم من جدول دوام المختص.' },
         ],
       },
     },
@@ -65,13 +65,13 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'contact',
       visible: true,
-      settings: { title: 'تواصلي معنا', phone: '', address: '', mapEmbed: '' },
+      settings: { title: 'تواصل معنا', phone: '', address: '', mapEmbed: '' },
     },
     {
       id: newSectionId(),
       type: 'whatsappCta',
       visible: true,
-      settings: { title: 'احجزي عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
+      settings: { title: 'احجز عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
     },
   ];
 }
@@ -100,7 +100,7 @@ export function createDefaultBranch({ phone = '', now = Date.now() } = {}) {
   };
 }
 
-/** دوام صاحبة العيادة الافتراضي: الأحد–الخميس 9–5، والجمعة والسبت عطلة. */
+/** دوام صاحب المحل الافتراضي: الأحد–الخميس 9–5، والجمعة والسبت عطلة. */
 export function createDefaultSchedule() {
   const schedule = { holidays: '' };
   for (let day = 0; day <= 6; day += 1) {
@@ -109,7 +109,7 @@ export function createDefaultSchedule() {
   return schedule;
 }
 
-/** صاحبة العيادة مختصة من أول يوم، وبتعمل كل أنواع الجلسات. */
+/** صاحب المحل مختص من أول يوم، وبيعمل كل أنواع الجلسات. */
 export function ownerSpecialistFields(branchId) {
   return { category: 'all', branch: branchId, isSpecialist: true };
 }

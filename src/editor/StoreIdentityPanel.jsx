@@ -116,7 +116,7 @@ export default function StoreIdentityPanel({ store, setStore, clinicId, websiteP
       <ImageUpload label="الشعار" value={store.logoUrl} onChange={(logoUrl) => patch({ logoUrl })} round />
       <ImageUpload label="صورة الغلاف" value={store.heroImage || ''} onChange={(heroImage) => patch({ heroImage })} />
       <div className="space-y-1">
-        <span className="text-xs font-bold">اسم الأخصائية</span>
+        <span className="text-xs font-bold">اسم الأخصائي</span>
         <input value={store.doctorName} onChange={(e) => patch({ doctorName: e.target.value })} className={fieldClass} />
       </div>
       <div className="space-y-1">
@@ -128,7 +128,7 @@ export default function StoreIdentityPanel({ store, setStore, clinicId, websiteP
         <input value={store.degree} onChange={(e) => patch({ degree: e.target.value })} className={fieldClass} />
       </div>
       <div className="space-y-1">
-        <span className="text-xs font-bold">نبذة الأخصائية</span>
+        <span className="text-xs font-bold">نبذة الأخصائي</span>
         <textarea rows={3} value={store.doctorBio} onChange={(e) => patch({ doctorBio: e.target.value })} className={`${fieldClass} resize-none`} />
       </div>
 

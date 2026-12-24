@@ -577,7 +577,7 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
   }
   const varsIn = request.data?.vars || {};
   const vars = {
-    1: String(varsIn[1] ?? varsIn['1'] ?? '').slice(0, 120) || 'زبونتنا',
+    1: String(varsIn[1] ?? varsIn['1'] ?? '').slice(0, 120) || 'زبوننا',
     2: String(varsIn[2] ?? varsIn['2'] ?? '').slice(0, 120) || 'العيادة',
     3: String(varsIn[3] ?? varsIn['3'] ?? '').slice(0, 180) || '—',
     4: String(varsIn[4] ?? varsIn['4'] ?? '').slice(0, 300) || '—',

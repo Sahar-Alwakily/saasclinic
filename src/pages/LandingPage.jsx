@@ -11,10 +11,10 @@ const Icon = ({ name, className = '' }) => (
 const PLAN_COPY = {
   starter: {
     badge: 'للعيادة المستقلة',
-    lead: 'مناسب للأخصائية المستقلة أو العيادة ذات الغرفة الواحدة.',
+    lead: 'مناسب للأخصائي المستقلة أو العيادة ذات الغرفة الواحدة.',
     features: [
       'إدارة المواعيد والخدمات والتقويم الطبي',
-      'ملفات الزبونات الأساسية وتوثيق الزيارات',
+      'ملفات الزباين الأساسية وتوثيق الزيارات',
       'صفحة حجز عامة متجاوبة للعيادة',
       'تقارير الحضور والغياب والإيراد المباشر',
     ],
@@ -25,12 +25,12 @@ const PLAN_COPY = {
     lead: 'للعيادات التي تسعى لتعبئة الأوقات الفاضية وأتمتة الواتساب وتوثيق الإقرارات.',
     features: [
       'جميع ميزات باقة تشغيل بالكامل',
-      'زبونات بدون موعد وملء الأوقات الفاضية فوراً',
+      'زباين بدون موعد وملء الأوقات الفاضية فوراً',
       'نظام العربون الإلكتروني وقواعد الإلغاء',
       'جلسات بتوقيع رقمي للمريضة وإقرارات إلكترونية',
       'إشعارات ما قبل/بعد الجلسة عبر واتساب العيادة',
     ],
-    footnote: 'حتى 10 حسابات للموظفات والأطباء • فرعين',
+    footnote: 'حتى 10 حسابات للموظفين والأطباء • فرعين',
     ribbon: 'الأكثر طلباً للعيادات النشطة',
   },
   business: {
@@ -51,27 +51,27 @@ const OUTCOMES = [
   {
     icon: CalendarDays,
     title: 'إدارة المواعيد',
-    body: 'تنظيم المواعيد وإدارتها، وزبونات بدون موعد لاستغلال الأوقات الفاضية وتعويض الإلغاءات بسهولة.',
+    body: 'تنظيم المواعيد وإدارتها، وزباين بدون موعد لاستغلال الأوقات الفاضية وتعويض الإلغاءات بسهولة.',
   },
   {
     icon: MessageCircle,
     title: 'التواصل الذكي والآلي',
-    body: 'ردود آلية على استفسارات الزبونات عبر WhatsApp، مع تأكيد المواعيد، التذكير بالمواعيد ومتابعة الجلسات.',
+    body: 'ردود آلية على استفسارات الزباين عبر WhatsApp، مع تأكيد المواعيد، التذكير بالمواعيد ومتابعة الجلسات.',
   },
   {
     icon: Users,
-    title: 'إدارة الزبونات والسجلات',
-    body: 'ملفات رقمية منظمة للزبونات، حفظ بياناتهن، توثيق العلاجات والجلسات، ومتابعة تاريخ الزيارات.',
+    title: 'إدارة الزباين والسجلات',
+    body: 'ملفات رقمية منظمة للزباين، حفظ بياناتهن، توثيق العلاجات والجلسات، ومتابعة تاريخ الزيارات.',
   },
   {
     icon: TrendingUp,
-    title: 'عروض للزبونات',
-    body: 'تسويق المنتجات والعلاجات والخدمات، وعرضها عبر موقعك الخاص، مع موقع مخصص للزبونات لاستعراض الخدمات وحجز المواعيد.',
+    title: 'عروض للزباين',
+    body: 'تسويق المنتجات والعلاجات والخدمات، وعرضها عبر موقعك الخاص، مع موقع مخصص للزباين لاستعراض الخدمات وحجز المواعيد.',
   },
   {
     icon: LineChart,
     title: 'التقارير وتحليل الأداء',
-    body: 'متابعة المواعيد والإيرادات وتقارير أداء العيادة ومتابعة نشاط الزبونات وتحليل أداء الخدمات والعلاجات.',
+    body: 'متابعة المواعيد والإيرادات وتقارير أداء العيادة ومتابعة نشاط الزباين وتحليل أداء الخدمات والعلاجات.',
   },
 ];
 
@@ -84,14 +84,14 @@ const MODULES = [
 
 const MODULE_POINTS = [
   { title: 'جدولة متعددة الغرف والأطباء', body: 'توزيع المواعيد تلقائياً حسب نوع الإجراء وتوفر الأجهزة وغرف العلاج.' },
-  { title: 'زبونات بدون موعد (Smart Waitlist)', body: 'إرسال الوقت الفاضي بعد الإلغاء فوراً لأول زبونة مسجلة بضغطة زر واحدة.' },
+  { title: 'زباين بدون موعد (Smart Waitlist)', body: 'إرسال الوقت الفاضي بعد الإلغاء فوراً لأول زبون مسجلة بضغطة زر واحدة.' },
   { title: 'تأكيد العربون وقوانين الإلغاء', body: 'تثبيت الجدية برابط دفع إلكتروني مباشر وتوثيق شروط عدم الحضور.' },
   { title: 'تكامل WhatsApp Business API', body: 'إرسال الموقع الجغرافي وتعليمات قبل الجلسة تلقائياً للمريضة.' },
 ];
 
 const FAQS = [
   { q: 'هل يحتاج وَرَفَ إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَفَ نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
-  { q: 'كيف تعمل ميزة تعبئة الأوقات الفاضية تلقائياً؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزبونات بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
+  { q: 'كيف تعمل ميزة تعبئة الأوقات الفاضية تلقائياً؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزباين بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
   { q: 'هل تظل بياناتي ومواعيدي آمنة بعد انتهاء الـ 14 يوماً؟', a: 'نعم، بياناتك وملفات مريضاتك مشفرة ومحفوظة تماماً. يمكنك تفعيل الاشتراك بالباقة التي تناسبك في أي وقت لمتابعة العمل دون انقطاع.' },
 ];
 
@@ -170,7 +170,7 @@ const LandingPage = () => {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#006948] via-emerald-600 to-teal-700"> من الحجز الأول حتى الإجراء الطبي الموثق.</span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-slate-500 leading-relaxed max-w-2xl mx-auto">
-            وَرَفَ – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك كل أدوات الإدارة والعروض والتواصل مع الزبونات في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
+            وَرَفَ – منصتك المتكاملة لإدارة وتطوير عملك بكل سهولة واحترافية! تجمع لك كل أدوات الإدارة والعروض والتواصل مع الزباين في مكان واحد، لتسهيل أعمالك، تحسين تجربة عملائك، وتوفير وقتك وجهدك، لتتمكن من التركيز على نجاحك ونموّ عملك.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#006948] text-white px-7 py-3 rounded-xl font-semibold text-sm hover:bg-[#00553a]">
@@ -212,15 +212,15 @@ const LandingPage = () => {
                       </span>
                     </div>
                     <DemoNav icon="calendar_today" label="جدول المواعيد" badge="14 اليوم" active />
-                    <DemoNav icon="hourglass_empty" label="زبونات بدون موعد" badge="3 أوقات فاضية" />
-                    <DemoNav icon="description" label="ملفات الزبونات" />
+                    <DemoNav icon="hourglass_empty" label="زباين بدون موعد" badge="3 أوقات فاضية" />
+                    <DemoNav icon="description" label="ملفات الزباين" />
                     <DemoNav icon="chat_bubble" label="إشعارات WhatsApp" />
                     <DemoNav icon="insights" label="تقارير الإشغال" />
                     <div className="mt-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/60">
                       <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-[11px] mb-1">
                         <Icon name="check_circle" className="!text-sm text-emerald-600" /> تمت تعبئة وقت فاضي!
                       </div>
-                      <p className="text-[10px] text-slate-600 leading-tight">اعتذار في 03:00 م — تم تأكيد الحجز للزبونة المسجلة بدون موعد بنجاح.</p>
+                      <p className="text-[10px] text-slate-600 leading-tight">اعتذار في 03:00 م — تم تأكيد الحجز للزبون المسجلة بدون موعد بنجاح.</p>
                     </div>
                   </aside>
                   <div className="lg:col-span-9 space-y-4">
@@ -246,7 +246,7 @@ const LandingPage = () => {
                             <span className="mono text-slate-400 bg-slate-200/60 px-2 py-1 rounded">01:15 م</span>
                             <span>
                               <span className="block font-semibold text-slate-700">هند مراد — اعتذار مسبق</span>
-                              <span className="block text-[11px] text-emerald-600 font-medium">عرض فوري على زبونات بدون موعد (2 بالانتظار)</span>
+                              <span className="block text-[11px] text-emerald-600 font-medium">عرض فوري على زباين بدون موعد (2 بالانتظار)</span>
                             </span>
                           </div>
                           <span className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 text-[11px] font-medium">تعبئة الأوقات الفاضية</span>
@@ -265,7 +265,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <span className="mono text-xs font-semibold tracking-wider text-emerald-700 uppercase bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">المميزات والخدمات</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر محلك بذكاء، وامنح زبوناتك تجربة استثنائية!</h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-3 tracking-tight">أدر محلك بذكاء، وامنح زباينك تجربة استثنائية!</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-5">
             {OUTCOMES.map((item, index) => {
@@ -456,7 +456,7 @@ const LandingPage = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="bg-slate-900 rounded-2xl p-8 sm:p-12 text-center text-white border border-slate-800">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">ابدأ تشغيل محلك بمعايير  فائقة الدقة</h2>
-            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيدها وتعبّي أوقاتها الفاضية بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
+            <p className="mt-3 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">انضم إلى عيادات التجميل التي تدير مواعيده وتعبّي أوقاتها الفاضية بهدوء وسلاسة عبر منصة وَرَفَ السحابية.</p>
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/register" className="w-full sm:w-auto bg-[#006948] hover:bg-[#00553a] text-white px-7 py-2.5 rounded-xl font-semibold text-xs">ابدأ {trialDays} يوماً مجاناً</Link>
               <Link to="/login" className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white px-6 py-2.5 rounded-xl font-semibold text-xs">
@@ -481,7 +481,7 @@ const LandingPage = () => {
                 <span>منصة سحابية لتشغيل العيادة</span>
               </div>
             </div>
-            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'زبونات بدون موعد'], ['#features', 'الملف السيري (EMR)'], ['#features', 'أتمتة WhatsApp']]} />
+            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'زباين بدون موعد'], ['#features', 'الملف السيري (EMR)'], ['#features', 'أتمتة WhatsApp']]} />
             <div className="space-y-2.5">
               <h2 className="font-semibold text-slate-900 text-xs">التخصصات</h2>
               <ul className="space-y-1.5">

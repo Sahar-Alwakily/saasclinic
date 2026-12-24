@@ -147,9 +147,9 @@ const TreatmentTracker = () => {
         patch.followUpDate = moment().add(days, 'days').format('YYYY-MM-DD');
       }
       await update(ref(database, clinicPath(`customers/${customerId}/treatments/${treatmentId}`)), patch);
-      toast.success('تحدثت حالة علاجها');
+      toast.success('تحدثت حالة علاجه');
     } catch {
-      toast.error('ما انحفظت، جربي مرة ثانية');
+      toast.error('ما انحفظت، جرّب مرة ثانية');
     }
   };
 
@@ -221,7 +221,7 @@ const TreatmentTracker = () => {
       <ToastContainer position="top-left" rtl />
       <header>
         <div className="flex w-full flex-nowrap items-center gap-1.5 sm:justify-end sm:gap-2">
-          <button type="button" onClick={exportCsv} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#E4EAEE] bg-white px-1.5 py-2 text-[9.5px] font-bold text-[#334155] hover:border-[#059669] hover:text-[#047857] sm:flex-none sm:px-3 sm:text-[13px]">نزّلي القائمة</button>
+          <button type="button" onClick={exportCsv} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#E4EAEE] bg-white px-1.5 py-2 text-[9.5px] font-bold text-[#334155] hover:border-[#059669] hover:text-[#047857] sm:flex-none sm:px-3 sm:text-[13px]">نزّل القائمة</button>
           <button type="button" onClick={() => setPanel(panel === 'instructions' ? 'track' : 'instructions')} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-1.5 py-2 text-[9.5px] font-bold text-[#047857] sm:flex-none sm:px-4 sm:py-2.5 sm:text-[13px]">تعليمات العلاج</button>
           <button type="button" onClick={() => navigate('/customers')} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#059669] px-1.5 py-2 text-[9.5px] font-bold text-white transition hover:bg-[#047857] sm:flex-none sm:px-4 sm:py-2.5 sm:text-[13px]">+ علاج جديد</button>
         </div>
@@ -230,7 +230,7 @@ const TreatmentTracker = () => {
       {panel === 'instructions' && (
           <section className="rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5">
             <h3 className="text-sm font-bold text-slate-900 mb-1">تعليمات العلاج</h3>
-            <p className="text-xs text-slate-500 mb-4">كلام للزبونة وهي بالعلاج وبعده لكل خدمة. الإرسال من بطاقة علاجها.</p>
+            <p className="text-xs text-slate-500 mb-4">كلام للزبون وهي بالعلاج وبعده لكل خدمة. الإرسال من بطاقة علاجه.</p>
             <InstructionsList embedded />
           </section>
         )}
@@ -257,7 +257,7 @@ const TreatmentTracker = () => {
                   {pill('done', 'خلصت', phaseCounts.done)}
                 </div>
                 <div className="flex items-center gap-2 text-[11.5px] font-bold text-[#64748B]">
-                  <span className="shrink-0">رتّبي</span>
+                  <span className="shrink-0">رتّب</span>
                   <select value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-0 flex-1 rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#059669] lg:flex-none">
                     <option value="recent">الأحدث</option>
                     <option value="after">بعد العلاج أولاً</option>
@@ -276,11 +276,11 @@ const TreatmentTracker = () => {
             </div>
 
             {!services.length && (
-              <p className="text-[11.5px] font-bold text-[#64748B]">ضيفي خدماتك من قسم الخدمات، وبتظهر أنواعها هون.</p>
+              <p className="text-[11.5px] font-bold text-[#64748B]">ضيف خدماتك من قسم الخدمات، وبتظهر أنواعها هون.</p>
             )}
             <div className="grid grid-cols-1 items-start gap-3 sm:gap-5 xl:grid-cols-12">
               <div className="flex flex-col gap-3 xl:col-span-7">
-                {rows.length === 0 && <div className="rounded-3xl border border-[#DCEBE2] bg-white p-8 text-center text-[13px] text-[#64748B]">ما في علاجات هون بعد. الجلسة بتتسجل من ملف الزبونة.</div>}
+                {rows.length === 0 && <div className="rounded-3xl border border-[#DCEBE2] bg-white p-8 text-center text-[13px] text-[#64748B]">ما في علاجات هون بعد. الجلسة بتتسجل من ملف الزبون.</div>}
                 {rows.map(({ key, client, treatment }) => {
                   const on = selected?.key === key;
                   const after = treatment.currentPhase === 'after';
@@ -325,7 +325,7 @@ const TreatmentTracker = () => {
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
                               <Ms name="mark_chat_read" size={16} />
-                              <span>تعليماتها واتساب</span>
+                              <span>تعليماته واتساب</span>
                             </div>
                             <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">جاهز للإرسال</span>
                           </div>
@@ -339,12 +339,12 @@ const TreatmentTracker = () => {
                         </div>
                       )}
                       <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-[#E3EFE7] pt-3 sm:flex sm:flex-wrap sm:items-center sm:gap-2" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" onClick={() => navigate(`/customers/${client.id}`)} className="rounded-full border border-[#DCEBE2] bg-white px-1.5 py-2 text-[11px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">افتحي ملفها</button>
-                        <button type="button" onClick={() => openWa(client, treatment)} className="rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-1.5 py-2 text-[11px] font-bold text-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">ابعتي واتساب</button>
+                        <button type="button" onClick={() => navigate(`/customers/${client.id}`)} className="rounded-full border border-[#DCEBE2] bg-white px-1.5 py-2 text-[11px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">افتح ملفه</button>
+                        <button type="button" onClick={() => openWa(client, treatment)} className="rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-1.5 py-2 text-[11px] font-bold text-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">ابعت واتساب</button>
                         {after ? (
-                          <button type="button" onClick={() => handleChangePhase(client.id, treatment.id, 'during', treatment)} className="rounded-full bg-[#059669] px-1.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">رجعيها للعلاج</button>
+                          <button type="button" onClick={() => handleChangePhase(client.id, treatment.id, 'during', treatment)} className="rounded-full bg-[#059669] px-1.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">رجّعها للعلاج</button>
                         ) : (
-                          <button type="button" onClick={() => handleChangePhase(client.id, treatment.id, 'after', treatment)} className="rounded-full bg-[#059669] px-1.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">انقليها لبعد العلاج</button>
+                          <button type="button" onClick={() => handleChangePhase(client.id, treatment.id, 'after', treatment)} className="rounded-full bg-[#059669] px-1.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857] sm:px-3 sm:py-1.5 sm:text-[11.5px]">انقلها لبعد العلاج</button>
                         )}
                       </div>
                     </article>
@@ -357,7 +357,7 @@ const TreatmentTracker = () => {
                   <aside className="space-y-3 overflow-hidden rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:space-y-4 sm:p-5 xl:sticky xl:top-24">
                     <div className="-mx-4 -mt-4 mb-1 h-1 bg-[#059669] sm:-mx-5 sm:-mt-5" />
                     <div className="flex items-center justify-between border-b border-[#E3EFE7] pb-3">
-                      <h3 className="text-[13px] font-extrabold text-[#0F172A]">تفاصيل علاجها</h3>
+                      <h3 className="text-[13px] font-extrabold text-[#0F172A]">تفاصيل علاجه</h3>
                       {selected.client.phone && <span className="rounded-full bg-[#F7FBF8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#334155]" dir="ltr">{selected.client.phone}</span>}
                     </div>
                     <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E3EFE7] bg-[#F7FBF8] p-3">
@@ -374,7 +374,7 @@ const TreatmentTracker = () => {
                           </div>
                         </div>
                       </div>
-                      <button type="button" onClick={() => navigate(`/customers/${selected.client.id}`)} aria-label="افتحي ملفها" className="shrink-0 rounded-full border border-[#DCEBE2] bg-white p-2 text-[#64748B] transition hover:border-[#A7F3D0] hover:text-[#047857]"><Ms name="open_in_new" size={18} /></button>
+                      <button type="button" onClick={() => navigate(`/customers/${selected.client.id}`)} aria-label="افتح ملفه" className="shrink-0 rounded-full border border-[#DCEBE2] bg-white p-2 text-[#64748B] transition hover:border-[#A7F3D0] hover:text-[#047857]"><Ms name="open_in_new" size={18} /></button>
                     </div>
                     {cautionOf(selected.client).length > 0 && (
                       <div className="flex items-start gap-2.5 rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-3 text-xs text-[#92400e]">
@@ -384,7 +384,7 @@ const TreatmentTracker = () => {
                     )}
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5"><Ms name="timeline" size={16} />جلساتها</span>
+                        <span className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5"><Ms name="timeline" size={16} />جلساته</span>
                         <span className="text-[11px] text-slate-400 font-mono">{selected.treatment.sessions?.length || 0} جلسة</span>
                       </div>
                       <div className="space-y-3">
@@ -419,7 +419,7 @@ const TreatmentTracker = () => {
                     <div className="space-y-2 rounded-2xl border border-[#C9EEE0] bg-[#ECFDF5] p-3.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
                         <Ms name="forum" size={16} />
-                        تعليماتها الجاهزة
+                        تعليماته الجاهزة
                       </div>
                       <div className="rounded-2xl border border-[#C9EEE0] bg-white p-3 text-[11.5px] leading-relaxed text-[#334155]">
                         {guideFor(selected.treatment).join(' ') || 'ما في تعليمات لهالخدمة.'}
@@ -427,18 +427,18 @@ const TreatmentTracker = () => {
                     </div>
                     <div className="pt-2 flex flex-col gap-2">
                       <button type="button" onClick={() => openWa(selected.client, selected.treatment)} className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-[#059669] py-2.5 text-[12px] font-bold text-white transition hover:bg-[#047857]">
-                        ابعتي واتساب
+                        ابعت واتساب
                       </button>
                       <div className="grid grid-cols-2 gap-2">
                         <button type="button" onClick={() => navigate(`/customers/${selected.client.id}`)} className="rounded-full border border-[#DCEBE2] bg-white py-2.5 text-[11.5px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]">
-                          افتحي ملفها
+                          افتح ملفه
                         </button>
                         <button
                           type="button"
                           onClick={() => handleChangePhase(selected.client.id, selected.treatment.id, selected.treatment.currentPhase === 'after' ? 'during' : 'after', selected.treatment)}
                           className="rounded-full bg-[#059669] py-2.5 text-[11.5px] font-bold text-white transition hover:bg-[#047857]"
                         >
-                          {selected.treatment.currentPhase === 'after' ? 'رجعيها للعلاج' : 'انقليها لبعد العلاج'}
+                          {selected.treatment.currentPhase === 'after' ? 'رجّعها للعلاج' : 'انقلها لبعد العلاج'}
                         </button>
                       </div>
                     </div>
@@ -450,7 +450,7 @@ const TreatmentTracker = () => {
             <div className="rounded-3xl border border-[#DCEBE2] bg-white p-4 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:p-5">
               <div className="border-b border-[#E3EFE7] pb-3">
                 <h3 className="text-[13px] font-extrabold text-[#0F172A]">تعليمات جاهزة</h3>
-                <p className="mt-0.5 text-[11.5px] text-[#64748B]">كلام للزبونة وهي بالعلاج وبعده. شوفي الكلام من هون، والإرسال من بطاقة علاجها.</p>
+                <p className="mt-0.5 text-[11.5px] text-[#64748B]">كلام للزبون وهي بالعلاج وبعده. شوف الكلام من هون، والإرسال من بطاقة علاجه.</p>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:mt-3.5 sm:gap-3 md:grid-cols-3">
                 {[
@@ -468,7 +468,7 @@ const TreatmentTracker = () => {
                     </div>
                     <div className="mt-2 flex items-center justify-between border-t border-[#E3EFE7] pt-3 text-[11px] text-[#64748B]">
                       <span>بعد العلاج</span>
-                      <button type="button" onClick={() => setPanel('instructions')} className="rounded-full border border-[#C9EEE0] bg-white px-3 py-1 font-bold text-[#047857] transition hover:bg-[#ECFDF5]">شوفي الكلام</button>
+                      <button type="button" onClick={() => setPanel('instructions')} className="rounded-full border border-[#C9EEE0] bg-white px-3 py-1 font-bold text-[#047857] transition hover:bg-[#ECFDF5]">شوف الكلام</button>
                     </div>
                   </div>
                 ))}
