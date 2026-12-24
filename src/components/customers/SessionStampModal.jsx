@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
-import { LASER_ZONES, SERVICE_CATEGORIES } from '../../constants/clinicCare';
+import { LASER_ZONES, presentServiceCategories, sectionLabel } from '../../constants/clinicCare';
 import SignatureCanvas from './SignatureCanvas';
 
 const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecorder = 'الطبيبة' }) => {
@@ -23,14 +23,17 @@ const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecord
 
   const grouped = useMemo(() => {
     const map = {};
-    SERVICE_CATEGORIES.forEach((c) => { map[c.id] = []; });
     (services || []).forEach((s) => {
-      const cat = s.category || 'general';
+      const cat = sectionLabel(s.category) ? s.category : '__none';
       if (!map[cat]) map[cat] = [];
       map[cat].push(s);
     });
     return map;
   }, [services]);
+  const sections = useMemo(() => [
+    ...presentServiceCategories(services),
+    ...(grouped.__none?.length ? [{ id: '__none', name: 'بدون قسم' }] : []),
+  ], [services, grouped]);
 
   if (!show) return null;
 
@@ -53,14 +56,14 @@ const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecord
     if (!signature) return setError('التوقيع إلزامي');
     if (!recordedBy.trim()) return setError('من سجّل الجلسة مطلوب');
     for (const s of picked) {
-      if (s.category === 'laser' && !(zones[s.id] || []).length) {
+      if ((s.category === 'laser' || s.category === 'ليزر') && !(zones[s.id] || []).length) {
         return setError(`حددي منطقة ليزر لخدمة ${s.title}`);
       }
     }
     const groupId = `g_${Date.now()}`;
     const now = new Date().toISOString();
     const rows = picked.map((s) => {
-      const z = s.category === 'laser' ? (zones[s.id] || []) : [];
+      const z = (s.category === 'laser' || s.category === 'ليزر') ? (zones[s.id] || []) : [];
       const labels = z.map((id) => LASER_ZONES.find((x) => x.id === id)?.label || id);
       return {
         id: `${Date.now()}_${s.id}_${Math.random().toString(36).slice(2, 8)}`,
@@ -90,7 +93,7 @@ const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecord
         {error && <p className="text-sm text-rose-600 bg-rose-50 p-2 rounded-xl">{error}</p>}
 
         <div className="space-y-3">
-          {SERVICE_CATEGORIES.map((cat) => (
+          {sections.map((cat) => (
             (grouped[cat.id] || []).length > 0 && (
               <div key={cat.id}>
                 <p className="text-xs font-bold text-violet-500 mb-2">{cat.name}</p>
@@ -101,7 +104,7 @@ const SessionStampModal = ({ show, onClose, onSave, services = [], defaultRecord
                         <input type="checkbox" checked={!!selected[s.id]} onChange={() => toggleService(s.id)} className="accent-violet-500" />
                         <span className="font-bold text-sm dark:text-white">{s.title}</span>
                       </label>
-                      {selected[s.id] && s.category === 'laser' && (
+                      {selected[s.id] && (s.category === 'laser' || s.category === 'ليزر') && (
                         <div className="flex flex-wrap gap-1.5 mt-3">
                           {LASER_ZONES.map((z) => (
                             <button

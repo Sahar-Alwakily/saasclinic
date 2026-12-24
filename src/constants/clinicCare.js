@@ -8,6 +8,33 @@ export const SERVICE_CATEGORIES = [
   { id: 'general', name: 'عام' },
 ];
 
+// اسم القسم زي ما كتبته صاحبة المحل؛ الأقسام القديمة المحفوظة برموز
+// (laser/beauty...) بتتعرض باسمها العربي، و«عام» ما بينعرض.
+export function sectionLabel(category) {
+  const id = String(category || '').trim();
+  if (!id || id === 'general' || id === 'all') return '';
+  return SERVICE_CATEGORIES.find((c) => c.id === id)?.name || id;
+}
+
+// أقسام الخدمات الموجودة فعلياً عند المحل بس، بدون «عام»:
+// التصنيف بيظهر لما في خدمة منه، و«عام» ما بينعرض كزر أبداً.
+export function presentServiceCategories(services, knownCategories = []) {
+  const present = [...new Set((services || []).map((s) => s?.category).filter(Boolean))]
+    .filter((id) => id !== 'general' && id !== 'all');
+  const order = [...knownCategories, ...SERVICE_CATEGORIES].map((c) => c.id);
+  const labelOf = (id) => knownCategories.find((c) => c.id === id)?.name || sectionLabel(id) || id;
+  return present
+    .sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      if (ia === -1 && ib === -1) return String(a).localeCompare(String(b), 'ar');
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    })
+    .map((id) => ({ id, name: labelOf(id) }));
+}
+
 export const LASER_ZONES = [
   { id: 'hands', label: 'اليدين' },
   { id: 'half_hands', label: 'نصف اليدين' },

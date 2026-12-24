@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import WhatsAppInstructionsModal, { WHATSAPP_TEMPLATE_ID } from '../components/customers/WhatsAppInstructionsModal';
 import InstructionsList from '../components/customers/InstructionsList';
-import { DEFAULT_INSTRUCTIONS, SERVICE_CATEGORIES, matchInstructionKey } from '../constants/clinicCare';
+import { DEFAULT_INSTRUCTIONS, matchInstructionKey, presentServiceCategories } from '../constants/clinicCare';
 
 function Ms({ name, size = 18 }) {
   return (
@@ -48,6 +48,7 @@ const TreatmentTracker = () => {
   const navigate = useNavigate();
 
   const [customers, setCustomers] = useState([]);
+  const [services, setServices] = useState([]);
   const [templates, setTemplates] = useState({});
   const [loading, setLoading] = useState(true);
   const [activePhase, setActivePhase] = useState('all');
@@ -69,7 +70,10 @@ const TreatmentTracker = () => {
       setLoading(false);
     });
     const unsubTpl = onValue(ref(database, clinicPath('treatments/templates')), (s) => setTemplates(s.val() || {}));
-    return () => { unsubCust(); unsubTpl(); };
+    const unsubSvc = onValue(ref(database, clinicPath('services')), (s) => {
+      setServices(s.val() ? Object.entries(s.val()).map(([id, item]) => ({ id, ...item })) : []);
+    });
+    return () => { unsubCust(); unsubTpl(); unsubSvc(); };
   }, [clinicPath]);
 
   const clientsWithTreatments = useMemo(() => customers
@@ -78,6 +82,15 @@ const TreatmentTracker = () => {
       ...c,
       treatmentsList: Object.entries(c.treatments).map(([tid, t]) => ({ id: tid, ...t })),
     })), [customers]);
+
+  const categories = useMemo(
+    () => presentServiceCategories(services),
+    [services],
+  );
+
+  useEffect(() => {
+    if (cat !== 'all' && !categories.some((c) => c.id === cat)) setCat('all');
+  }, [cat, categories]);
 
   const rows = useMemo(() => {
     const term = searchTerm.toLowerCase();
@@ -255,13 +268,16 @@ const TreatmentTracker = () => {
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
                 <button type="button" onClick={() => setCat('all')} className={`order-2 shrink-0 rounded-full border px-3 py-1.5 font-bold ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155]'}`}>الكل {countIn('all')}</button>
-                {SERVICE_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`order-2 shrink-0 rounded-full border px-3 py-1.5 font-bold ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155]'}`}>{c.name} {countIn(c.id)}</button>
                 ))}
                 <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="بحث بالاسم أو العلاج" className="order-1 h-10 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-[12.5px] outline-none transition focus:border-[#059669] sm:order-3 sm:ms-auto sm:w-auto sm:min-w-[12rem]" />
               </div>
             </div>
 
+            {!services.length && (
+              <p className="text-[11.5px] font-bold text-[#64748B]">ضيفي خدماتك من قسم الخدمات، وبتظهر أنواعها هون.</p>
+            )}
             <div className="grid grid-cols-1 items-start gap-3 sm:gap-5 xl:grid-cols-12">
               <div className="flex flex-col gap-3 xl:col-span-7">
                 {rows.length === 0 && <div className="rounded-3xl border border-[#DCEBE2] bg-white p-8 text-center text-[13px] text-[#64748B]">ما في علاجات هون بعد. الجلسة بتتسجل من ملف الزبونة.</div>}

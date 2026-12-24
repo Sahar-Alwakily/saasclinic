@@ -5,13 +5,12 @@ import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
-import { SERVICE_CATEGORIES } from '../constants/clinicCare';
-import { serviceCategoriesFor } from '../config/providerTypes';
+import { presentServiceCategories, sectionLabel } from '../constants/clinicCare';
 import { isOwner, specialistLabel, specialistsFrom } from '../utils/specialists';
 
 const emptyServiceForm = {
   title: '',
-  category: 'laser',
+  category: '',
   imageUrl: '',
   description: '',
   duration: '',
@@ -30,15 +29,13 @@ function durationLabel(value) {
   return text;
 }
 
-function categoryName(id, categories = SERVICE_CATEGORIES) {
+function categoryName(id) {
   if (id === 'all') return 'كل الخدمات';
-  return categories.find((c) => c.id === id)?.name
-    || SERVICE_CATEGORIES.find((c) => c.id === id)?.name || 'عام';
+  return sectionLabel(id) || 'بدون قسم';
 }
 
 const Services = () => {
-  const { clinicPath, clinicInfo } = useClinic();
-  const categories = serviceCategoriesFor(clinicInfo);
+  const { clinicPath } = useClinic();
   const [services, setServices] = useState([]);
   const [users, setUsers] = useState([]);
   const [usersLoaded, setUsersLoaded] = useState(false);
@@ -104,7 +101,7 @@ const Services = () => {
     setEditingId(item.id);
     setForm({
       title: item.title || '',
-      category: item.category || 'laser',
+      category: sectionLabel(item.category),
       imageUrl: item.imageUrl || '',
       description: item.description || '',
       duration: item.duration || '',
@@ -117,14 +114,15 @@ const Services = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.title) return toast.error('اكتبي اسم الخدمة');
+    if (!form.title.trim()) return toast.error('اكتبي اسم الخدمة');
+    if (!form.category.trim()) return toast.error('اكتبي قسم الخدمة');
     const basePath = clinicPath('services');
     if (!basePath) return;
 
     const specialist = staff.find((s) => s.id === form.specialistId);
     const payload = {
       title: form.title.trim(),
-      category: form.category,
+      category: form.category.trim(),
       imageUrl: form.imageUrl.trim(),
       description: form.description.trim(),
       duration: form.duration.trim(),
@@ -144,7 +142,7 @@ const Services = () => {
       toast.success(editingId ? 'تسجلت' : 'انضافت الخدمة');
       setShowModal(false);
       setEditingId(null);
-      setForm({ ...emptyServiceForm, category: categories[0]?.id || 'general' });
+      setForm({ ...emptyServiceForm });
     } catch {
       toast.error('ما انحفظت، جربي مرة ثانية');
     }
@@ -161,6 +159,13 @@ const Services = () => {
       toast.error('ما انحفظت، جربي مرة ثانية');
     }
   };
+
+  // الأقسام من خدمات المحل الفعلية بس، مو قائمة جاهزة
+  const categories = useMemo(() => presentServiceCategories(services), [services]);
+
+  useEffect(() => {
+    if (cat !== 'all' && !categories.some((c) => c.id === cat)) setCat('all');
+  }, [cat, categories]);
 
   const filtered = useMemo(
     () => services.filter((s) => cat === 'all' || s.category === cat),
@@ -186,7 +191,7 @@ const Services = () => {
       <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === 'all' ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>الكل {services.length}</button>
         {categories.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>{categoryName(c.id, categories)} {services.filter((s) => s.category === c.id).length}</button>
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition ${cat === c.id ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#DCEBE2] bg-white text-[#334155] hover:border-[#A7F3D0] hover:text-[#047857]'}`}>{c.name} {services.filter((s) => s.category === c.id).length}</button>
         ))}
       </div>
 
@@ -201,7 +206,7 @@ const Services = () => {
             const linked = users.find((s) => s.id === item.specialistId);
             const specialist = item.specialistName || linked?.name || '';
             const facts = [
-              ['النوع', categoryName(item.category, categories)],
+              ['القسم', categoryName(item.category)],
               ['المدة', durationLabel(item.duration)],
               ['السعر', item.price !== undefined && item.price !== null && String(item.price).trim() !== '' ? `₪${Number(item.price).toLocaleString('en-US')}` : 'السعر بالعيادة'],
               ['مين بتعملها', specialist || (item.specialistId ? 'معها مختصة' : 'لسا ما تعينت')],
@@ -250,10 +255,12 @@ const Services = () => {
                 <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className={field} />
               </div>
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">النوع</label>
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={field}>
-                  {categories.map((c) => <option key={c.id} value={c.id}>{categoryName(c.id, categories)}</option>)}
-                </select>
+                <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">قسم الخدمة</label>
+                <input type="text" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} list="service-sections" placeholder="اكتبي القسم بنفسك، مثال: أسنان" required className={field} />
+                <datalist id="service-sections">
+                  {categories.map((c) => <option key={c.id} value={c.name} />)}
+                </datalist>
+                <p className="mt-1 text-[11px] text-[#5F6F7E]">اكتبي قسم جديد أو اختاري من أقسامك الموجودة.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">مدة الجلسة</label>
@@ -269,7 +276,7 @@ const Services = () => {
                 <select value={form.specialistId} onChange={(e) => setForm({ ...form, specialistId: e.target.value })} className={field}>
                   <option value="">لسا ما تعينت</option>
                   {[...staff, ...users.filter((u) => u.id === form.specialistId && !staff.some((s) => s.id === u.id))].map((s) => (
-                    <option key={s.id} value={s.id}>{specialistLabel(s)}{s.category ? ` · ${categoryName(s.category, categories)}` : ''}</option>
+                    <option key={s.id} value={s.id}>{specialistLabel(s)}{sectionLabel(s.category) ? ` · ${sectionLabel(s.category)}` : ''}</option>
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-[#5F6F7E]">الحجز بيروح على دوامها.</p>

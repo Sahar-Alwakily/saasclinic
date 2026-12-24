@@ -4,7 +4,7 @@ import { FaTimes, FaPen, FaTrash, FaChevronDown } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { database } from '../../APIFirebase/firebase';
 import { useClinic } from '../../context/ClinicContext';
-import { SERVICE_CATEGORIES } from '../../constants/clinicCare';
+import { presentServiceCategories } from '../../constants/clinicCare';
 
 const EditInstructionsModal = ({ show, onClose, serviceName, phase, initial, onSaved }) => {
   const { clinicPath } = useClinic();
@@ -59,6 +59,15 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
     return () => { u1(); u2(); };
   }, [show, embedded, clinicPath]);
 
+  const categories = useMemo(
+    () => presentServiceCategories(services),
+    [services],
+  );
+
+  useEffect(() => {
+    if (cat !== 'all' && !categories.some((c) => c.id === cat)) setCat('all');
+  }, [cat, categories]);
+
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     return services.filter((s) => {
@@ -75,8 +84,8 @@ const InstructionsList = ({ show = true, onClose, embedded = false }) => {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوري عالخدمة" className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white px-4 text-sm outline-none transition focus:border-[#059669]" />
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         <button type="button" onClick={() => setCat('all')} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === 'all' ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>الكل</button>
-        {SERVICE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.name}</button>
+        {categories.map((c) => (
+          <button key={c.id} type="button" onClick={() => setCat(c.id)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${cat === c.id ? 'bg-[#059669] text-white' : 'bg-[#ECFDF5] text-[#047857]'}`}>{c.name} {services.filter((s) => s.category === c.id).length}</button>
         ))}
       </div>
       {!list.length && <p className="text-sm text-[#8a9199] py-8 text-center">ما في خدمات بعد — ضيفي الخدمة من قسم الخدمات.</p>}
