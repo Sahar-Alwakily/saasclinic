@@ -33,6 +33,9 @@ const GroupOffer = lazy(() => import('./pages/GroupOffer'));
 const Website = lazy(() => import('./pages/Website'));
 const Assistant = lazy(() => import('./pages/Assistant'));
 const Marketing = lazy(() => import('./pages/Marketing'));
+const Marketplace = lazy(() => import('./pages/Marketplace'));
+const PublicProvider = lazy(() => import('./pages/PublicProvider'));
+const Stories = lazy(() => import('./pages/Stories'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Billing = lazy(() => import('./pages/Billing'));
 const Team = lazy(() => import('./pages/Team'));
@@ -83,7 +86,9 @@ function App() {
         <Suspense fallback={bootScreen}>
 <Routes>
             {/* الصفحة الرئيسية */}
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<Marketplace />} />
+            <Route path="/place/:clinicId" element={<PublicProvider />} />
+            <Route path="/for-providers" element={<LandingPage />} />
             
             {/* مسارات عامة */}
             <Route path="/register" element={<RegisterClinic />} />
@@ -115,6 +120,7 @@ function App() {
               <Route path="/assistant" element={adminRoute(<PlanGate cap="assistant"><Assistant /></PlanGate>)} />
               <Route path="/winback" element={adminRoute(<PlanGate cap="winback"><Winback /></PlanGate>)} />
               <Route path="/marketing" element={adminRoute(<PlanGate cap="marketing"><Marketing /></PlanGate>)} />
+              <Route path="/stories" element={adminRoute(<Stories />)} />
               <Route path="/reports" element={adminRoute(<Reports />)} />
               <Route path="/team" element={adminRoute(<Team />)} />
               <Route path="/billing" element={adminRoute(<Billing />)} />

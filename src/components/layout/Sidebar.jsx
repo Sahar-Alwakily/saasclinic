@@ -79,7 +79,8 @@ const NAV = [
     admin: true,
     cap: 'marketing',
     children: [
-      { to: '/marketing', label: 'عروض وحملات' },
+      { to: '/marketing', label: 'عروض وستوري' },
+      { to: '/stories', label: 'ستوري المحل' },
     ],
   },
   { group: 'الإعدادات' },

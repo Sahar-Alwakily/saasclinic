@@ -5,6 +5,8 @@ import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import OverviewCards from '../components/marketing/OverviewCards';
 import GroupOffersSection from '../components/marketing/GroupOffersSection';
+import ImageUpload from '../components/ImageUpload';
+import Stories from './Stories';
 
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]';
 const chipRose = 'rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-bold text-[#B91C1C]';
@@ -19,7 +21,7 @@ const Marketing = () => {
   const [blog, setBlog] = useState([]);
   const [orders, setOrders] = useState([]);
   const [groupOffers, setGroupOffers] = useState([]);
-  const [draft, setDraft] = useState({ title: '', discountType: 'percent', value: 15, goal: 10 });
+  const [draft, setDraft] = useState({ title: '', discountType: 'percent', value: 15, goal: 10, image: '' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -51,9 +53,10 @@ const Marketing = () => {
         discountType: draft.discountType,
         value: Number(draft.value) || 0,
         goal,
+        image: draft.image || '',
         createdAt: Date.now(),
       });
-      setDraft({ title: '', discountType: 'percent', value: 15, goal: 10 });
+      setDraft({ title: '', discountType: 'percent', value: 15, goal: 10, image: '' });
       toast.success('انعمل العرض، ناطر موافقات');
     } catch {
       toast.error('ما انحفظ العرض، جرّب كمان');
@@ -81,6 +84,14 @@ const Marketing = () => {
       </header>
 
       <OverviewCards campaigns={campaigns.length} blog={blog.length} orders={orders.length} />
+
+      <section className={`${card} p-4`}>
+        <h2 className="text-[15px] font-bold">صورة العرض</h2>
+        <p className="mb-3 mt-1 text-[12px] text-[#64748B]">بتظهر مع العرض بالموقع العام. ارفعها من تلفونك.</p>
+        <ImageUpload value={draft.image} onChange={(image) => setDraft({ ...draft, image })} label="صورة العرض" />
+      </section>
+
+      <Stories />
 
       <GroupOffersSection
         draft={draft}
