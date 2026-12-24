@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase-admin/app';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
@@ -60,7 +60,19 @@ export {
   createPublicProductOrder,
 } from './publicBooking.js';
 
-initializeApp();
+// على Cloud Functions التهيئة تلقائية. على Render (بدون Blaze) منمرّر حساب الخدمة
+// وقاعدة البيانات من متغيرات البيئة، والقيم ما بتنطبع أبداً.
+if (!getApps().length) {
+  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const databaseURL = process.env.FIREBASE_DATABASE_URL;
+  if (serviceAccountJson) {
+    initializeApp({ credential: cert(JSON.parse(serviceAccountJson)), databaseURL });
+  } else if (databaseURL) {
+    initializeApp({ databaseURL });
+  } else {
+    initializeApp();
+  }
+}
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
 const db = () => getDatabase();
@@ -445,7 +457,7 @@ export const sendClinicWaReminder = onCall(async (request) => {
   return result;
 });
 
-export const dispatchWaReminders = onSchedule('every 15 minutes', async () => {
+export async function runDispatchWaReminders() {
   if (!functionsReady()) return;
   const clinicsSnap = await db().ref('meta/clinics').get();
   const clinics = clinicsSnap.val() || {};
@@ -470,4 +482,6 @@ export const dispatchWaReminders = onSchedule('every 15 minutes', async () => {
       }
     }
   }));
-});
+}
+
+export const dispatchWaReminders = onSchedule('every 15 minutes', runDispatchWaReminders);

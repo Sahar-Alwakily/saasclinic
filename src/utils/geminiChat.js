@@ -1,4 +1,5 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../APIFirebase/firebase';
 
 export function parseGeminiReply(raw) {
   const lines = String(raw || '').split('\n');
@@ -16,7 +17,7 @@ export function parseGeminiReply(raw) {
 }
 
 export async function askGemini({ briefText, history = [], question, pathname, clinicId }) {
-  const fn = httpsCallable(getFunctions(), 'geminiChat');
+  const fn = httpsCallable(functions, 'geminiChat');
   const res = await fn({
     clinicId: clinicId || '',
     briefText: String(briefText || ''),

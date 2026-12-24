@@ -17,6 +17,9 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const database = getDatabase(app);
-export const functions = getFunctions(app, 'us-central1');
+// لما VITE_API_BASE_URL موجود، الدوال بتشتغل على سيرفر Render تبعنا (بدون Blaze)
+// وبنفس بروتوكول httpsCallable. بدونه بترجع لـ Cloud Functions.
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+export const functions = getFunctions(app, apiBaseUrl || 'us-central1');
 
 export default app;

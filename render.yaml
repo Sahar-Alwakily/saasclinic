@@ -1,0 +1,40 @@
+# سيرفر الـAPI على Render (بديل Cloud Functions بدون خطة Blaze).
+# الواجهة بتضل خدمة منفصلة زي ما هي؛ هاد بس الباك إند.
+services:
+  - type: web
+    name: warafa-api
+    runtime: node
+    rootDir: functions
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # القيم بتنحط يدوياً من لوحة Render، ما بتنكتب هون أبداً.
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_TOKEN_WRAP_KEY
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_CONFIG_ID
+        sync: false
+      - key: META_SOLUTION_ID
+        sync: false
+      - key: META_GRAPH_VERSION
+        sync: false
+      - key: WHATSAPP_WEBHOOK_URL
+        sync: false
+      - key: WHATSAPP_OTP_WEBHOOK_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
