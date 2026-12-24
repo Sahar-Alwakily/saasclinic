@@ -6,6 +6,7 @@ import express from 'express';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 import * as fns from './index.js';
+import { serviceAccountFromEnv } from './serviceAccount.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -50,9 +51,12 @@ app.get('/health/deep', async (req, res) => {
     probe('auth', () => getAuth().listUsers(1)),
     probe('db', () => getDatabase().ref('meta/clinics').limitToFirst(1).get()),
   ]);
+  const resolved = serviceAccountFromEnv();
   res.json({
     ok: auth === 'ok' && db === 'ok',
-    serviceAccountEnv: Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_JSON),
+    // true لو الحساب موجود JSON كامل أو مجمّع من المتغيرات المنفصلة.
+    serviceAccountEnv: Boolean(resolved),
+    serviceAccountSource: resolved?.source || null,
     databaseUrlEnv: Boolean(process.env.FIREBASE_DATABASE_URL),
     auth,
     db,

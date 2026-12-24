@@ -29,6 +29,7 @@ import { decryptSecret, encryptSecret, wrapConfigured } from './secrets.js';
 import { consumeWalletIfEnabled, gateOutbound, recordWaUsage } from './waUsage.js';
 import { sendClinicWhatsAppTemplate } from './clinicTwilioSend.js';
 import { requireClinicAdmin } from './shared/clinicAuth.js';
+import { serviceAccountFromEnv } from './serviceAccount.js';
 export {
   prepareWhatsAppConnect,
   completeWhatsAppOnboarding,
@@ -63,20 +64,15 @@ export {
 // على Cloud Functions التهيئة تلقائية. على Render (بدون Blaze) منمرّر حساب الخدمة
 // وقاعدة البيانات من متغيرات البيئة، والقيم ما بتنطبع أبداً.
 if (!getApps().length) {
-  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  // من FIREBASE_SERVICE_ACCOUNT_JSON أو مجمّع من المتغيرات المنفصلة (serviceAccount.js).
+  const resolved = serviceAccountFromEnv();
   const databaseURL = process.env.FIREBASE_DATABASE_URL;
-  if (serviceAccountJson) {
-    const serviceAccount = JSON.parse(serviceAccountJson);
-    // لو انلصق المفتاح بأسطر \n حرفية (نسخ من بعض العارضات) منرجّعها أسطر حقيقية،
-    // وإلا توقيع التوكن بيفشل واتصال قاعدة البيانات بيعلّق بإعادة المحاولة.
-    if (typeof serviceAccount.private_key === 'string') {
-      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
-    }
-    initializeApp({ credential: cert(serviceAccount), databaseURL });
-    console.log(`firebase-admin: service account project=${serviceAccount.project_id || '?'} databaseURL=${databaseURL ? 'set' : 'MISSING'}`);
+  if (resolved) {
+    initializeApp({ credential: cert(resolved.account), databaseURL });
+    console.log(`firebase-admin: service account (${resolved.source}) project=${resolved.account.project_id || '?'} databaseURL=${databaseURL ? 'set' : 'MISSING'}`);
   } else if (databaseURL) {
     initializeApp({ databaseURL });
-    console.warn('firebase-admin: FIREBASE_SERVICE_ACCOUNT_JSON MISSING — Auth/DB calls will fail or hang');
+    console.warn('firebase-admin: service account MISSING (no FIREBASE_SERVICE_ACCOUNT_JSON, no assembled env vars) — Auth/DB calls will fail or hang');
   } else {
     initializeApp();
     console.warn('firebase-admin: no service account and no databaseURL in env');
