@@ -3,6 +3,7 @@ import {
   inDateRange, toYmd, DAY_NAMES,
 } from './clinicInsights';
 import { answerOwner, ownerKind } from './ownerQuestions';
+import { deriveSetupSteps, isWhatsAppOnline } from './setupChecklist';
 
 export const CONSOLE_PAGES = [
   { path: '/dashboard', label: 'الرئيسية', about: 'ملخص الأرقام والتنبيهات ومهام اليوم' },
@@ -65,6 +66,7 @@ export function buildConsoleBrief({
   stories = [],
   offers = [],
   groupOffers = [],
+  whatsappOnboarding = null,
 }) {
   const todayYmd = toYmd(new Date());
   const tomorrowDate = new Date();
@@ -96,6 +98,14 @@ export function buildConsoleBrief({
   const alerts = interventionAlerts({ appointments, customers, waitlist, tasks, health });
   const site = siteStatus({ clinicInfo, clinicId, services, blog });
   const pages = CONSOLE_PAGES.filter((p) => (!p.cap || hasCap(p.cap)) && (!p.feature || hasFeature(p.feature)));
+  const setup = deriveSetupSteps({
+    branches,
+    schedules,
+    owner: (staff || []).find((u) => u.role === 'admin') || null,
+    services,
+    whatsappOnline: isWhatsAppOnline(whatsappOnboarding),
+    info: clinicInfo,
+  });
   const waiting = (waitlist || []).filter((w) => w.status === 'waiting' || w.status === 'offered').length;
 
   const facts = {
@@ -129,6 +139,11 @@ export function buildConsoleBrief({
     مواعيد_بكرة: tomorrowBookings,
     مواعيد_بعد_بكرة: dayAfterBookings,
     الايام_الجاية: upcoming.map((day) => ({ يوم: day.label, تاريخ: day.date, حجوزات: day.total })),
+    تجهيز_المحل: {
+      خلص: `${setup.doneCount}/${setup.total}`,
+      ناقص: setup.steps.filter((x) => !x.done).map((x) => x.label),
+      الموقع_منشور: clinicInfo?.websitePublished !== false,
+    },
     عدد_الزباين: customers.length,
     عدد_الخدمات: services.length,
     شاشات_مفتوحة_بالباقة: pages.map((p) => `${p.path} — ${p.label}: ${p.about}`),
@@ -172,8 +187,12 @@ export function buildConsoleBrief({
     }));
   const catalog = (products || []).map((p) => ({ id: p.id, title: p.title || p.name || 'منتج', price: Number(p.price || 0) }));
   const posts = (blog || []).map((p) => ({ id: p.id, title: p.title || 'مقال' }));
-  const serviceRows = (services || []).map((s) => ({ id: s.id, title: s.title || s.name || '' }));
-  const branchRows = (branches || []).map((b) => ({ id: b.id, name: b.name || 'فرع' }));
+  const serviceRows = (services || []).map((s) => ({ id: s.id, title: s.title || s.name || '', price: Number(s.price || 0), duration: s.duration || s.durationMinutes || '', category: s.category || s.section || '' }));
+  const waitlistRows = (waitlist || []).filter((w) => ['waiting','offered'].includes(w.status)).map((w) => ({ id: w.id, name: w.name || 'زبون', service: w.service || w.serviceName || '' }));
+  const staffRows = (staff || []).map((u) => ({ id: u.id, name: u.name || u.displayName || u.email || 'موظف', role: u.role || '' }));
+  const offerRows = [...(offers || []), ...(groupOffers || [])].map((o) => ({ id: o.id, title: o.title || o.name || 'عرض' }));
+  const storyRows = (stories || []).filter((x) => x.createdAt > Date.now() - 864e5).map((x) => ({ id: x.id, title: x.text || x.title || 'ستوري' }));
+  const branchRows = (branches || []).map((b) => ({ id: b.id, name: b.name || 'فرع', address: b.address || '' }));
   const openAppointments = (appointments || [])
     .filter((a) => !['cancelled', 'attended', 'noshow'].includes(a.status))
     .map((a) => ({
@@ -217,8 +236,15 @@ export function buildConsoleBrief({
     today: todayBookings.total,
     tomorrow: tomorrowBookings.total,
     monthBookings: health.curr?.total || 0,
+    cancelledMonth: health.curr?.cancelled || 0,
+    confirmedMonth: health.curr?.confirmed || 0,
+    ordersDelivered: orders.filter((o) => o.status === 'delivered').length,
+    ordersCancelled: orders.filter((o) => o.status === 'cancelled').length,
+    failedMessages: tasks.failed.length,
+    alerts: alerts.length,
   };
   return {
+    setup,
     counts,
     todayBookings,
     tomorrowBookings,
@@ -229,6 +255,10 @@ export function buildConsoleBrief({
     catalog,
     posts,
     serviceRows,
+    waitlistRows,
+    staffRows,
+    offerRows,
+    storyRows,
     branchRows,
     openAppointments,
     published: clinicInfo?.websitePublished !== false,

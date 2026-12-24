@@ -26,6 +26,7 @@ export function useClinicSnapshot(pathname) {
   const [stories, setStories] = useState([]);
   const [offers, setOffers] = useState([]);
   const [groupOffers, setGroupOffers] = useState([]);
+  const [whatsappOnboarding, setWhatsappOnboarding] = useState(null);
 
   useEffect(() => {
     if (loadingClinic || !clinicId || !clinicPath) return undefined;
@@ -52,6 +53,7 @@ export function useClinicSnapshot(pathname) {
       onValue(ref(database, clinicPath('stories')), (s) => setStories(listFrom(s)), fail),
       onValue(ref(database, clinicPath('winbackOffers')), (s) => setOffers(listFrom(s)), fail),
       onValue(ref(database, clinicPath('groupOffers')), (s) => setGroupOffers(listFrom(s)), fail),
+      onValue(ref(database, `clinics/${clinicId}/messaging/onboarding`), (s) => setWhatsappOnboarding(s.val()), fail),
     ];
     return () => unsubs.forEach((u) => u());
   }, [clinicPath, clinicId, loadingClinic, userRole, userCategory]);
@@ -79,8 +81,9 @@ export function useClinicSnapshot(pathname) {
       stories,
       offers,
       groupOffers,
+      whatsappOnboarding,
     }),
-    [pathname, clinicInfo, clinicId, plan, hasCap, hasFeature, appointments, customers, services, schedules, branches, waitlist, messages, blog, settings, orders, products],
+    [pathname, clinicInfo, clinicId, plan, hasCap, hasFeature, appointments, customers, services, schedules, branches, waitlist, messages, blog, settings, orders, products, staff, stories, offers, groupOffers, whatsappOnboarding],
   );
 
   return brief;

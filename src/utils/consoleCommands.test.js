@@ -154,4 +154,38 @@ describe('planConsoleCommand', () => {
     expect(planConsoleCommand(brief, 'كم طلبية ناطرة').answer).toContain('2 ناطرة');
     expect(planConsoleCommand(brief, 'افتح الاعدادات').navigate).toBe('/settings');
   });
+
+  it('answers what is missing to finish setup and opens the dashboard checklist', () => {
+    const withSetup = {
+      ...brief,
+      published: false,
+      setup: {
+        doneCount: 2,
+        total: 6,
+        steps: [
+          { id: 'branch', label: 'فرعك', done: true, to: '/branches', actionLabel: 'اكتب العنوان' },
+          { id: 'location', label: 'حدد موقع محلك على الخريطة', hint: 'اختياري', done: false, to: '/branches?edit=b1', actionLabel: 'حدد الموقع' },
+          { id: 'schedule', label: 'دوامك', done: true, to: '/appointments/schedule', actionLabel: 'حدّد دوامك' },
+          { id: 'service', label: 'أول خدمة', hint: 'ضيف خدمة وحدة عالأقل', done: false, to: '/services?new=1', actionLabel: 'ضيف خدمة' },
+          { id: 'whatsapp', label: 'اربط واتساب', hint: 'عشان توصل التذكيرات', done: false, to: '/settings?tab=whatsapp', actionLabel: 'اربط واتساب' },
+          { id: 'share', label: 'شارك رابط الحجز', done: false, to: '', actionLabel: 'شارك الرابط' },
+        ],
+      },
+    };
+    for (const q of ['شو فيه ناقص لاعبي؟', 'شو ناقص لأكمل؟', 'شو باقي علي؟', 'شو ضايل؟', 'وين قائمة التجهيز؟', 'محلي جاهز؟']) {
+      const r = planConsoleCommand(withSetup, q);
+      expect(r, q).not.toBeNull();
+      expect(r.navigate).toBe('/dashboard');
+      expect(r.answer).toContain('خلصت 2 من 6');
+      expect(r.answer).toContain('أول خدمة');
+      expect(r.answer).toContain('اربط واتساب');
+      expect(r.answer).toContain('نشر موقعك');
+    }
+    const done = planConsoleCommand(
+      { ...withSetup, published: true, setup: { doneCount: 6, total: 6, steps: withSetup.setup.steps.map((x) => ({ ...x, done: true })) } },
+      'شو ناقص؟',
+    );
+    expect(done.answer).toContain('جاهز');
+    expect(done.navigate).toBe('/dashboard');
+  });
 });

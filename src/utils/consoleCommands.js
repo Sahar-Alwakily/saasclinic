@@ -1,4 +1,5 @@
 import { foldAr, spokenDay } from './consoleBrief';
+import { SECTION_WORDS, GO_WORDS, COUNT_WORDS, LIST_WORDS, assistantIntentReply, normAr } from './assistantPhrases';
 
 const ORDER_STATUS = {
   pending: 'بانتظار التأكيد',
@@ -427,41 +428,95 @@ const SECTIONS = [
   { path:'/settings', label:'الإعدادات', words:['الاعدادات','اعدادات المحل','ربط الواتساب'], count:()=>'' },
   { path:'/assistant', label:'مساعدة ذكية', words:['المساعده الذكيه'], count:()=>'' },
   { path:'/appointments', label:'المواعيد', words:['المواعيد','الحجوزات','التقويم','جدول اليوم','مواعيد اليوم'], count:(c)=>`اليوم ${c.today} موعد، بكرا ${c.tomorrow}، وناطر تأكيد ${c.pending}` },
+  { path:'/team', label:'الفريق والفروع', words:['الفريق والفروع'], count:(c)=>`${c.staff} موظف و${c.branches} فرع` },
+  { path:'/settings?tab=whatsapp', label:'واتساب', words:['ربط الواتساب','واتساب المحل'], count:()=>'' },
+  { path:'/settings?tab=integrations', label:'حسابات التواصل', words:['حسابات التواصل','جيمني'], count:()=>'' },
   { path:'/dashboard', label:'الرئيسية', words:['الرئيسيه','الداشبورد','لوحه المتابعه','ملخص اليوم'], count:(c)=>`اليوم ${c.today} موعد وناطر تأكيد ${c.pending}` },
 ];
 
+// دمج قاموس الصياغات الشامل (assistantPhrases) مع الأقسام
+SECTIONS.forEach((sec) => {
+  const extra = SECTION_WORDS[sec.path] || [];
+  sec.words = [...new Set([...sec.words, ...extra])];
+});
+
 function sectionReply(brief, question) {
-  const n = foldAr(question);
-  const hit = SECTIONS.find((sec) => sec.words.some((w) => n.includes(foldAr(w))));
+  const n = normAr(question);
+  if (/(الغي|اكنسل|احذف|امسح|اشطب|عدل|غير|اجل)(\s|$)/.test(n)) return null;
+  // أطول كلمة مطابقة بتفوز (زباين غابوا قبل الزباين، عروض للزباين قبل العروض)
+  let hit = null; let best = 0;
+  SECTIONS.forEach((sec) => sec.words.forEach((w) => {
+    const fw = normAr(w);
+    if (fw && n.includes(fw) && fw.length > best) { hit = sec; best = fw.length; }
+  }));
   if (!hit) return null;
-  const wantsGo = /افتح|افتحي|روح|وديني|خدني|وريني|وين|من وين|كيف اوصل|بدي اشوف|عايز اشوف|شوفني/.test(n);
-  const wantsCount = /كم|عدد|قديش|وين/.test(n);
-  if (!wantsGo && !wantsCount) return null;
+  const wantsGo = GO_WORDS.some((w) => n.includes(normAr(w)));
+  const wantsCount = COUNT_WORDS.some((w) => n.includes(normAr(w)));
+  const wantsList = LIST_WORDS.some((w) => n.includes(normAr(w)));
+  const bare = n.split(' ').filter(Boolean).length <= 4;
+  if (!wantsGo && !wantsCount && !wantsList && !bare) return null;
   const c = brief.counts || {};
   const detail = hit.count(c);
-  const answer = wantsCount && detail
-    ? `${hit.label}: ${detail}.${wantsGo ? ' فتحتلك الصفحة.' : ''}`
-    : `فتحتلك ${hit.label}.`;
-  return { answer, links: [{ path: hit.path, label: hit.label }], ...(wantsGo ? { navigate: hit.path } : {}) };
+  const go = wantsGo || (bare && !wantsCount && !wantsList);
+  const answer = (wantsCount || wantsList) && detail
+    ? `${hit.label}: ${detail}.${go ? ' فتحتلك الصفحة.' : ''}`
+    : `فتحتلك ${hit.label}${detail ? ` — ${detail}` : ''}.`;
+  return { answer, links: [{ path: hit.path, label: hit.label }], ...(go ? { navigate: hit.path } : {}) };
+}
+
+// «شو ناقص لأكمل؟» — حالة قائمة التجهيز من البيانات الحقيقية + فتح الرئيسية
+function setupReply(brief, question) {
+  const n = normAr(question);
+  const asks = /(شو|ايش|وش|ايه|ما)\s+(فيه\s+|في\s+|عندي\s+|عنا\s+)?(ناقص|باقي|ضايل|متبقي)/.test(n)
+    || /ناقص(ني|نا)?\s+(لاكمل|اكمل|كمل|اعمل|اسوي|اجهز|لاجهز|المحل|محلي|التجهيز|الاعداد)/.test(n)
+    || /(شو|ايش|وش)\s+(باقي|ضايل)\s+(علي|عليا|اعمل|اسوي|اكمل)/.test(n)
+    || /(قايمه التجهيز|خطوات التجهيز|تجهيز المحل|جهز محلي|اكمل التجهيز|كمل التجهيز|اكمل الاعداد|اعداد المحل|من وين ابدا|ابدا من وين|شو اعمل اول|اول خطوه)/.test(n)
+    || /(جاهز|خلصت|خلصنا|كملت)\s+.*(المحل|محلي|التجهيز|الاعداد)/.test(n)
+    || /(المحل|محلي|التجهيز|الاعداد)\s+.*(جاهز|خلص|كمل)/.test(n);
+  if (!asks) return null;
+  const setup = brief.setup;
+  if (!setup?.steps?.length) return null;
+  const missing = setup.steps.filter((x) => !x.done);
+  const unpublished = brief.published === false;
+  const links = [{ path: '/dashboard', label: 'قائمة التجهيز' }];
+  const next = missing.find((x) => x.to);
+  if (next) links.push({ path: next.to, label: next.actionLabel || next.label });
+  if (unpublished) links.push({ path: '/website', label: 'انشر موقعك' });
+  if (!missing.length && !unpublished) {
+    return {
+      answer: `محلك جاهز ✅ خلصت ${setup.doneCount} من ${setup.total} خطوات تجهيز، وما ناقصك شي. فتحتلك الرئيسية.`,
+      links,
+      navigate: '/dashboard',
+    };
+  }
+  const lines = [`خلصت ${setup.doneCount} من ${setup.total}. ناقصك:`];
+  missing.forEach((x) => lines.push(`• ${x.label}${x.hint ? ` — ${x.hint}` : ''}`));
+  if (unpublished) lines.push('• نشر موقعك — موقعك مخفي عن الزباين هسا');
+  lines.push('فتحتلك قائمة التجهيز بالرئيسية، كمّل من هناك خطوة خطوة.');
+  return { answer: lines.join('\n'), links, navigate: '/dashboard' };
 }
 
 export function planConsoleCommand(brief, question = '', history = []) {
   const n = foldAr(question);
   if (!n) return null;
-  if (/(?:احذف|امسح|عدل|غير|اجل|الغي)/.test(n)) {
+  if (/(?:احذف|امسح|اشطب|ازيل|شيل|عدل|غير|بدل|صحح|اجل|الغي|اكنسل)/.test(normAr(question))) {
     const changed = editOrDelete(brief, question);
     if (changed) return changed;
   }
+  const setup = setupReply(brief, question);
+  if (setup) return setup;
+  const intent = assistantIntentReply(brief, question, history);
+  if (intent) return intent;
+  const askingWay = GO_WORDS.some((w) => normAr(question).includes(normAr(w)));
+  if (/تقرير|تقارير/.test(normAr(question)) && !askingWay) return reportReply(brief);
+  if (/طلبيات|طلبات المنتجات|اوردرات/.test(normAr(question)) && !askingWay && !COUNT_WORDS.some((w) => normAr(question).includes(normAr(w)))) return ordersReply(brief);
   const section = sectionReply(brief, question);
   if (section) return section;
-  const askingWay = /وين|كيف اوصل|بروح|بفتح|من وين|الاقي/.test(n);
-  if (/تقرير/.test(n) && !askingWay) return reportReply(brief);
-  if (/طلبيات|طلبات المنتجات/.test(n) && !askingWay) return ordersReply(brief);
-  if (/دوّر|ابحث|وين ملف|جلسات|ملفه|ملف العميل|ملف الزبون|رقمه|تلفونه|وينها|وينه|بدي ملف|اشوف ملف/.test(n)) return searchReply(brief, question, history);
-  if (/(?:ضيف|اضف|سجل)/.test(n) && /عميل|زبون/.test(n)) return addCustomer(question);
-  if (/(?:ضيف|اضف)/.test(n) && /منتج/.test(n)) return addProduct(question);
-  if (/(?:ضيف|سجل)/.test(n) && /حجز|موعد/.test(n)) return addBooking(brief, question);
-  if (/الغي|الغاء|كنسل/.test(n) && !/كيف|ليش|وين/.test(n) && /حجز|موعد|ادوار|يوم|بكرا|بكره|اليوم|الاحد|الاتنين|الثلاثا|الاربعا|الخميس|الجمعه|السبت/.test(n)) {
+  if (/دور|ابحث|فتش|وين ملف|جلسات|ملفه|ملفها|ملف العميل|ملف الزبون|رقمه|رقمها|تلفونه|تلفونها|وينها|وينه|بدي ملف|اشوف ملف|معلومات عن|بيانات/.test(normAr(question)) && (peopleHits(brief.people, question).length || /جلساته|جلساتها|ملفه|ملفها|رقمه|رقمها|تلفونه|تلفونها|وينها|وينه/.test(normAr(question)))) return searchReply(brief, question, history);
+  if (/(?:ضيف|اضف|سجل|حط|اعمل|انشئ|جديد)/.test(normAr(question)) && /عميل|زبون/.test(normAr(question))) return addCustomer(question);
+  if (/(?:ضيف|اضف|حط|اعمل|انشئ)/.test(normAr(question)) && /منتج/.test(normAr(question))) return addProduct(question);
+  if (/(?:ضيف|سجل|حط|اعمل|احجز)/.test(normAr(question)) && /حجز|موعد/.test(normAr(question))) return addBooking(brief, question);
+  if (/الغي|الغاء|كنسل|اكنسل|اشطب/.test(normAr(question)) && !/كيف|ليش|وين/.test(n) && /حجز|موعد|ادوار|يوم|بكرا|بكره|اليوم|الاحد|الاتنين|الثلاثا|الاربعا|الخميس|الجمعه|السبت/.test(n)) {
     return cancelReply(brief, question);
   }
   if (/انشر الموقع|اخفي الموقع|وقف النشر|مقال|سياسه|قوانين|قانون|غير الخصوص|عدل/.test(n)) return siteReply(question);
