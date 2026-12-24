@@ -66,11 +66,20 @@ if (!getApps().length) {
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   const databaseURL = process.env.FIREBASE_DATABASE_URL;
   if (serviceAccountJson) {
-    initializeApp({ credential: cert(JSON.parse(serviceAccountJson)), databaseURL });
+    const serviceAccount = JSON.parse(serviceAccountJson);
+    // لو انلصق المفتاح بأسطر \n حرفية (نسخ من بعض العارضات) منرجّعها أسطر حقيقية،
+    // وإلا توقيع التوكن بيفشل واتصال قاعدة البيانات بيعلّق بإعادة المحاولة.
+    if (typeof serviceAccount.private_key === 'string') {
+      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
+    }
+    initializeApp({ credential: cert(serviceAccount), databaseURL });
+    console.log(`firebase-admin: service account project=${serviceAccount.project_id || '?'} databaseURL=${databaseURL ? 'set' : 'MISSING'}`);
   } else if (databaseURL) {
     initializeApp({ databaseURL });
+    console.warn('firebase-admin: FIREBASE_SERVICE_ACCOUNT_JSON MISSING — Auth/DB calls will fail or hang');
   } else {
     initializeApp();
+    console.warn('firebase-admin: no service account and no databaseURL in env');
   }
 }
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });

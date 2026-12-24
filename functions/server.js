@@ -3,6 +3,8 @@
 // httpsCallable لما VITE_API_BASE_URL يشاور على هالسيرفر.
 // التشغيل: npm start  (Render: Root Directory = functions)
 import express from 'express';
+import { getAuth } from 'firebase-admin/auth';
+import { getDatabase } from 'firebase-admin/database';
 import * as fns from './index.js';
 
 const app = express();
@@ -29,6 +31,33 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
+
+// فحص عميق بدون أسرار وبدون إنشاء حساب: هل مفتاح حساب الخدمة شغال فعلاً
+// مع Auth وقاعدة البيانات؟ كل فحص بمهلة حتى التعليق يبين timeout بدل ما يعلّق الطلب.
+async function probe(label, run, ms = 10000) {
+  try {
+    await Promise.race([
+      Promise.resolve().then(run),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms).unref()),
+    ]);
+    return 'ok';
+  } catch (err) {
+    return `error:${err?.code || err?.message || 'unknown'}`;
+  }
+}
+app.get('/health/deep', async (req, res) => {
+  const [auth, db] = await Promise.all([
+    probe('auth', () => getAuth().listUsers(1)),
+    probe('db', () => getDatabase().ref('meta/clinics').limitToFirst(1).get()),
+  ]);
+  res.json({
+    ok: auth === 'ok' && db === 'ok',
+    serviceAccountEnv: Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_JSON),
+    databaseUrlEnv: Boolean(process.env.FIREBASE_DATABASE_URL),
+    auth,
+    db,
+  });
+});
 app.get('/', (req, res) => res.json({ ok: true, service: 'warafa-api' }));
 
 // حد بسيط للتسجيل العام حتى ما ينعمل حسابات بالجملة من نفس العنوان.
