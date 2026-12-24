@@ -7,6 +7,7 @@ const fake = vi.hoisted(() => ({
   failSet: false,
   failUpdate: false,
   counter: 0,
+  customers: {},
 }));
 
 vi.mock('firebase/database', () => ({
@@ -24,6 +25,7 @@ vi.mock('firebase/database', () => ({
     fake.updates.push({ path: r.path, value });
   },
   remove: async () => {},
+  get: async (r) => ({ val: () => (r.path.endsWith('/customers') ? fake.customers : null) }),
   runTransaction: async (r, fn) => {
     const cur = fake.locks.has(r.path) ? fake.locks.get(r.path) : null;
     const next = fn(cur);
@@ -50,6 +52,7 @@ beforeEach(() => {
   fake.failSet = false;
   fake.failUpdate = false;
   fake.counter = 0;
+  fake.customers = {};
 });
 
 describe('addAppointment', () => {
@@ -63,7 +66,26 @@ describe('addAppointment', () => {
     expect(res.ok).toBe(true);
     const key = slotKey('b1', '', '2026-12-28', '10:00 ص');
     expect(fake.locks.get(lockPath(key))?.appointmentId).toBe('apt1');
-    expect(fake.sets[0].value.slotKey).toBe(key);
+    const aptSet = fake.sets.find((s) => s.path.endsWith('/appointments'));
+    expect(aptSet.value.slotKey).toBe(key);
+  });
+
+  it('بينعمل ملف زبون جديد وبيرتبط بالموعد إذا ما كان موجودًا', async () => {
+    const res = await runConsoleAction({ ...action, name: 'سارة خالد' }, ctx);
+    expect(res.ok).toBe(true);
+    const customerSet = fake.sets.find((s) => s.path.endsWith('/customers'));
+    expect(customerSet.value).toMatchObject({ firstName: 'سارة', lastName: 'خالد', phone: '0501234567' });
+    const aptSet = fake.sets.find((s) => s.path.endsWith('/appointments'));
+    expect(aptSet.value.customerId).toBe(customerSet.key);
+  });
+
+  it('ما بيتكرر ملف الزبون إذا الرقم موجود بصيغة ثانية', async () => {
+    fake.customers = { cust1: { firstName: 'سارة', lastName: '', phone: '+972501234567' } };
+    const res = await runConsoleAction(action, ctx);
+    expect(res.ok).toBe(true);
+    expect(fake.sets.some((s) => s.path.endsWith('/customers'))).toBe(false);
+    const aptSet = fake.sets.find((s) => s.path.endsWith('/appointments'));
+    expect(aptSet.value.customerId).toBe('cust1');
   });
 
   it('تعارض: ok:false مع كود، وبدون حفظ موعد', async () => {

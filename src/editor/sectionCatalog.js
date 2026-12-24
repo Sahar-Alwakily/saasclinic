@@ -1,16 +1,17 @@
 import { newSectionId } from '../sections/defaultSections';
 import { SECTION_REGISTRY } from '../sections';
+import { cleanLabel } from '../constants/clinicCare';
 
 /** أسماء عربية لأنواع الأقسام */
 export const SECTION_LABELS = {
   hero: 'البانر',
   services: 'الجلسات',
-  doctors: 'الأخصائي',
+  doctors: 'المختص',
   products: 'المنتجات',
   blog: 'المقالات',
   branches: 'الفروع',
   contact: 'التواصل',
-  about: 'عن العيادة',
+  about: 'عن المكان',
   testimonials: 'آراء الزباين',
   faq: 'الأسئلة',
   whyChooseUs: 'لماذا نحن',
@@ -18,13 +19,13 @@ export const SECTION_LABELS = {
 };
 
 const DEFAULT_SETTINGS = {
-  hero: { title: '', subtitle: '', image: '', ctaText: 'احجز استشارة البشرة' },
-  services: { title: 'علاجات البشرة والتجميل', limit: 12 },
+  hero: { title: '', subtitle: '', image: '', ctaText: '' },
+  services: { title: '', limit: 12 },
   doctors: { title: '' },
-  about: { title: 'عن العيادة', description: '', image: '' },
-  products: { title: 'بوتيك العناية' },
+  about: { title: '', description: '', image: '' },
+  products: { title: '' },
   blog: { title: 'المقالات' },
-  testimonials: { title: 'من غرفة العيادة', items: [] },
+  testimonials: { title: '', items: [] },
   faq: {
     title: 'أسئلة شائعة',
     items: [
@@ -32,7 +33,7 @@ const DEFAULT_SETTINGS = {
       { question: 'كيف أحجز؟', answer: 'اختار الفرع ثم اليوم من جدول دوام المختص.' },
     ],
   },
-  branches: { title: 'فروع العيادة' },
+  branches: { title: '' },
   contact: { title: 'تواصل معنا', phone: '', address: '', mapEmbed: '' },
   whyChooseUs: { title: 'لماذا تختار محلنا؟', description: '', features: [] },
   whatsappCta: { title: 'احجز عبر واتساب', subtitle: 'رسالة مباشرة لمحلك — بدون وسيط.' },
@@ -97,15 +98,38 @@ export function createSection(type) {
   return {
     id: newSectionId(),
     type,
-    visible: true,
+    // الآراء بتضل مخفية لحد ما تنكتب آراء حقيقية وتتفعّل يدوياً
+    visible: type !== 'testimonials',
     settings: { ...(DEFAULT_SETTINGS[type] || {}) },
   };
 }
 
-export function normalizeSections(raw) {
-  if (Array.isArray(raw)) return raw.filter((s) => s && s.id && s.type);
-  if (raw && typeof raw === 'object') {
-    return Object.values(raw).filter((s) => s && s.id && s.type);
+// عناوين/نصوص الأقسام المحفوظة بتتنظف بمسافات عادية بين الكلمات
+// (بدون حذفها) حتى الاسم متعدد الكلمات يضل مقروء زي ما انكتب.
+const LABEL_KEYS = ['title', 'subtitle', 'ctaText', 'name', 'question'];
+function cleanSettings(settings) {
+  if (!settings || typeof settings !== 'object') return settings;
+  const out = { ...settings };
+  LABEL_KEYS.forEach((key) => {
+    if (typeof out[key] === 'string') out[key] = cleanLabel(out[key]);
+  });
+  if (Array.isArray(out.items)) {
+    out.items = out.items.map((item) => (item && typeof item === 'object' ? cleanSettings(item) : item));
   }
-  return null;
+  if (Array.isArray(out.features)) {
+    out.features = out.features.map((f) => (typeof f === 'string' ? cleanLabel(f) : f));
+  }
+  return out;
+}
+
+export function normalizeSections(raw) {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object'
+      ? Object.values(raw)
+      : null;
+  if (!list) return null;
+  return list
+    .filter((s) => s && s.id && s.type)
+    .map((s) => ({ ...s, settings: cleanSettings(s.settings || {}) }));
 }

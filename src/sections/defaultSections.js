@@ -18,7 +18,7 @@ export function createDefaultSections() {
         title: '',
         subtitle: '',
         image: '',
-        ctaText: 'احجز استشارة البشرة',
+        ctaText: '',
       },
     },
     {
@@ -26,7 +26,7 @@ export function createDefaultSections() {
       type: 'services',
       visible: true,
       settings: {
-        title: 'علاجات البشرة والتجميل',
+        title: '',
         limit: 12,
       },
     },
@@ -40,7 +40,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'about',
       visible: true,
-      settings: { title: 'عن العيادة', description: '', image: '' },
+      settings: { title: '', description: '', image: '' },
     },
     {
       id: newSectionId(),
@@ -52,13 +52,13 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'products',
       visible: true,
-      settings: { title: 'بوتيك العناية' },
+      settings: { title: '' },
     },
     {
       id: newSectionId(),
       type: 'testimonials',
-      visible: true,
-      settings: { title: 'من غرفة العيادة', items: [] },
+      visible: false,
+      settings: { title: '', items: [] },
     },
     {
       id: newSectionId(),
@@ -82,7 +82,7 @@ export function createDefaultSections() {
       id: newSectionId(),
       type: 'branches',
       visible: true,
-      settings: { title: 'فروع العيادة' },
+      settings: { title: '' },
     },
     {
       id: newSectionId(),

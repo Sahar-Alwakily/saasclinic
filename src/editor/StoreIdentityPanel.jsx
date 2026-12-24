@@ -38,7 +38,7 @@ export default function StoreIdentityPanel({ store, setStore, clinicId, websiteP
     <div className="p-5 space-y-5" dir="rtl">
       <div>
         <p className="text-[11px] tracking-[0.18em] uppercase text-[#172B3A] font-semibold">هوية</p>
-        <h2 className="font-product text-xl">الثيم والعيادة</h2>
+        <h2 className="font-product text-xl">الثيم والمحل</h2>
       </div>
 
       {storeUrl && (
@@ -111,7 +111,7 @@ export default function StoreIdentityPanel({ store, setStore, clinicId, websiteP
         <input type="checkbox" checked={store.websitePublished !== false} onChange={(e) => patch({ websitePublished: e.target.checked })} />
         نشر الموقع العام
       </label>
-      {storeUrl && <p className="text-[11px] text-stone-500">الرابط العام يعمل فقط إذا الموقع منشور والعيادة غير موقوفة.</p>}
+      {storeUrl && <p className="text-[11px] text-stone-500">الرابط العام يعمل فقط إذا الموقع منشور والمحل غير موقوف.</p>}
 
       <ImageUpload label="الشعار" value={store.logoUrl} onChange={(logoUrl) => patch({ logoUrl })} round />
       <ImageUpload label="صورة الغلاف" value={store.heroImage || ''} onChange={(heroImage) => patch({ heroImage })} />

@@ -29,6 +29,12 @@ describe('P1 rules hardening', () => {
     expect(cid.groupOffers.$oid.accepts['.write']).toBe(false);
   });
 
+  it('allows clinic members to read the group-offers list, not only one offer', () => {
+    // بدون قراءة على مستوى القائمة، إنشاء العرض بينجح بس القائمة والعدد بيضلوا صفر
+    expect(cid.groupOffers['.read']).toContain("child('clinicId').val() === $cid");
+    expect(cid.groupOffers.$oid['.read']).toBe(true);
+  });
+
   it('binds platform requests to the authenticated clinic member', () => {
     expect(platform.requests.$rid['.write']).toContain("newData.child('requesterUid').val() === auth.uid");
     expect(platform.productOrders.$oid['.write']).toContain("newData.child('clinicId').val()");

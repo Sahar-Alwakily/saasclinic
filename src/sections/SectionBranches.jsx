@@ -4,6 +4,7 @@ import { withAlpha } from '../components/themes/themeUtils';
 import { useTheme } from '../engine/ThemeContext';
 import { useSectionSkin } from './sectionSkin';
 import { publicPlaces } from '../utils/publicPlaces';
+import { copyOr, siteCopy } from './siteCopy';
 
 export default function SectionBranches({ settings = {} }) {
   const { clinic, branches = [], onOpenBooking, themeVariant, primaryColor } = useTheme();
@@ -11,16 +12,17 @@ export default function SectionBranches({ settings = {} }) {
   const places = publicPlaces(clinic, branches);
   if (!places.length) return null;
 
-  const title = settings.title || 'فروع العيادة';
+  const copy = siteCopy(clinic);
+  const title = copyOr(settings.title, copy.branchesTitle);
   const bookAt = (place) => onOpenBooking?.({ branchId: place.id, branchName: place.name });
 
   if (themeVariant === 'beauty') {
     return (
       <section id="branches" className="px-4 py-16 scroll-mt-28" dir="rtl">
         <div className="text-center mb-12">
-          <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: primaryColor }}>الحجوزات</span>
+          <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: primaryColor }}>فروعنا</span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 mt-2">
-            فروع <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }}>العيادة</span>
+            {title}
           </h2>
           <div className="w-20 h-1 mx-auto mt-4 rounded-full" style={{ background: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }} />
         </div>

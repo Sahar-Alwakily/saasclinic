@@ -11,8 +11,9 @@ import { ownerBackfillPatch } from '../../utils/specialists';
 const GREEN = '#059669';
 
 /**
- * قائمة تجهيز العيادة بأول شاشة، لصاحب المحل بس.
- * الحالة مشتقة من البيانات؛ وبتختفي بس تخلص كل الخطوات أو تخفيها هي.
+ * قائمة تجهيز المحل في الشاشة الأولى، للإدارة فقط.
+ * الحالة مشتقة من البيانات؛ وتختفي عند إنجاز كل الخطوات فعليًا أو إخفائها.
+ * الخطوة المؤجلة («بعدين») تبقى ظاهرة وغير محسوبة في التقدم.
  */
 const SetupChecklist = () => {
   const { clinicId, clinicInfo, clinicPath, userRole } = useClinic();
@@ -120,7 +121,9 @@ const SetupChecklist = () => {
         <div className="min-w-0">
           <h2 className="text-[16px] font-extrabold text-[#0F172A]">خلينا نجهّز محلك</h2>
           <p className="mt-0.5 text-[12.5px] text-[#5F6F7E]">
-            خلصت {arNumber(state.doneCount)} من {arNumber(state.total)} — كم خطوة وبتصير زباينك يحجزوا لحالهن.
+            تم إنجاز {arNumber(state.doneCount)} من {arNumber(state.total)}
+            {state.skippedCount > 0 && <> — منها {arNumber(state.skippedCount)} مؤجلة لم تُنجز بعد</>}
+            {' '}— خطوات قليلة ويصبح الحجز متاحًا للزبائن.
           </p>
         </div>
         <button
@@ -146,12 +149,12 @@ const SetupChecklist = () => {
             <li
               key={step.id}
               className={`flex min-w-0 flex-wrap items-center gap-2.5 rounded-2xl border px-3.5 py-3 ${
-                isNext ? 'border-[#059669] bg-[#ECFDF5]' : 'border-[#DCEBE2] bg-[#F8FCFA]'
+                isNext ? 'border-[#059669] bg-[#ECFDF5]' : step.skipped ? 'border-[#F3E2C2] bg-[#FFFBEB]' : 'border-[#DCEBE2] bg-[#F8FCFA]'
               }`}
             >
               <span
                 className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-extrabold ${
-                  step.done ? 'text-white' : 'border border-[#C9EEE0] bg-white text-[#047857]'
+                  step.done ? 'text-white' : step.skipped ? 'border border-[#F3E2C2] bg-white text-[#B45309]' : 'border border-[#C9EEE0] bg-white text-[#047857]'
                 }`}
                 style={step.done ? { background: GREEN } : undefined}
                 aria-hidden="true"
@@ -159,8 +162,15 @@ const SetupChecklist = () => {
                 {step.done ? <FaCheck className="text-[10px]" /> : arNumber(state.steps.indexOf(step) + 1)}
               </span>
               <div className="min-w-0 flex-1 basis-40">
-                <p className={`text-[13.5px] font-extrabold ${step.done ? 'text-[#047857]' : 'text-[#0F172A]'}`}>{step.label}</p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5F6F7E]">{step.done ? 'خلصت، أحسنتِ' : step.hint}</p>
+                <p className={`flex flex-wrap items-center gap-1.5 text-[13.5px] font-extrabold ${step.done ? 'text-[#047857]' : 'text-[#0F172A]'}`}>
+                  {step.label}
+                  {step.skipped && (
+                    <span className="rounded-full border border-[#F3E2C2] bg-white px-2 py-0.5 text-[10px] font-bold text-[#B45309]">مؤجلة — غير منجزة</span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5F6F7E]">
+                  {step.done ? 'تم إنجازها' : step.skipped ? 'تم تأجيلها، ويمكن إكمالها في أي وقت' : step.hint}
+                </p>
                 {step.id === 'schedule' && (
                   <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12px] font-bold text-[#334155]">
                     <button
@@ -213,7 +223,7 @@ const SetupChecklist = () => {
                       >
                         {step.actionLabel}
                       </Link>
-                      {(step.id === 'whatsapp' || step.id === 'location') && (
+                      {(step.id === 'whatsapp' || step.id === 'location') && !step.skipped && (
                         <button
                           type="button"
                           onClick={() => saveChecklist(step.id === 'whatsapp' ? 'whatsappSkippedAt' : 'locationSkippedAt').catch(() => {})}

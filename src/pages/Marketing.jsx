@@ -47,14 +47,19 @@ const Marketing = () => {
     setSaving(true);
     try {
       const node = push(ref(database, clinicPath('groupOffers')));
-      await set(node, {
+      const offer = {
         title,
         discountType: draft.discountType,
         value: Number(draft.value) || 0,
         goal,
         image: draft.image || '',
         createdAt: Date.now(),
-      });
+      };
+      await set(node, offer);
+      // يظهر فورًا بالقائمة والعدد؛ المستمع بيبدّل القائمة بنسخة قاعدة البيانات
+      setGroupOffers((rows) => (rows.some((row) => row.id === node.key)
+        ? rows
+        : [...rows, { id: node.key, ...offer }]));
       setDraft({ title: '', discountType: 'percent', value: 15, goal: 10, image: '' });
       toast.success('انعمل العرض، ناطر موافقات');
     } catch {
@@ -96,7 +101,10 @@ const Marketing = () => {
           groupOffers={groupOffers}
           offers={offers}
           onCopy={copyLink}
-          onDelete={(id) => remove(ref(database, clinicPath(`groupOffers/${id}`)))}
+          onDelete={async (id) => {
+            await remove(ref(database, clinicPath(`groupOffers/${id}`)));
+            setGroupOffers((rows) => rows.filter((row) => row.id !== id));
+          }}
         />
         <Stories embedded />
       </div>

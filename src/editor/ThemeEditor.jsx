@@ -106,7 +106,7 @@ export default function ThemeEditor({ embedded = false }) {
       {!embedded && <ToastContainer position="top-left" rtl />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] tracking-[0.22em] uppercase text-[#172B3A] font-semibold">واجهة العيادة</p>
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[#172B3A] font-semibold">واجهة الموقع</p>
           <h1 className="font-product text-2xl">محرر الأقسام</h1>
         </div>
         <div className="flex flex-wrap gap-2">

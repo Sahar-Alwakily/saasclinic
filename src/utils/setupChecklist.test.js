@@ -39,12 +39,19 @@ describe('deriveSetupSteps', () => {
     expect(state.steps.find((s) => s.id === 'schedule').done).toBe(false);
   });
 
-  it('واتساب بيخلص بالربط أو بـ«بعدين»، والمشاركة بتنحفظ', () => {
+  it('واتساب لا يكتمل بـ«بعدين»: مؤجل وغير محسوب، والمشاركة بتنحفظ', () => {
     const skipped = deriveSetupSteps({
       ...fresh,
       info: { setupChecklist: { whatsappSkippedAt: 123 } },
     });
-    expect(skipped.steps.find((s) => s.id === 'whatsapp').done).toBe(true);
+    const wa = skipped.steps.find((s) => s.id === 'whatsapp');
+    expect(wa.done).toBe(false);
+    expect(wa.skipped).toBe(true);
+    expect(wa.status).toBe('skipped');
+    expect(skipped.skippedCount).toBe(1);
+    expect(skipped.doneCount).toBe(1); // الدوام فقط، والتأجيل لا يزيد التقدم
+    expect(skipped.allDone).toBe(false);
+    expect(skipped.nextStepId).toBe('branch'); // التأجيل لا يحجب الخطوة التالية
 
     const done = deriveSetupSteps({
       branches: [{ id: 'b1', address: 'رهط', location: { lat: 31.39, lng: 34.75, address: 'رهط' } }],
@@ -101,10 +108,42 @@ describe('خطوة الموقع على الخريطة', () => {
     expect(step.to).toBe('/branches?edit=b1');
   });
 
-  it('اختيارية: «بعدين» بيخلصها، وإحداثيات غلط ما بتخلصها', () => {
+  it('اختيارية: «بعدين» يؤجلها دون إنجازها، وإحداثيات غلط ما بتخلصها', () => {
     const skipped = deriveSetupSteps({ ...fresh, info: { setupChecklist: { locationSkippedAt: 1 } } });
-    expect(skipped.steps.find((s) => s.id === 'location').done).toBe(true);
+    const loc = skipped.steps.find((s) => s.id === 'location');
+    expect(loc.done).toBe(false);
+    expect(loc.skipped).toBe(true);
+    expect(skipped.doneCount).toBe(1);
     const bad = deriveSetupSteps({ ...fresh, branches: [{ id: 'b1', location: { lat: 999, lng: 0 } }] });
     expect(bad.steps.find((s) => s.id === 'location').done).toBe(false);
+  });
+
+  it('كل الخطوات منجزة عدا واتساب مؤجل: المحل غير جاهز والعدد متسق', () => {
+    const state = deriveSetupSteps({
+      branches: [{ id: 'b1', address: 'رهط', location: { lat: 31.39, lng: 34.75 } }],
+      schedules: fresh.schedules,
+      owner,
+      services: [{ id: 's1' }],
+      whatsappOnline: false,
+      info: { setupChecklist: { sharedAt: 456, whatsappSkippedAt: 123 } },
+    });
+    expect(state.doneCount).toBe(5);
+    expect(state.total).toBe(6);
+    expect(state.skippedCount).toBe(1);
+    expect(state.remainingCount).toBe(1);
+    expect(state.allDone).toBe(false);
+    expect(state.nextStepId).toBeNull();
+  });
+
+  it('الربط بعد التأجيل ينجز الخطوة ويلغي وصفها بالمؤجلة', () => {
+    const state = deriveSetupSteps({
+      ...fresh,
+      whatsappOnline: true,
+      info: { setupChecklist: { whatsappSkippedAt: 123 } },
+    });
+    const wa = state.steps.find((s) => s.id === 'whatsapp');
+    expect(wa.done).toBe(true);
+    expect(wa.skipped).toBe(false);
+    expect(state.skippedCount).toBe(0);
   });
 });

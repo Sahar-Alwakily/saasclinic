@@ -7,6 +7,7 @@ import { useTheme } from './ThemeContext';
 import { SITE_POLICIES } from '../utils/sitePolicies';
 import { placeLabel, publicEmail, publicPhones, publicPlaces } from '../utils/publicPlaces';
 import { clinicSections } from '../utils/clinicDraft';
+import { siteCopy } from '../sections/siteCopy';
 
 const SECTION_ANCHORS = {
   hero: 'hero',
@@ -23,11 +24,13 @@ const SECTION_ANCHORS = {
   testimonials: 'testimonials',
 };
 
-const NAV_LABELS = {
-  hero: 'العيادة',
+function navLabels(clinic) {
+  const copy = siteCopy(clinic);
+  return {
+  hero: copy.place,
   services: 'الخدمات',
-  doctors: 'الأخصائي',
-  about: 'عن العيادة',
+  doctors: copy.specialistKicker,
+  about: copy.aboutTitle,
   whyChooseUs: 'لماذا نحن',
   products: 'المنتجات',
   blog: 'المقالات',
@@ -35,8 +38,9 @@ const NAV_LABELS = {
   branches: 'الفروع',
   contact: 'اتصل بنا',
   whatsappCta: 'واتساب',
-  testimonials: 'آراء الزباين',
-};
+  testimonials: copy.testimonialsTitle,
+  };
+}
 
 const NAV_ORDER = ['hero', 'services', 'doctors', 'about', 'whyChooseUs', 'products', 'blog', 'faq', 'branches', 'contact', 'whatsappCta', 'testimonials'];
 
@@ -47,11 +51,16 @@ function siteNavLinks(clinic) {
       .filter((block) => block?.visible !== false && SECTION_ANCHORS[block?.type])
       .map((block) => block.type),
   );
+  // قسم الآراء بدون آراء حقيقية ما بينعرض ولا بيطلع بالتنقل
+  const hasTestimonials = clinicSections(clinic).some((block) => block?.type === 'testimonials'
+    && Array.isArray(block.settings?.items)
+    && block.settings.items.some((n) => String(n?.quote || '').trim()));
+  if (!hasTestimonials) present.delete('testimonials');
   if (clinic?.showProducts === false) present.delete('products');
   if (clinic?.showBlog === false) present.delete('blog');
   return NAV_ORDER
     .filter((type) => present.has(type))
-    .map((type) => ({ href: `#${SECTION_ANCHORS[type]}`, text: NAV_LABELS[type] }));
+    .map((type) => ({ href: `#${SECTION_ANCHORS[type]}`, text: navLabels(clinic)[type] }));
 }
 
 function SitePolicies({ clinic, primaryColor }) {
@@ -61,7 +70,7 @@ function SitePolicies({ clinic, primaryColor }) {
   if (!items.length) return null;
   return (
     <section id="policies" className="relative z-10 max-w-7xl mx-auto px-5 py-12">
-      <h2 className="font-bold text-xl mb-4">قوانين العيادة</h2>
+      <h2 className="font-bold text-xl mb-4">{siteCopy(clinic).policiesTitle}</h2>
       <div className="grid md:grid-cols-2 gap-3">
         {items.map((item) => (
           <article key={item.id} className="rounded-2xl border p-4" style={{ borderColor: withAlpha(primaryColor, 0.2) }}>
@@ -81,7 +90,7 @@ function BeautyChrome({ children }) {
   const email = publicEmail(clinic);
   const [showMenu, setShowMenu] = useState(false);
   const { clinicId } = useParams();
-  const name = clinic?.name || 'العيادة';
+  const name = clinic?.name || siteCopy(clinic).place;
   const doctor = clinic?.doctorName || name;
   const cartCount = (cart || []).reduce((n, i) => n + (i.qty || 1), 0);
 
@@ -247,7 +256,7 @@ function BeautyChrome({ children }) {
                 </span>
               </div>
               <p className="text-gray-600 leading-relaxed">
-                {clinic?.storeDescription || clinic?.doctorBio || `نقدّم في ${name} خدمات التجميل والعناية التي تهدف إلى تعزيز جمالك الطبيعي.`}
+                {clinic?.storeDescription || clinic?.doctorBio || siteCopy(clinic).footerDesc(name)}
               </p>
             </div>
             {services.length > 0 && (
@@ -307,7 +316,7 @@ export default function SiteChrome({ children }) {
   const { clinic, cart, setShowCart, onOpenBooking, primaryColor, textColor, isDark, themeVariant } = useTheme();
   const [mobileMenu, setMobileMenu] = useState(false);
   const { clinicId } = useParams();
-  const name = clinic?.name || 'العيادة';
+  const name = clinic?.name || siteCopy(clinic).place;
   const cartCount = (cart || []).reduce((n, i) => n + (i.qty || 1), 0);
   const navLinks = siteNavLinks(clinic);
   const ink = textColor;

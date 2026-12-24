@@ -18,6 +18,8 @@ import {
 import {
   evaluateWinbackDiscount,
   leafPatch,
+  normalizePhoneKey,
+  phoneVariants,
   validateProductOrderInput,
 } from './shared/winbackCore.js';
 
@@ -122,6 +124,51 @@ function bookingMetaPatch(clinicId, now = Date.now()) {
   return metaLeafPatch(clinicId, { bookingCount: ServerValue.increment(1), lastActivityAt: now });
 }
 
+// ملف الزبون بينعمل مع الموعد إذا ما كان موجودًا: المطابقة برقم الهاتف
+// بصيغه المختلفة، وبدون رقم بالاسم الكامل. الكتابة نفسها بتصير ضمن
+// تحديث الموعد، فإذا فشل الحجز ما بينترك ملف يتيم.
+async function customerPatchForAppointment(clinicId, name, phone, now = Date.now()) {
+  const fullName = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!fullName) return { customerId: '', patch: {} };
+  const phoneKey = normalizePhoneKey(phone);
+  if (phoneKey) {
+    const snapshots = await Promise.all(
+      phoneVariants(phone).map((variant) => db().ref(`clinics/${clinicId}/customers`)
+        .orderByChild('phone').equalTo(variant).limitToFirst(1).get()),
+    );
+    for (const snap of snapshots) {
+      if (snap.exists()) return { customerId: Object.keys(snap.val() || {})[0] || '', patch: {} };
+    }
+  } else {
+    const snap = await db().ref(`clinics/${clinicId}/customers`).get();
+    const existing = Object.entries(snap.val() || {}).find(([, customer]) => (
+      [customer?.firstName, customer?.lastName].filter(Boolean).join(' ').trim().replace(/\s+/g, ' ') === fullName
+    ));
+    if (existing) return { customerId: existing[0], patch: {} };
+  }
+  const [firstName, ...rest] = fullName.split(' ');
+  const customerId = db().ref(`clinics/${clinicId}/customers`).push().key;
+  return {
+    customerId,
+    patch: {
+      [`clinics/${clinicId}/customers/${customerId}`]: {
+        firstName,
+        lastName: rest.join(' '),
+        phone: String(phone || '').trim(),
+        birthDate: '',
+        idNumber: '',
+        gender: '',
+        medicalInfo: {},
+        sessions: [],
+        treatments: {},
+        source: 'appointment',
+        createdAt: now,
+        updatedAt: now,
+      },
+    },
+  };
+}
+
 /** Basic anonymous abuse control (same pattern as groupOffers). */
 async function consumeRateLimit(scope, fingerprintParts, max, windowMs) {
   const fingerprint = crypto.createHash('sha256').update(fingerprintParts.join(':')).digest('hex');
@@ -179,6 +226,7 @@ export const createPublicAppointment = onCall(async (request) => {
     settings,
   });
 
+  const customer = await customerPatchForAppointment(clinicId, value.customerName, value.phoneNumber);
   const aptRef = db().ref(`clinics/${clinicId}/appointments`).push();
   const aptId = aptRef.key;
   const locked = await claimSlot(clinicId, key, aptId);
@@ -219,6 +267,7 @@ export const createPublicAppointment = onCall(async (request) => {
   const now = Date.now();
   const status = settings.autoConfirm ? 'confirmed' : 'pending';
   const appointment = {
+    customerId: customer.customerId,
     customerName: value.customerName,
     phoneNumber: value.phoneNumber,
     service: value.service,
@@ -251,6 +300,7 @@ export const createPublicAppointment = onCall(async (request) => {
     await db().ref('/').update({
       [`clinics/${clinicId}/appointments/${aptId}`]: appointment,
       [`clinics/${clinicId}/manageTokens/${token}`]: { appointmentId: aptId, createdAt: now },
+      ...customer.patch,
       ...bookingMetaPatch(clinicId, now),
       ...(discount ? { [`clinics/${clinicId}/winbackOffers/${discount.offerId}/usedBy/${discount.phoneKey}`]: true } : {}),
     });
@@ -427,6 +477,7 @@ export const acceptWaitlistOffer = onCall(async (request) => {
     settings,
   });
 
+  const customer = await customerPatchForAppointment(clinicId, offer.name, offer.phone);
   const claimRef = db().ref(`clinics/${clinicId}/vacancyClaims/${offer.vacancyId}`);
   const claim = await claimRef.runTransaction((current) => {
     if (current?.taken) return;
@@ -451,6 +502,7 @@ export const acceptWaitlistOffer = onCall(async (request) => {
   const now = Date.now();
   const status = settings.autoConfirm ? 'confirmed' : 'pending';
   const appointment = {
+    customerId: customer.customerId,
     customerName: offer.name || '',
     phoneNumber: offer.phone || '',
     service: offer.service || '',
@@ -475,6 +527,7 @@ export const acceptWaitlistOffer = onCall(async (request) => {
     await db().ref('/').update({
       [`clinics/${clinicId}/appointments/${aptId}`]: appointment,
       [`clinics/${clinicId}/manageTokens/${manageToken}`]: { appointmentId: aptId, createdAt: now },
+      ...customer.patch,
       ...leafPatch(`clinics/${clinicId}/waitlistOffers/${token}`, { status: 'accepted', appointmentId: aptId }),
       ...leafPatch(`clinics/${clinicId}/waitlistEvents/${offer.vacancyId}`, { open: false }),
       ...bookingMetaPatch(clinicId, now),

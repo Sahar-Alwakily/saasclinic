@@ -8,10 +8,21 @@ export const SERVICE_CATEGORIES = [
   { id: 'general', name: 'عام' },
 ];
 
+// تنظيف اسم/عنوان مكتوب يدوياً بدون ما تروح المسافات بين الكلمات:
+// مسافات غير عادية (NBSP من اللصق، تاب) بتصير مسافة عادية، والحروف
+// صفرية العرض بتروح، والمسافات المتكررة بتصير وحدة — والكلمات بتضل مفصولة.
+export function cleanLabel(value) {
+  return String(value ?? '')
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\t]+/g, ' ')
+    .replace(/[\u200B\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // اسم القسم زي ما كتبته صاحب المحل؛ الأقسام القديمة المحفوظة برموز
 // (laser/beauty...) بتتعرض باسمها العربي، و«عام» ما بينعرض.
 export function sectionLabel(category) {
-  const id = String(category || '').trim();
+  const id = cleanLabel(category);
   if (!id || id === 'general' || id === 'all') return '';
   return SERVICE_CATEGORIES.find((c) => c.id === id)?.name || id;
 }
@@ -19,7 +30,7 @@ export function sectionLabel(category) {
 // أقسام الخدمات الموجودة فعلياً عند المحل بس، بدون «عام»:
 // التصنيف بيظهر لما في خدمة منه، و«عام» ما بينعرض كزر أبداً.
 export function presentServiceCategories(services, knownCategories = []) {
-  const present = [...new Set((services || []).map((s) => s?.category).filter(Boolean))]
+  const present = [...new Set((services || []).map((s) => cleanLabel(s?.category)).filter(Boolean))]
     .filter((id) => id !== 'general' && id !== 'all');
   const order = [...knownCategories, ...SERVICE_CATEGORIES].map((c) => c.id);
   const labelOf = (id) => knownCategories.find((c) => c.id === id)?.name || sectionLabel(id) || id;

@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { withAlpha, clinicHeadline, clinicCopy, DEFAULT_HERO } from '../components/themes/themeUtils';
 import { useTheme } from '../engine/ThemeContext';
+import { copyOr, siteCopy } from './siteCopy';
 
 export default function SectionHero({ settings = {} }) {
   const { clinic, onOpenBooking, primaryColor, textColor, themeVariant, services = [] } = useTheme();
   const [showModal, setShowModal] = useState(false);
   const name = clinic?.name || '';
   const doctor = clinic?.doctorName || name;
-  const headline = settings.title || clinicHeadline(clinic) || name;
+  const siteText = siteCopy(clinic);
+  const headline = settings.title || clinicHeadline(clinic) || siteText.heroFallback(doctor);
   const copy = settings.subtitle || clinicCopy(clinic);
   const image = settings.image || clinic?.heroImage || clinic?.logoUrl || '';
-  const ctaText = settings.ctaText || 'احجز موعدك الآن ✨';
+  const ctaText = copyOr(settings.ctaText, siteText.ctaText);
   const fallbackHero = DEFAULT_HERO[themeVariant] || DEFAULT_HERO.beauty;
 
   if (themeVariant !== 'beauty') {
@@ -47,7 +49,7 @@ export default function SectionHero({ settings = {} }) {
     );
   }
 
-  const lines = String(headline || `جمالك يبدأ من الداخل\nمع ${doctor}`).split('\n');
+  const lines = String(headline || siteText.heroFallback(doctor)).split('\n');
 
   return (
     <section id="hero" className="py-6" dir="rtl">
@@ -139,7 +141,7 @@ export default function SectionHero({ settings = {} }) {
             <div className="flex justify-between items-start mb-5 border-b pb-4 gap-3">
               <div>
                 <h2 className="text-xl md:text-2xl font-bold text-gray-800">{doctor}</h2>
-                <p className="text-sm font-medium mt-1" style={{ color: primaryColor }}>{clinic?.specialty || clinic?.degree || 'طبيبة مختص في الطب التجميلي'}</p>
+                <p className="text-sm font-medium mt-1" style={{ color: primaryColor }}>{clinic?.specialty || clinic?.degree || siteText.specialty}</p>
               </div>
               <button type="button" onClick={() => setShowModal(false)} className="text-gray-400 text-2xl leading-none flex-shrink-0">✕</button>
             </div>
@@ -148,7 +150,7 @@ export default function SectionHero({ settings = {} }) {
             )}
             {services.length > 0 && (
               <>
-                <h3 className="text-lg font-semibold text-gray-800 mb-3">الخدمات التي تقدّمها:</h3>
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">الخدمات المتوفرة:</h3>
                 <ul className="text-gray-600 text-sm space-y-1 pr-4 mb-6">
                   {services.slice(0, 12).map((s) => (
                     <li key={s.id}>• {s.title || s.name}</li>

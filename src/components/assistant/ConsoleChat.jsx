@@ -71,7 +71,8 @@ const ConsoleChat = () => {
         }
       }
       setMessages((m) => [...m, { role: 'assistant', text: reply.answer, links: reply.links || [] }]);
-      if (reply.navigate) { setOpen(false); navigate(reply.navigate); }
+      // التنقّل للصفحة المطلوبة بدون إغلاق اللوحة، حتى يضل الرد ظاهرًا
+      if (reply.navigate) navigate(reply.navigate);
     } catch {
       const local = spokenLocal(brief, q, prior);
       setMessages((m) => [...m, {

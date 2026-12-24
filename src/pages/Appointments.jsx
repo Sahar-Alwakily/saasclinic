@@ -274,6 +274,7 @@ const AppointmentsCalendar = () => {
 
   const weekLabel = `${weekStart.toLocaleDateString('ar', { day: 'numeric', month: 'short' })} — ${addDays(weekStart, 6).toLocaleDateString('ar', { day: 'numeric', month: 'short' })}`;
   const dayLabel = dayAnchor.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dayLabelShort = dayAnchor.toLocaleDateString('ar', { weekday: 'short', day: 'numeric', month: 'short' });
   const tone = selected ? (STATUS_COLORS[selected.status] || STATUS_COLORS.pending) : null;
   const pickDate = (date) => {
     const next = new Date(date);
@@ -289,7 +290,7 @@ const AppointmentsCalendar = () => {
 
   const card = 'rounded-2xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl';
   const ghost = 'hidden shrink-0 sm:inline-flex items-center gap-2 rounded-full border border-[#DCEBE2] bg-white px-4 py-2.5 text-[13px] font-bold text-[#334155] transition hover:border-[#A7F3D0] hover:text-[#047857]';
-  const seg = (on) => `shrink-0 rounded-full px-3 py-1.5 text-[12px] font-bold transition sm:px-4 sm:py-2 sm:text-[12.5px] ${on ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`;
+  const seg = (on) => `shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-bold transition sm:px-4 sm:py-2 sm:text-[12.5px] ${on ? 'bg-[#059669] text-white shadow-[0_8px_16px_-10px_rgba(5,150,105,0.9)]' : 'text-[#5F6F7E] hover:text-[#047857]'}`;
   const shortcut = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DCEBE2] bg-white px-3 py-1.5 text-[12px] font-bold text-[#334155] shadow-[0_8px_20px_-16px_rgba(5,150,105,0.5)] transition hover:border-[#A7F3D0] hover:text-[#047857] sm:gap-2 sm:px-4 sm:py-2 sm:text-[12.5px]';
   const bookedHours = [...new Set(visibleApts.map((a) => parseHourFromLabel(a.time)).filter((h) => h != null))].sort((a, b) => a - b);
   const timelineHours = bookedHours.length
@@ -345,7 +346,7 @@ const AppointmentsCalendar = () => {
             <p className="flex items-center gap-1 text-[10px] font-bold leading-tight text-[#4B5D6E] sm:gap-2 sm:text-[12px]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full sm:hidden" style={{ background: item.accent }} />
               <span className="hidden h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ECFDF5] sm:grid"><span className="h-2 w-2 rounded-full" style={{ background: item.accent }} /></span>
-              <span className="truncate sm:hidden">{item.short}</span>
+              <span className="min-w-0 break-words sm:hidden">{item.short}</span>
               <span className="hidden sm:inline">{item.label}</span>
             </p>
             <p className="mt-1 text-[19px] font-extrabold leading-none tabular-nums sm:mt-3 sm:text-[32px]" style={{ color: item.accent }}>{item.value}</p>
@@ -360,12 +361,14 @@ const AppointmentsCalendar = () => {
       <div className={`${card} flex flex-col gap-2.5 px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-3.5`}>
         <div className="flex w-full items-center gap-1.5 sm:w-auto">
           <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, -7)) : setDayAnchor(addDays(dayAnchor, -1)))} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="السابق"><FaChevronRight className="text-[11px]" /></button>
-          <span className="min-w-0 flex-1 px-1 text-center text-[12px] font-bold tabular-nums sm:min-w-[13rem] sm:flex-none sm:text-[12.5px]">{range === 'week' ? weekLabel : dayLabel}</span>
+          <span className="min-w-0 flex-1 break-words px-1 text-center text-[12px] font-bold leading-snug tabular-nums sm:min-w-[13rem] sm:flex-none sm:text-[12.5px]">
+            {range === 'week' ? weekLabel : (<><span className="sm:hidden">{dayLabelShort}</span><span className="hidden sm:inline">{dayLabel}</span></>)}
+          </span>
           <button type="button" onClick={() => (range === 'week' ? setWeekAnchor(addDays(weekStart, 7)) : setDayAnchor(addDays(dayAnchor, 1)))} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E4EAEE] text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]" aria-label="التالي"><FaChevronLeft className="text-[11px]" /></button>
           <button type="button" onClick={() => { setDayAnchor(new Date()); setWeekAnchor(startOfWeek(new Date())); }} className="shrink-0 rounded-lg border border-[#E4EAEE] px-2.5 py-1.5 text-[11.5px] font-bold text-[#334155] transition-colors hover:border-[#0FA3A3] hover:text-[#0E7490]">اليوم</button>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
-          <select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} aria-label="تصفية الفريق" className="h-8 shrink-0 rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3]">
+          <select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} aria-label="تصفية الفريق" className="h-8 min-w-0 max-w-[42%] shrink rounded-lg border border-[#E4EAEE] bg-white px-2 text-[11.5px] font-bold text-[#334155] outline-none focus:border-[#0FA3A3] sm:max-w-none">
             <option value="all">كل الفريق</option>
             {staff.map((s) => <option key={s.id} value={s.id}>{specialistLabel(s)}</option>)}
             {dayApts.some((a) => !a.specialistId) && <option value="none">بدون تعيين</option>}
@@ -429,7 +432,7 @@ const AppointmentsCalendar = () => {
               {timelineHours.map((h) => {
                 const row = visibleApts.filter((a) => parseHourFromLabel(a.time) === h);
                 return (
-                  <div key={h} className="grid grid-cols-[4.25rem_1fr] gap-3 px-4 py-2.5">
+                  <div key={h} className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-2 px-3 py-2.5 sm:grid-cols-[4.25rem_minmax(0,1fr)] sm:gap-3 sm:px-4">
                     <div className="pt-1 text-center">
                       <p className="text-[12px] font-bold tabular-nums text-[#334155]">{formatHourLabel(h).split(' ')[0]}</p>
                       <p className="text-[10px] text-[#94A3B8]">{formatHourLabel(h).split(' ')[1]}</p>
@@ -565,7 +568,7 @@ const AppointmentsCalendar = () => {
             {BOOKABLE_STATUSES.includes(selected.status) && (
               <div className="space-y-2 border-t border-[#EDF1F4] pt-3">
                 <p className="text-[10.5px] font-bold uppercase tracking-wide text-[#94A3B8]">إعادة جدولة</p>
-                <input type="date" value={reschedule.date} onChange={(e) => setReschedule({ ...reschedule, date: e.target.value })} className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-1.5 text-[12px] outline-none focus:border-[#0FA3A3]" />
+                <input type="date" value={reschedule.date} onChange={(e) => setReschedule({ ...reschedule, date: e.target.value })} className="w-full min-w-0 max-w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-1.5 text-[12px] outline-none focus:border-[#0FA3A3]" />
                 <select value={reschedule.time} onChange={(e) => setReschedule({ ...reschedule, time: e.target.value })} className="w-full rounded-lg border border-[#E4EAEE] bg-white px-2.5 py-1.5 text-[12px] outline-none focus:border-[#0FA3A3]">
                   {hourOptions.map((t) => <option key={t} value={t}>{t}</option>)}
                   {reschedule.time && !hourOptions.includes(reschedule.time) && <option value={reschedule.time}>{reschedule.time}</option>}

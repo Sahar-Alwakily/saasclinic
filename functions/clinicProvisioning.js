@@ -69,7 +69,7 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
 
   if (!isValidEmail(email)) throw new HttpsError('invalid-argument', 'البريد الإلكتروني غير صالح');
   assertPassword(password);
-  if (!clinicName || !ownerName) throw new HttpsError('invalid-argument', 'اسم العيادة واسم المالكة مطلوبان');
+  if (!clinicName || !ownerName) throw new HttpsError('invalid-argument', 'اسم المحل واسم صاحب المحل مطلوبان');
 
   let userRecord;
   try {

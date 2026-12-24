@@ -52,7 +52,9 @@ const Branches = () => {
       address: branch.address || '',
       whatsapp: branch.whatsapp || '',
       hours: branch.hours || '',
-      location: branch.location || (branch.address ? { address: branch.address } : null),
+      location: branch.location
+        ? { ...branch.location, address: branch.location.address || branch.address || '' }
+        : (branch.address ? { address: branch.address } : null),
     });
     setShowModal(true);
   };
@@ -60,7 +62,8 @@ const Branches = () => {
   // رابط مباشر من قائمة التجهيز: /branches?edit=<id> بيفتح تعديل الفرع
   useEffect(() => {
     const editId = searchParams.get('edit');
-    if (!editId || loading || openedEditRef.current === editId) return;
+    if (!editId) { openedEditRef.current = ''; return; }
+    if (loading || openedEditRef.current === editId) return;
     const branch = branches.find((b) => b.id === editId);
     if (!branch) return;
     openedEditRef.current = editId;
@@ -79,7 +82,7 @@ const Branches = () => {
     const payload = {
       name: form.name.trim(),
       phone: form.phone.trim(),
-      address: location?.address || form.address || '',
+      address: form.address?.trim() || location?.address || '',
       location,
       whatsapp: form.whatsapp || '',
       hours: form.hours || '',
@@ -211,9 +214,18 @@ const Branches = () => {
                     </div>
                   ))}
                 </dl>
-                {mapsLink(branch.location) && (
-                  <a href={mapsLink(branch.location)} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-fit rounded-full border border-[#DCEBE2] bg-[#F2FAF6] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">📍 شوف الموقع على الخريطة</a>
-                )}
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(branch)}
+                    className="inline-flex rounded-full border border-[#DCEBE2] bg-[#F2FAF6] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] transition hover:border-[#059669]"
+                  >
+                    {cleanLocation(branch.location) ? '📍 تعديل الموقع على الخريطة' : '📍 إضافة الموقع على الخريطة'}
+                  </button>
+                  {mapsLink(branch.location) && (
+                    <a href={mapsLink(branch.location)} target="_blank" rel="noreferrer" className="inline-flex rounded-full border border-[#DCEBE2] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#334155] transition hover:border-[#059669] hover:text-[#047857]">عرض الموقع</a>
+                  )}
+                </div>
               </article>
             );
           })}
@@ -243,7 +255,14 @@ const Branches = () => {
                 <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required className={`${field} mt-1`} dir="ltr" placeholder="05..." />
               </label>
               <div className="block text-[12.5px] font-extrabold text-[#0F172A]">موقع الفرع على الخريطة (اختياري)
-                <div className="mt-1 font-normal"><LocationPicker value={form.location} onChange={(location) => setForm({ ...form, location, address: location?.address || '' })} /></div>
+                <div className="mt-1 font-normal"><LocationPicker
+                    value={form.location}
+                    onChange={(location) => setForm((prev) => ({
+                      ...prev,
+                      location,
+                      address: location?.address || '',
+                    }))}
+                  /></div>
               </div>
               <label className="block text-[12.5px] font-extrabold text-[#0F172A]">واتساب (اختياري)
                 <input type="tel" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className={`${field} mt-1`} dir="ltr" placeholder="05..." />

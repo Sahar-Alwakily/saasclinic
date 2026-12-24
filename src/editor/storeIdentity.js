@@ -5,9 +5,9 @@ export const THEME_PRESETS = {
 };
 
 export const THEMES = [
-  { id: 'beauty', name: 'بيوتي', color: 'bg-blue-500' },
+  { id: 'beauty', name: 'مشرق', color: 'bg-blue-500' },
   { id: 'elegant', name: 'أتيليه ذهبي', color: 'bg-amber-700' },
-  { id: 'minimal', name: 'عيادة هادئة', color: 'bg-stone-800' },
+  { id: 'minimal', name: 'هادئ', color: 'bg-stone-800' },
 ];
 
 export const FONT_OPTIONS = [

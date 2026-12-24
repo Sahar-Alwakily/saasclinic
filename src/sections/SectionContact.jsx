@@ -46,7 +46,7 @@ export default function SectionContact({ settings = {} }) {
           </div>
           {safeMap && (
             <div className="overflow-hidden min-h-[220px] rounded-[1.5rem] border" style={{ borderColor: withAlpha(primaryColor, 0.14) }}>
-              <iframe title="خريطة العيادة" src={safeMap} className="w-full h-full min-h-[220px] border-0" loading="lazy" />
+              <iframe title="خريطة المحل" src={safeMap} className="w-full h-full min-h-[220px] border-0" loading="lazy" />
             </div>
           )}
         </div>
@@ -62,7 +62,7 @@ export default function SectionContact({ settings = {} }) {
         </div>
         {safeMap && (
           <div className={`overflow-hidden min-h-[220px] border ${skin.radius}`} style={{ borderColor: skin.border }}>
-            <iframe title="خريطة العيادة" src={safeMap} className="w-full h-full min-h-[220px] border-0" loading="lazy" />
+            <iframe title="خريطة المحل" src={safeMap} className="w-full h-full min-h-[220px] border-0" loading="lazy" />
           </div>
         )}
       </div>

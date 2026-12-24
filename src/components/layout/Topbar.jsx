@@ -50,10 +50,14 @@ const Topbar = () => {
   const { setOpen } = useShellNav();
   const { pathname, search } = useLocation();
   const title = pageTitle(pathname, search);
-  const initial = (clinicInfo?.name || user?.email || 'ن').trim().charAt(0);
+  const displayName = clinicInfo?.ownerName || clinicInfo?.name || 'المحل';
+  // أول حرف من الاسم، لا أول رمز: أسماء تبدأ برقم كانت تُظهر الرقم في الأفاتار
+  const initial = ([displayName, clinicInfo?.name, user?.email]
+    .map((v) => String(v || '').match(/\p{L}/u)?.[0])
+    .find(Boolean) || 'و').toUpperCase();
 
   return (
-    <header className="saas-topbar sticky top-0 z-30 px-3 sm:px-6 h-16 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+    <header className="saas-topbar sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)] sm:px-6">
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <button
           type="button"
@@ -63,7 +67,7 @@ const Topbar = () => {
         >
           <FaBars size={14} />
         </button>
-        <h1 className="text-[17px] font-bold leading-tight truncate text-[#111827] dark:text-white">{title}</h1>
+        <h1 className="min-w-0 break-words text-[15px] font-bold leading-tight text-[#111827] dark:text-white sm:text-[17px]">{title}</h1>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <ThemeToggle />
@@ -71,8 +75,8 @@ const Topbar = () => {
         <div className="hidden sm:flex items-center gap-2 ps-1">
           <div className="w-9 h-9 rounded-full bg-[#EDF5F2] text-[#1F5C4D] font-bold flex items-center justify-center text-sm">{initial}</div>
           <div className="leading-tight min-w-0">
-            <p className="text-[13px] font-bold text-[#111827] dark:text-[#E8EEEA] truncate max-w-[9rem]">{clinicInfo?.ownerName || clinicInfo?.name || 'العيادة'}</p>
-            <p className="text-[11px] text-[#9ca3af]">{isSupport ? 'دعم' : userRole === 'admin' ? 'مالكة' : 'تشغيل'}</p>
+            <p className="max-w-[9rem] break-words text-[13px] font-bold leading-tight text-[#111827] dark:text-[#E8EEEA]">{displayName}</p>
+            <p className="text-[11px] text-[#9ca3af]">{isSupport ? 'دعم' : userRole === 'admin' ? 'صاحب المحل' : 'تشغيل'}</p>
           </div>
         </div>
       </div>

@@ -1,6 +1,40 @@
-import { push, ref, remove, set, update } from 'firebase/database';
+import { get, push, ref, remove, set, update } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { appendHistory, claimSlot, makeToken, releaseSlot, slotKey } from './appointmentOps';
+import { normalizePhone } from './winback';
+
+// ملف الزبون بينعمل مع الموعد إذا ما كان موجودًا: المطابقة برقم الهاتف
+// بصيغه المختلفة، وبدون رقم بالاسم الكامل، حتى ما يتكرر الملف مع كل موعد.
+async function ensureCustomer(clinicPath, name, phone) {
+  const fullName = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!fullName) return '';
+  const phoneKey = normalizePhone(phone);
+  const snap = await get(ref(database, clinicPath('customers')));
+  const existing = Object.entries(snap.val() || {}).find(([, customer]) => {
+    if (phoneKey) return normalizePhone(customer?.phone) === phoneKey;
+    const customerName = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ').trim().replace(/\s+/g, ' ');
+    return customerName === fullName;
+  });
+  if (existing) return existing[0];
+  const [firstName, ...rest] = fullName.split(' ');
+  const row = push(ref(database, clinicPath('customers')));
+  const now = Date.now();
+  await set(row, {
+    firstName,
+    lastName: rest.join(' '),
+    phone: String(phone || '').trim(),
+    birthDate: '',
+    idNumber: '',
+    gender: '',
+    medicalInfo: {},
+    sessions: [],
+    treatments: {},
+    source: 'appointment',
+    createdAt: now,
+    updatedAt: now,
+  });
+  return row.key;
+}
 
 export async function runConsoleAction(action, { clinicPath, clinicId }) {
   if (!clinicPath || !clinicId) throw new Error('no-clinic');
@@ -12,7 +46,7 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
       phone: action.phone,
       birthDate: '',
       idNumber: '',
-      gender: 'female',
+      gender: '',
       medicalInfo: {},
       sessions: [],
       treatments: {},
@@ -39,7 +73,9 @@ export async function runConsoleAction(action, { clinicPath, clinicId }) {
     if (!locked) return { ok: false, code: 'slot_conflict', answer: 'الساعة محجوزة. اختار ساعة ثانية.' };
     const token = makeToken();
     try {
+      const customerId = await ensureCustomer(clinicPath, action.name, action.phone);
       await set(aptRef, {
+        customerId,
         customerName: action.name,
         phoneNumber: action.phone || '',
         service: action.service || '',

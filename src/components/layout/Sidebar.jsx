@@ -18,7 +18,7 @@ const linkClass = ({ isActive }) =>
   }`;
 
 const childClass = ({ isActive }) =>
-  `block px-3 py-1.5 rounded-xl text-[12px] ${
+  `block px-3 py-1.5 rounded-xl text-[12px] leading-snug break-words ${
     isActive ? 'text-[#1F5C4D] font-semibold bg-[#EDF5F2]' : 'text-[#9ca3af] hover:text-[#1F5C4D]'
   }`;
 
@@ -30,7 +30,6 @@ const NAV = [
     label: 'المواعيد',
     icon: FaCalendarAlt,
     children: [
-      { to: '/appointments', label: 'كل المواعيد' },
       { to: '/appointments/waitlist', label: 'زباين بدون موعد', cap: 'ops' },
       { to: '/appointments/gaps', label: 'أوقات فاضية', cap: 'ops' },
       { to: '/appointments/reminders', label: 'التذكيرات والقواعد', cap: 'ops' },
@@ -43,7 +42,6 @@ const NAV = [
     icon: FaUsers,
     admin: true,
     children: [
-      { to: '/customers', label: 'كل الزباين' },
       { to: '/treatments', label: 'متابعة العلاجات', cap: 'treatments' },
     ],
   },
@@ -55,7 +53,6 @@ const NAV = [
     admin: true,
     feature: 'products',
     children: [
-      { to: '/products', label: 'كل المنتجات' },
       { to: '/orders', label: 'الطلبيات' },
     ],
   },
@@ -65,7 +62,6 @@ const NAV = [
     icon: FaGlobe,
     admin: true,
     children: [
-      { to: '/website', label: 'معلومات الموقع' },
       { to: '/website?tab=policies', label: 'القوانين' },
       { to: '/website?tab=blog', label: 'المقالات', feature: 'articles' },
     ],
@@ -79,11 +75,10 @@ const NAV = [
     admin: true,
     cap: 'marketing',
     children: [
-      { to: '/marketing', label: 'عروض وستوري' },
       { to: '/stories', label: 'ستوري المحل' },
     ],
   },
-  { group: 'الإعدادات' },
+  { group: 'الإدارة' },
   { to: '/reports', label: 'التقارير', icon: FaChartBar, admin: true },
   {
     to: '/team',
@@ -103,7 +98,6 @@ const NAV = [
     icon: FaCog,
     admin: true,
     children: [
-      { to: '/settings', label: 'بيانات العيادة', placeLabel: 'بيانات' },
       { to: '/settings?tab=whatsapp', label: 'واتساب' },
       { to: '/settings?tab=integrations', label: 'حسابات التواصل' },
     ],
@@ -144,7 +138,9 @@ const Sidebar = () => {
     item.group ? item : {
       ...withPlace(item),
       children: item.children
-        ?.filter((c) => (!c.cap || hasCap(c.cap)) && (!c.feature || hasFeature(c.feature)))
+        ?.filter((c, i, arr) => c.to !== item.to
+          && arr.findIndex((x) => x.to === c.to) === i
+          && (!c.cap || hasCap(c.cap)) && (!c.feature || hasFeature(c.feature)))
         .map(withPlace),
     }
   ));
@@ -174,7 +170,7 @@ const Sidebar = () => {
         <div className="w-8 h-8 rounded-lg bg-[#10b981] text-white text-sm font-bold flex items-center justify-center">و</div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-none text-[#1E2229]">وَرَفَ | WARAFA</p>
-          <p className="text-[11px] text-[#9ca3af] mt-1 truncate">{clinicInfo?.name || 'تشغيل العيادة'}</p>
+          <p className="text-[11px] text-[#9ca3af] mt-1 leading-snug break-words">{clinicInfo?.name || 'تشغيل المحل'}</p>
         </div>
         <button type="button" className="lg:hidden p-2 text-[#6b7280]" aria-label="إغلاق" onClick={() => setOpen(false)}>
           <FaTimes />
@@ -203,13 +199,13 @@ const Sidebar = () => {
                         title="مقفلة"
                       >
                         <Icon className="shrink-0 text-[13px] opacity-70" />
-                        <span className="truncate flex-1">{item.label}</span>
+                        <span className="min-w-0 flex-1 leading-snug break-words">{item.label}</span>
                         <FaLock className="shrink-0 text-[11px]" aria-hidden="true" />
                       </div>
                     ) : (
                     <NavLink end to={item.to} className={({ isActive }) => linkClass({ isActive: isActive || sectionOpen })}>
                       <Icon className="shrink-0 text-[13px] opacity-80" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="min-w-0 leading-snug break-words">{item.label}</span>
                     </NavLink>
                     )}
                     {item.children && sectionOpen && (

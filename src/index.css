@@ -523,8 +523,24 @@ html:not(.dark) .saas-app .hover\:bg-\[\#F4F7F8\]:hover { background-color: #eef
   border-radius: 16px;
   min-height: 2.75rem;
 }
-.saas-app :is(input, select):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+/* :where() keeps specificity at zero so utility padding (e.g. ps-10 beside a
+   search icon) wins; a plain .saas-app rule outranked it and text slid
+   under the icon in RTL. */
+:where(.saas-app :is(input, select):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"])) {
   padding-inline: 0.9rem;
+}
+
+/* Date/time inputs have a wide intrinsic size on mobile browsers and
+   overflow their card/grid cell without this. */
+.saas-app :is(input[type="date"], input[type="time"], input[type="datetime-local"]) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Long labels wrap instead of clipping inside flex rows on narrow screens. */
+@media (max-width: 639px) {
+  .saas-app :is(button, a) { overflow-wrap: break-word; }
 }
 
 /* Section headings get a little air */

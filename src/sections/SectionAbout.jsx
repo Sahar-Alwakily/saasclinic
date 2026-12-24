@@ -2,11 +2,13 @@ import React from 'react';
 import { clinicCopy, withAlpha } from '../components/themes/themeUtils';
 import { useTheme } from '../engine/ThemeContext';
 import { useSectionSkin } from './sectionSkin';
+import { copyOr, siteCopy } from './siteCopy';
 
 export default function SectionAbout({ settings = {} }) {
   const { clinic, themeVariant, primaryColor } = useTheme();
   const skin = useSectionSkin();
-  const title = settings.title || 'عن العيادة';
+  const copy = siteCopy(clinic);
+  const title = copyOr(settings.title, copy.aboutTitle);
   const description = settings.description || clinicCopy(clinic);
   const image = String(settings.image || '').trim();
   if (!description && !image) return null;
@@ -21,7 +23,7 @@ export default function SectionAbout({ settings = {} }) {
             </div>
           )}
           <div>
-            <p className={skin.kicker} style={{ color: skin.primaryColor }}>العيادة</p>
+            <p className={skin.kicker} style={{ color: skin.primaryColor }}>{copy.place}</p>
             <h2 className={skin.title}>{title}</h2>
             {description && <p className="text-lg leading-relaxed opacity-80">{description}</p>}
           </div>

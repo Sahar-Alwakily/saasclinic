@@ -34,7 +34,7 @@ const CustomerFormModal = ({
     phone: '',
     birthDate: '',
     idNumber: '',
-    gender: 'female',
+    gender: '',
     medicalInfo: emptyMedical,
     adsStamp: null,
   });
@@ -48,7 +48,7 @@ const CustomerFormModal = ({
       phone: initial?.phone || '',
       birthDate: initial?.birthDate || '',
       idNumber: initial?.idNumber || '',
-      gender: initial?.gender || 'female',
+      gender: initial?.gender || '',
       medicalInfo: { ...emptyMedical, ...(initial?.medicalInfo || {}) },
       adsStamp: initial?.adsStamp || null,
     });
@@ -118,6 +118,7 @@ const CustomerFormModal = ({
               <label className={labelCls}>
                 الجنس
                 <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} className={field}>
+                  <option value="">غير محدد</option>
                   <option value="female">أنثى</option>
                   <option value="male">ذكر</option>
                 </select>
@@ -144,7 +145,7 @@ const CustomerFormModal = ({
                   />
                 </label>
               ))}
-              {form.gender === 'female' && (
+              {form.gender !== 'male' && (
                 <div className="space-y-2 rounded-lg border border-[#E4EAEE] bg-[#F8FBFC] p-3 text-[13px]">
                   <label className="flex items-center gap-2 font-bold text-[#334155]">
                     <input type="checkbox" checked={!!med.isPregnant} onChange={(e) => setForm({ ...form, medicalInfo: { ...med, isPregnant: e.target.checked } })} />

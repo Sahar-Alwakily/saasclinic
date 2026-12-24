@@ -9,15 +9,16 @@ import { toast, ToastContainer } from 'react-toastify';
 import { FaPen, FaTimes, FaTrash, FaCopy } from 'react-icons/fa';
 import ImageUpload from '../components/ImageUpload';
 import { THEME_PRESETS, safeHex } from '../editor/storeIdentity';
+import { cleanLabel } from '../constants/clinicCare';
 
 const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
 const primary = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#059669] px-3 py-2 text-[11px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857] sm:px-4 sm:text-[12.5px]';
 const ghost = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCEBE2] bg-white px-3 py-2 text-[11px] font-bold text-[#334155] transition hover:border-[#059669] hover:text-[#047857] sm:text-[12.5px]';
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
 const emptyPost = { title: '', content: '', imageUrl: '' };
-const THEME_LABEL = { beauty: 'تجميل', elegant: 'أنيق', minimal: 'بسيط' };
+const THEME_LABEL = { beauty: 'مشرق', elegant: 'أنيق', minimal: 'بسيط' };
 const SHAPE_THEMES = [
-  { id: 'beauty', label: 'تجميل', swatch: '#3B82F6' },
+  { id: 'beauty', label: 'مشرق', swatch: '#3B82F6' },
   { id: 'elegant', label: 'أنيق', swatch: '#C9A66B' },
   { id: 'minimal', label: 'بسيط', swatch: '#1C1917' },
 ];
@@ -198,7 +199,7 @@ const Website = () => {
     const payload = {};
     ['storeTheme', 'primaryColor', 'bgColor', 'textColor', 'fontFamily', 'heroTitle', 'storeDescription', 'doctorName', 'specialty']
       .forEach((key) => {
-        const value = typeof shapeForm[key] === 'string' ? shapeForm[key].trim() : shapeForm[key];
+        const value = typeof shapeForm[key] === 'string' ? cleanLabel(shapeForm[key]) : shapeForm[key];
         if (value !== initial[key]) payload[key] = value;
       });
     const badColor = ['primaryColor', 'bgColor'].find(
@@ -260,7 +261,7 @@ const Website = () => {
     if (!isAdmin || !clinicPath) return;
     if (!blogForm.title.trim() || !blogForm.content.trim()) return toast.error('اكتب العنوان والكلام');
     const payload = {
-      title: blogForm.title.trim(),
+      title: cleanLabel(blogForm.title),
       content: blogForm.content.trim(),
       imageUrl: blogForm.imageUrl.trim(),
     };
@@ -315,7 +316,7 @@ const Website = () => {
       <ToastContainer position="top-left" rtl />
 
       <header className="flex flex-nowrap items-center gap-2">
-        <span className="inline-flex min-w-0 items-center truncate whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">{clinicInfo?.name || 'موقع العيادة'}</span>
+        <span className="inline-flex min-w-0 items-center truncate whitespace-nowrap rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#047857] sm:px-3.5 sm:text-[12.5px]">{clinicInfo?.name || 'موقع المحل'}</span>
         <div className="ms-auto flex shrink-0 flex-nowrap gap-1.5 sm:gap-2">
           {site.url && (
             <button type="button" onClick={copyUrl} className={ghost}><FaCopy className="text-[11px]" /> انسخ الرابط</button>
@@ -378,7 +379,7 @@ const Website = () => {
           <section className={`${card} p-4 sm:p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-extrabold">{clinicInfo?.name || 'اسم العيادة'}</h2>
+                <h2 className="text-[15px] font-extrabold">{clinicInfo?.name || 'اسم المحل'}</h2>
                 <p className="mt-1 break-all text-[12px] text-[#64748B]" dir="ltr">{site.url || 'ما في رابط بعد'}</p>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
@@ -481,7 +482,7 @@ const Website = () => {
                   })}
                 </div>
                 {!websitePro && (
-                  <p className="mt-2 text-[11.5px] text-[#5F6F7E]">باقتك الحالية فيها شكل «تجميل» بس.</p>
+                  <p className="mt-2 text-[11.5px] text-[#5F6F7E]">باقتك الحالية فيها شكل «مشرق» بس.</p>
                 )}
               </div>
 
@@ -524,12 +525,12 @@ const Website = () => {
                 </label>
                 <label className="block min-w-0">
                   <span className="mb-1.5 block text-[12.5px] font-extrabold text-[#0F172A]">تخصصك (اختياري)</span>
-                  <input type="text" value={shapeForm.specialty} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, specialty: e.target.value }))} className={field} placeholder="مثال: أخصائي بشرة" />
+                  <input type="text" value={shapeForm.specialty} disabled={!isAdmin} onChange={(e) => setShapeForm((prev) => ({ ...prev, specialty: e.target.value }))} className={field} placeholder="مثال: مختص في مجالك" />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <ImageUpload label="صورة العيادة" value={shapeForm.logoUrl} onChange={(url) => patchShapeImage('logoUrl', url)} round />
+                <ImageUpload label="صورة المحل" value={shapeForm.logoUrl} onChange={(url) => patchShapeImage('logoUrl', url)} round />
                 <ImageUpload label="الصورة الكبيرة" value={shapeForm.heroImage} onChange={(url) => patchShapeImage('heroImage', url)} />
               </div>
 

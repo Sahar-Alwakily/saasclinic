@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { FaStar, FaClock, FaAward, FaCalendarAlt } from 'react-icons/fa';
 import { withAlpha, serviceDuration } from '../components/themes/themeUtils';
 import { useTheme } from '../engine/ThemeContext';
+import { copyOr, siteCopy } from './siteCopy';
 
 export default function SectionServices({ settings = {} }) {
   const { services = [], onOpenBooking, primaryColor, clinic, themeVariant } = useTheme();
   const { clinicId } = useParams();
-  const title = settings.title || 'خدماتنا التجميلية';
+  const copy = siteCopy(clinic);
+  const title = copyOr(settings.title, copy.servicesTitle);
   const limit = Number(settings.limit) > 0 ? Number(settings.limit) : services.length;
   const list = services.slice(0, limit);
   const [selected, setSelected] = useState(null);
@@ -19,15 +21,15 @@ export default function SectionServices({ settings = {} }) {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-end justify-between mb-10 gap-4">
             <div>
-              <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: primaryColor }}>قائمة الجلسات</p>
+              <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: primaryColor }}>قائمة الخدمات</p>
               <h2 className="font-display text-4xl md:text-5xl">{title}</h2>
             </div>
             <button type="button" onClick={() => onOpenBooking()} className="text-sm font-bold shrink-0" style={{ color: primaryColor }}>احجز الآن ←</button>
           </div>
           {list.length === 0 ? (
             <div className="rounded-3xl p-12 text-center border" style={{ backgroundColor: withAlpha('#ffffff', 0.7), borderColor: withAlpha(primaryColor, 0.12) }}>
-              <p className="font-bold mb-2">الجلسات تُحدَّث قريباً</p>
-              <button type="button" onClick={() => onOpenBooking()} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: primaryColor }}>احجز استشارة</button>
+              <p className="font-bold mb-2">{copy.emptyServices}</p>
+              <button type="button" onClick={() => onOpenBooking()} className="mt-4 px-6 py-3 rounded-full text-white font-bold" style={{ backgroundColor: primaryColor }}>{copy.bookConsult}</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -39,7 +41,7 @@ export default function SectionServices({ settings = {} }) {
                     </div>
                   )}
                   <div className="flex items-center justify-between mb-4">
-                    <p className="text-[11px] tracking-widest uppercase opacity-50">جلسة تجميل</p>
+                    <p className="text-[11px] tracking-widest uppercase opacity-50">{copy.serviceKicker}</p>
                     <span className="text-[11px] px-2.5 py-1 rounded-full" style={{ backgroundColor: withAlpha(primaryColor, 0.12), color: primaryColor }}>{serviceDuration(s)}</span>
                   </div>
                   <h3 className="text-xl font-bold mb-2">{s.title || s.name}</h3>
@@ -64,11 +66,11 @@ export default function SectionServices({ settings = {} }) {
       <div className="text-center mb-12">
         <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: primaryColor }}>الخدمات</span>
         <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-800 mt-2">
-          خدماتنا <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }}>التجميلية</span>
+          {settings.title && copyOr(settings.title, '') ? title : (<>{copy.servicesLead} <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }}>{copy.servicesAccent}</span></>)}
         </h2>
         <div className="w-20 h-1 mx-auto mt-4 rounded-full" style={{ background: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }} />
         <p className="text-sm text-gray-500 mt-4 max-w-2xl mx-auto leading-relaxed">
-          {settings.subtitle || `اكتشف مجموعة من أفضل الخدمات التجميلية مع ${clinic?.doctorName || clinic?.name || 'العيادة'} — واحجز موعدك بسهولة.`}
+          {settings.subtitle || copy.servicesSubtitle(clinic?.doctorName || clinic?.name || copy.place)}
         </p>
       </div>
 
@@ -128,12 +130,12 @@ export default function SectionServices({ settings = {} }) {
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                   <div className="p-4 rounded-2xl" style={{ backgroundColor: withAlpha(primaryColor, 0.1) }}>
-                    <h4 className="font-semibold text-gray-800 flex items-center gap-2 mb-1 text-sm"><FaClock style={{ color: primaryColor }} /> مدة الجلسة</h4>
+                    <h4 className="font-semibold text-gray-800 flex items-center gap-2 mb-1 text-sm"><FaClock style={{ color: primaryColor }} /> المدة</h4>
                     <p className="text-gray-600 text-sm">{selected.sessionDuration || serviceDuration(selected)}</p>
                   </div>
                   <div className="p-4 rounded-2xl" style={{ backgroundColor: withAlpha(primaryColor, 0.1) }}>
                     <h4 className="font-semibold text-gray-800 flex items-center gap-2 mb-1 text-sm"><FaAward style={{ color: primaryColor }} /> السعر</h4>
-                    <p className="text-gray-600 text-sm">{selected.price ? `${selected.price} ₪` : 'حسب الاستشارة'}</p>
+                    <p className="text-gray-600 text-sm">{selected.price ? `${selected.price} ₪` : 'السعر عند التواصل'}</p>
                   </div>
                 </div>
               </div>

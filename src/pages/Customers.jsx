@@ -105,7 +105,7 @@ const Customers = () => {
       phone: form.phone,
       birthDate: form.birthDate || '',
       idNumber: form.idNumber || '',
-      gender: form.gender || 'female',
+      gender: form.gender || '',
       medicalInfo: form.medicalInfo || {},
       adsStamp: form.adsStamp || null,
       updatedAt: Date.now(),
@@ -113,7 +113,7 @@ const Customers = () => {
     try {
       if (editing?.id) {
         await update(ref(database, clinicPath(`customers/${editing.id}`)), payload);
-        toast.success('تعدّلت الزبون');
+        toast.success('تعدّل الزبون');
       } else {
         const newCustRef = push(ref(database, clinicPath('customers')));
         await set(newCustRef, {
@@ -122,7 +122,7 @@ const Customers = () => {
           sessions: [],
           treatments: {},
         });
-        toast.success('انضافت الزبون');
+        toast.success('انضاف الزبون');
       }
       setShowModal(false);
       setEditing(null);
@@ -261,21 +261,21 @@ const Customers = () => {
   return (
     <div className="mx-auto min-w-0 max-w-[1360px] space-y-3 text-[#0F172A] sm:space-y-4" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center gap-2">
         <span className="inline-flex shrink-0 items-center rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-3.5 py-2 text-[12.5px] font-bold text-[#047857]">كل الزباين</span>
         <button type="button" onClick={exportCsv} className={`${ghost} ms-auto`}>نزّل القائمة</button>
         <button type="button" onClick={() => { setEditing(null); setShowModal(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,0.8)] transition hover:bg-[#047857]">+ زبون جديد</button>
       </header>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative min-w-[240px] flex-1">
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"><Ms name="search" size={16} /></span>
+        <div className="relative w-full min-w-0 flex-1">
+          <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"><Ms name="search" size={16} /></span>
           <input
             id="customer-search"
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             placeholder="ابحث بالاسم أو رقم التلفون"
-            className="h-11 w-full rounded-full border border-[#DCEBE2] bg-white pr-9 pl-3 text-[13px] outline-none transition focus:border-[#059669]"
+            className="h-11 w-full min-w-0 rounded-full border border-[#DCEBE2] bg-white ps-10 pe-3 text-[13px] outline-none transition focus:border-[#059669]"
           />
         </div>
         <div className="flex items-center gap-2 overflow-x-auto">
@@ -298,10 +298,10 @@ const Customers = () => {
         </div>
       </div>
 
-      <section aria-label="مؤشرات الزباين" className="grid grid-cols-4 gap-2 sm:gap-3">
+      <section aria-label="مؤشرات الزباين" className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4 sm:gap-3">
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0 rounded-2xl border border-[#DCEBE2] bg-white p-2.5 shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)] sm:rounded-3xl sm:p-4">
-            <p className="flex items-center gap-1.5 truncate text-[10.5px] font-bold text-[#4B5D6E] sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
+            <p className="flex items-center gap-1.5 break-words text-[10.5px] font-bold leading-snug text-[#4B5D6E] sm:text-[12px]"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: k.accent }} />{k.label}</p>
             <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:mt-2.5 sm:text-[30px]" style={{ color: k.accent }}>{k.value}</p>
             <p className="mt-1.5 hidden truncate text-[11px] text-[#5F6F7E] sm:block">{k.note}</p>
           </div>

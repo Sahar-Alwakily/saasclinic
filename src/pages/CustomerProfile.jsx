@@ -257,7 +257,7 @@ const CustomerProfile = () => {
       ['عمليات عملتها', m.previousSurgeries],
       ['ملاحظات صحية', m.notes],
     ].filter(([, v]) => v);
-    if (customer?.gender === 'female') {
+    if (customer?.gender !== 'male') {
       if (m.isPregnant) rows.push(['حمل', 'نعم']);
       if (m.isBreastfeeding) rows.push(['رضاعة', 'نعم']);
     }
@@ -579,7 +579,7 @@ const CustomerProfile = () => {
               phone: form.phone,
               birthDate: form.birthDate || '',
               idNumber: form.idNumber || '',
-              gender: form.gender || 'female',
+              gender: form.gender || '',
               medicalInfo: form.medicalInfo || {},
               adsStamp: form.adsStamp || null,
               updatedAt: Date.now(),
@@ -602,7 +602,7 @@ const CustomerProfile = () => {
           try {
             await update(ref(database, clinicPath(`customers/${id}`)), {
               medicalInfo: form.medicalInfo || {},
-              gender: form.gender || customer.gender || 'female',
+              gender: form.gender || customer.gender || '',
               updatedAt: Date.now(),
             });
             toast.success('انحفظت معلوماتها الصحية');

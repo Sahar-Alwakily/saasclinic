@@ -5,7 +5,7 @@ import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
-import { presentServiceCategories, sectionLabel } from '../constants/clinicCare';
+import { cleanLabel, presentServiceCategories, sectionLabel } from '../constants/clinicCare';
 import { isOwner, specialistLabel, specialistsFrom } from '../utils/specialists';
 
 const emptyServiceForm = {
@@ -121,15 +121,15 @@ const Services = () => {
 
     const specialist = staff.find((s) => s.id === form.specialistId);
     const payload = {
-      title: form.title.trim(),
-      category: form.category.trim(),
+      title: cleanLabel(form.title),
+      category: cleanLabel(form.category),
       imageUrl: form.imageUrl.trim(),
       description: form.description.trim(),
       duration: form.duration.trim(),
       price: String(form.price ?? '').trim(),
       specialistId: form.specialistId || '',
       specialistName: specialist?.name || '',
-      faqs: (form.faqs || []).filter((f) => f.q.trim() && f.a.trim()).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
+      faqs: (form.faqs || []).filter((f) => f.q.trim() && f.a.trim()).map((f) => ({ q: cleanLabel(f.q), a: f.a.trim() })),
     };
 
     try {

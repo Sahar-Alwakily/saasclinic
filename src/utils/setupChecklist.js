@@ -1,5 +1,6 @@
 // قائمة تجهيز العيادة بأول شاشة: الحالة مشتقة من البيانات الحقيقية،
-// وما بينحفظ إلا «بعدين» للواتساب، ومشاركة الرابط، وإخفاء القائمة.
+// وما بينحفظ إلا تأجيل خطوة («بعدين»)، ومشاركة الرابط، وإخفاء القائمة.
+// الخطوة المؤجلة ليست منجزة: لا تُحسب في التقدم ولا تجعل المحل جاهزًا.
 import { defaultBranchOf } from './specialists';
 import { cleanLocation } from './location';
 
@@ -43,8 +44,8 @@ export function deriveSetupSteps({
       label: 'حدد موقع محلك على الخريطة',
       hint: 'اختياري — عشان الزباين يوصلوا لك بسهولة، وتقدر تكمله بعدين',
       done: branches.some((b) => cleanLocation(b?.location))
-        || !!cleanLocation(info?.location)
-        || !!saved.locationSkippedAt,
+        || !!cleanLocation(info?.location),
+      skipped: !!saved.locationSkippedAt,
       to: branch ? `/branches?edit=${branch.id}` : '/branches',
       actionLabel: 'حدد الموقع',
     },
@@ -68,28 +69,39 @@ export function deriveSetupSteps({
       id: 'whatsapp',
       label: 'اربط واتساب',
       hint: 'عشان توصل التذكيرات للزباين',
-      done: !!whatsappOnline || !!saved.whatsappSkippedAt,
+      done: !!whatsappOnline,
+      skipped: !!saved.whatsappSkippedAt,
       to: '/settings?tab=whatsapp',
       actionLabel: 'اربط واتساب',
     },
     {
       id: 'share',
       label: 'شارك رابط الحجز',
-      hint: 'ابعته لزباينك عشان يحجزوا لحالهن',
+      hint: 'ابعته لزباينك عشان يحجزوا لحالهم',
       done: !!saved.sharedAt,
       to: '',
       actionLabel: 'شارك الرابط',
     },
   ];
 
-  const doneCount = steps.filter((s) => s.done).length;
-  const next = steps.find((s) => !s.done) || null;
+  // «بعدين» تأجيل فقط: الخطوة تبقى غير منجزة، لكنها لا تحجب الخطوة التالية.
+  const withStatus = steps.map((s) => ({
+    ...s,
+    skipped: !s.done && !!s.skipped,
+    status: s.done ? 'done' : s.skipped ? 'skipped' : 'todo',
+  }));
+  const doneCount = withStatus.filter((s) => s.done).length;
+  const skippedCount = withStatus.filter((s) => s.skipped).length;
+  const next = withStatus.find((s) => !s.done && !s.skipped) || null;
   return {
-    steps,
+    steps: withStatus,
     doneCount,
-    total: steps.length,
+    skippedCount,
+    remainingCount: withStatus.length - doneCount,
+    total: withStatus.length,
     nextStepId: next?.id || null,
-    allDone: doneCount === steps.length,
+    // الجاهزية من الإنجاز الفعلي فقط، فلا يكتمل المحل بخطوة مؤجلة.
+    allDone: doneCount === withStatus.length,
     dismissed: !!saved.dismissedAt,
   };
 }

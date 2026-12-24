@@ -4,6 +4,7 @@ import { FaShoppingBag, FaArrowLeft } from 'react-icons/fa';
 import { addToCart, withAlpha } from '../components/themes/themeUtils';
 import { useTheme } from '../engine/ThemeContext';
 import { useSectionSkin } from './sectionSkin';
+import { copyOr, siteCopy } from './siteCopy';
 
 export default function SectionProducts({ settings = {} }) {
   const { products = [], setCart, clinic, themeVariant, primaryColor } = useTheme();
@@ -20,15 +21,15 @@ export default function SectionProducts({ settings = {} }) {
     return (
       <section id="products" className={skin.wrap}>
         <div className={skin.inner}>
-          <p className={skin.kicker} style={{ color: skin.primaryColor }}>روتين منزلي</p>
-          <h2 className={skin.title}>{settings.title || 'بوتيك العناية'}</h2>
+          <p className={skin.kicker} style={{ color: skin.primaryColor }}>{siteCopy(clinic).productsKicker}</p>
+          <h2 className={skin.title}>{copyOr(settings.title, siteCopy(clinic).productsTitle)}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {list.map((p) => (
               <div key={p.id} className={`p-3 border ${skin.radius}`} style={{ backgroundColor: skin.cardBg, borderColor: skin.border }}>
                 <div className={`aspect-square overflow-hidden mb-3 ${skin.minimal ? 'rounded-md' : 'rounded-2xl'}`} style={{ backgroundColor: skin.cardBg }}>
                   {imgOf(p)
                     ? <img src={imgOf(p)} alt="" className="w-full h-full object-cover" />
-                    : <div className="w-full h-full flex items-center justify-center opacity-40">عناية</div>}
+                    : <div className="w-full h-full flex items-center justify-center opacity-40">منتج</div>}
                 </div>
                 <h3 className="font-bold text-sm mb-1 line-clamp-1">{nameOf(p)}</h3>
                 <p className="font-bold mb-3" style={{ color: skin.primaryColor }}>{p.price} ₪</p>
@@ -48,9 +49,9 @@ export default function SectionProducts({ settings = {} }) {
       <div className="text-center mb-12">
         <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: primaryColor }}>المنتجات</span>
         <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-800 mt-2">
-          منتجات <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to left, ${primaryColor}, ${withAlpha(primaryColor, 0.75)})` }}>مختارة</span>
+          {copyOr(settings.title, siteCopy(clinic).productsTitle)}
         </h2>
-        <p className="text-sm text-gray-500 mt-3">{settings.subtitle || 'مستحضرات عناية بأعلى جودة'}</p>
+        <p className="text-sm text-gray-500 mt-3">{settings.subtitle || 'منتجات مختارة بعناية'}</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -126,7 +127,7 @@ export default function SectionProducts({ settings = {} }) {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">التصنيف</p>
-                    <p className="font-medium text-gray-800 text-sm">{selected.catalog || selected.category || 'عناية'}</p>
+                    <p className="font-medium text-gray-800 text-sm">{selected.catalog || selected.category || 'منتج'}</p>
                   </div>
                 </div>
                 {(selected.description || selected.use) && (

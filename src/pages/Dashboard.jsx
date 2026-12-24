@@ -59,6 +59,11 @@ const Dashboard = () => {
   const [settings, setSettings] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [editingTarget, setEditingTarget] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
   const [targetDraft, setTargetDraft] = useState('');
   const [targetError, setTargetError] = useState('');
 
@@ -114,9 +119,15 @@ const Dashboard = () => {
   }
 
   const score = health.score;
-  const now = new Date();
-  const hour = now.getHours();
-  const greet = hour < 12 ? 'صباح الخير' : 'مساء الخير';
+  const now = new Date(nowMs);
+  // التحية بتوقيت المحل (القدس) لا توقيت الجهاز، والصباح من ٥ حتى الظهر
+  let hour = now.getHours();
+  try {
+    hour = Number(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jerusalem', hour: 'numeric', hourCycle: 'h23',
+    }).format(now)) % 24;
+  } catch { /* يبقى توقيت الجهاز */ }
+  const greet = hour >= 5 && hour < 12 ? 'صباح الخير' : 'مساء الخير';
   const who = clinicInfo?.ownerName || clinicInfo?.name || 'وَرَفَ';
   const todayYmd = toYmd(new Date());
   const todayApts = appointments.filter((a) => a.date === todayYmd);
