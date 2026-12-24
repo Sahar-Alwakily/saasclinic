@@ -17,7 +17,6 @@ import { resolvePublicTheme } from '../utils/platformTemplates';
 import { publicPlaces } from '../utils/publicPlaces';
 import { useLocale } from '../context/LocaleContext';
 import BeautyBookingWizard from '../components/public/BeautyBookingWizard';
-import { specialistsFrom } from '../utils/specialists';
 import { useAuth } from '../context/AuthContext';
 
 const publicCacheKey = (id) => `warafa_public_${id}`;
@@ -175,18 +174,22 @@ const PublicBooking = () => {
     const unsubSched = onValue(ref(database, `clinics/${clinicId}/scheduleSettings`), (snap) => {
       setSchedules(snap.val() || {});
     });
-    const unsubUsers = onValue(ref(database, `clinics/${clinicId}/users`), (snap) => {
-      const val = snap.val();
-      const list = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
-      setStaff(specialistsFrom(list));
-    });
     const unsubAptSet = onValue(ref(database, `clinics/${clinicId}/appointmentSettings`), (snap) => {
       setAptSettings(mergeAptSettings(snap.val()));
     });
     const unsubTpl = onValue(ref(database, 'platform/templates'), (snap) => setTemplates(snap.val()));
     const unsubPlans = onValue(ref(database, 'platform/planConfig'), (snap) => setPlanConfig(snap.val()));
-    return () => { unsubInfo(); unsubServ(); unsubProd(); unsubBranch(); unsubBlog(); unsubSched(); unsubUsers(); unsubAptSet(); unsubTpl(); unsubPlans(); };
+    return () => { unsubInfo(); unsubServ(); unsubProd(); unsubBranch(); unsubBlog(); unsubSched(); unsubAptSet(); unsubTpl(); unsubPlans(); };
   }, [clinicId, preview]);
+
+  // قائمة المستخدمين مش عامة؛ المختصين بينعرفوا من الخدمات المنشورة بس
+  useEffect(() => {
+    const byId = new Map();
+    (services || []).forEach((sv) => {
+      if (sv.specialistId) byId.set(sv.specialistId, { id: sv.specialistId, name: sv.specialistName || '', branch: sv.branchId || '', category: sv.category || 'all' });
+    });
+    setStaff([...byId.values()]);
+  }, [services]);
 
   const refreshAvailability = useCallback(async () => {
     if (!clinicId || preview || isDraft || adminPreview) return;
