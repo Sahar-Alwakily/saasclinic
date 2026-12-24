@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FaComments, FaTimes, FaPaperPlane } from 'react-icons/fa';
 import { useClinic } from '../../context/ClinicContext';
 import { useClinicSnapshot } from '../../hooks/useClinicSnapshot';
@@ -10,6 +10,7 @@ import { askGemini } from '../../utils/geminiChat';
 
 const ConsoleChat = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { clinicPath, clinicId, isAdmin } = useClinic();
   const brief = useClinicSnapshot(pathname);
   const [open, setOpen] = useState(false);
@@ -70,6 +71,7 @@ const ConsoleChat = () => {
         }
       }
       setMessages((m) => [...m, { role: 'assistant', text: reply.answer, links: reply.links || [] }]);
+      if (reply.navigate) { setOpen(false); navigate(reply.navigate); }
     } catch {
       const local = spokenLocal(brief, q, prior);
       setMessages((m) => [...m, {

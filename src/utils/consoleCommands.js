@@ -16,7 +16,7 @@ const POLICIES = [
 ];
 
 const NAME_STOP = new Set([
-  'دوري', 'دوّر', 'دور', 'ابحث', 'عن', 'وين', 'ملف', 'ملفها', 'ملفه', 'جلسات', 'جلساتها', 'جلساته', 'العميل', 'العميله', 'العميلة', 'الزبونة', 'زبونة', 'الزبون', 'زبون', 'الزبونات', 'الزباين',
+  'دوري', 'دوّر', 'دور', 'ابحث', 'عن', 'وين', 'ملف', 'ملفها', 'ملفه', 'جلسات', 'جلساتها', 'جلساته', 'العميل', 'العميله', 'العميلة', 'الزبونة', 'زبونة', 'الزبون', 'زبون', 'الزبونات', 'الزباين','زبون',
   'بدي', 'ابي', 'ابغى', 'عايزه', 'اشوف', 'شوفي', 'شوف', 'وريني', 'جيب', 'جيبلي', 'احكيلي', 'احكي',
   'رقم', 'رقمها', 'رقمه', 'تلفون', 'تلفونها', 'تلفونه', 'هاتف', 'جوال', 'وينها', 'كم', 'عند', 'عندها', 'عندي',
   'في', 'فيه', 'هل', 'شو', 'طيب', 'ممكن', 'مين', 'جلسة', 'جلسه',
@@ -400,6 +400,51 @@ function siteReply(question) {
   return null;
 }
 
+
+// كل أقسام الموقع: كلمات عادية -> صفحة + عدد حقيقي من السجل
+const SECTIONS = [
+  { path:'/winback', label:'زباين غابوا', words:['غابوا','انقطعوا','ما اجوا من زمان','رجوع الزباين','استرجاع'], count:(c)=>`${c.winback} زبون غايب من 90 يوم وأكثر` },
+  { path:'/appointments/waitlist', label:'زباين بدون موعد', words:['بدون موعد','قائمه الانتظار','قائمة الانتظار','الانتظار','ناطرين موعد'], count:(c)=>`${c.waitlist} زبون بدون موعد` },
+  { path:'/appointments/gaps', label:'أوقات فاضية', words:['اوقات فاضيه','وقت فاضي','فراغات','شواغر','اماكن فاضيه'], count:(c)=>`${c.gaps} وقت فاضي اليوم` },
+  { path:'/appointments/reminders', label:'التذكيرات والقواعد', words:['تذكيرات','التذكير','قواعد التذكير','رسائل الواتساب'], count:(c)=>`${c.followups} تذكير للمتابعة` },
+  { path:'/appointments/attendance', label:'الحضور', words:['الحضور والغياب','مين حضر','مين غاب','الحضور'], count:(c)=>`حضر هالشهر ${c.attendedMonth}، غاب ${c.noshowMonth}، وغياب اليوم بلا متابعة ${c.noshowToday}` },
+  { path:'/appointments/schedule', label:'دوام الموظفين', words:['دوام الموظفين','جدول الدوام','ساعات الدوام'], count:(c)=>`${c.staff} موظف` },
+  { path:'/treatments', label:'متابعة العلاجات', words:['متابعه العلاجات','العلاجات','تعليمات العلاج','جلسات العلاج'], count:(c)=>`${c.sessions} جلسة مسجلة بملفات الزباين` },
+  { path:'/customers', label:'الزباين', words:['الزباين','الزبائن','العملاء','ملفات الزباين'], count:(c)=>`${c.customers} زبون` },
+  { path:'/services', label:'الخدمات', words:['خدمه','الخدمات','خدماتي','اسعار الخدمات'], count:(c)=>`${c.services} خدمة${c.serviceSections?` بـ${c.serviceSections} قسم`:''}` },
+  { path:'/orders', label:'الطلبيات', words:['طلبيه','الطلبيات','طلبيات المنتجات','طلبات المنتجات','الطلبات'], count:(c)=>`${c.orders} طلبية، منها ${c.ordersPending} ناطرة تأكيد` },
+  { path:'/products', label:'المنتجات', words:['منتج','المنتجات','منتجاتي','المتجر'], count:(c)=>`${c.products} منتج` },
+  { path:'/marketing', label:'عروض للزباين', words:['العروض','عرض','عروض للزباين','عرض جديد','الكوبونات'], count:(c)=>`${c.offers} عرض` },
+  { path:'/stories', label:'ستوري المحل', words:['الستوري','ستوري المحل','انشر ستوري'], count:(c)=>`${c.stories} ستوري شغالة هسا` },
+  { path:'/reports', label:'التقارير', words:['التقارير','التقرير','الاحصائيات','الارقام'], count:(c)=>`هالشهر ${c.monthBookings} حجز، واليوم ${c.today} موعد` },
+  { path:'/staff', label:'الموظفين', words:['موظف','الموظفين','الموظفات','الفريق','المختصين'], count:(c)=>`${c.staff} موظف` },
+  { path:'/branches', label:'الفروع', words:['فرع','الفروع','فرعي','موقع المحل','الخريطه'], count:(c)=>`${c.branches} فرع` },
+  { path:'/website?tab=blog', label:'المقالات', words:['مقال','المقالات','مقالاتي'], count:(c)=>`${c.posts} مقال` },
+  { path:'/website?tab=policies', label:'قوانين الموقع', words:['القوانين','السياسات','سياسه الخصوصيه'], count:()=>'' },
+  { path:'/website', label:'موقع العيادة', words:['موقع العياده','موقع المحل','صفحه الحجز','رابط الحجز'], count:()=>'' },
+  { path:'/billing', label:'المدفوعات', words:['المدفوعات','الاشتراك','الباقه','الدفع'], count:()=>'' },
+  { path:'/support', label:'طلبات المنصة', words:['طلبات المنصه','الدعم'], count:()=>'' },
+  { path:'/settings', label:'الإعدادات', words:['الاعدادات','اعدادات المحل','ربط الواتساب'], count:()=>'' },
+  { path:'/assistant', label:'مساعدة ذكية', words:['المساعده الذكيه'], count:()=>'' },
+  { path:'/appointments', label:'المواعيد', words:['المواعيد','الحجوزات','التقويم','جدول اليوم','مواعيد اليوم'], count:(c)=>`اليوم ${c.today} موعد، بكرا ${c.tomorrow}، وناطر تأكيد ${c.pending}` },
+  { path:'/dashboard', label:'الرئيسية', words:['الرئيسيه','الداشبورد','لوحه المتابعه','ملخص اليوم'], count:(c)=>`اليوم ${c.today} موعد وناطر تأكيد ${c.pending}` },
+];
+
+function sectionReply(brief, question) {
+  const n = foldAr(question);
+  const hit = SECTIONS.find((sec) => sec.words.some((w) => n.includes(foldAr(w))));
+  if (!hit) return null;
+  const wantsGo = /افتح|افتحي|روح|وديني|خدني|وريني|وين|من وين|كيف اوصل|بدي اشوف|عايز اشوف|شوفني/.test(n);
+  const wantsCount = /كم|عدد|قديش|وين/.test(n);
+  if (!wantsGo && !wantsCount) return null;
+  const c = brief.counts || {};
+  const detail = hit.count(c);
+  const answer = wantsCount && detail
+    ? `${hit.label}: ${detail}.${wantsGo ? ' فتحتلك الصفحة.' : ''}`
+    : `فتحتلك ${hit.label}.`;
+  return { answer, links: [{ path: hit.path, label: hit.label }], ...(wantsGo ? { navigate: hit.path } : {}) };
+}
+
 export function planConsoleCommand(brief, question = '', history = []) {
   const n = foldAr(question);
   if (!n) return null;
@@ -407,6 +452,8 @@ export function planConsoleCommand(brief, question = '', history = []) {
     const changed = editOrDelete(brief, question);
     if (changed) return changed;
   }
+  const section = sectionReply(brief, question);
+  if (section) return section;
   const askingWay = /وين|كيف اوصل|بروح|بفتح|من وين|الاقي/.test(n);
   if (/تقرير/.test(n) && !askingWay) return reportReply(brief);
   if (/طلبيات|طلبات المنتجات/.test(n) && !askingWay) return ordersReply(brief);

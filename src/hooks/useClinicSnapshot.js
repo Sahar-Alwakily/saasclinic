@@ -22,6 +22,10 @@ export function useClinicSnapshot(pathname) {
   const [settings, setSettings] = useState(null);
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [stories, setStories] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [groupOffers, setGroupOffers] = useState([]);
 
   useEffect(() => {
     if (loadingClinic || !clinicId || !clinicPath) return undefined;
@@ -44,6 +48,10 @@ export function useClinicSnapshot(pathname) {
       onValue(ref(database, clinicPath('appointmentSettings')), (s) => setSettings(s.val()), fail),
       onValue(ref(database, clinicPath('orders')), (s) => setOrders(listFrom(s)), fail),
       onValue(ref(database, clinicPath('products')), (s) => setProducts(listFrom(s)), fail),
+      onValue(ref(database, clinicPath('users')), (s) => setStaff(listFrom(s)), fail),
+      onValue(ref(database, clinicPath('stories')), (s) => setStories(listFrom(s)), fail),
+      onValue(ref(database, clinicPath('winbackOffers')), (s) => setOffers(listFrom(s)), fail),
+      onValue(ref(database, clinicPath('groupOffers')), (s) => setGroupOffers(listFrom(s)), fail),
     ];
     return () => unsubs.forEach((u) => u());
   }, [clinicPath, clinicId, loadingClinic, userRole, userCategory]);
@@ -67,6 +75,10 @@ export function useClinicSnapshot(pathname) {
       settings,
       orders,
       products,
+      staff,
+      stories,
+      offers,
+      groupOffers,
     }),
     [pathname, clinicInfo, clinicId, plan, hasCap, hasFeature, appointments, customers, services, schedules, branches, waitlist, messages, blog, settings, orders, products],
   );

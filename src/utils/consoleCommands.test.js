@@ -14,6 +14,7 @@ const brief = {
   branchRows: [{ id: 'b1', name: 'رهط' }],
   serviceRows: [{ id: 's1', title: 'ليزر' }],
   upcoming: [{ weekday: 0, label: 'الأحد', date: '2026-11-08', total: 1, pending: 1, cancelled: 0 }],
+  counts: { winback: 7, customers: 40, today: 3, tomorrow: 2, pending: 1, waitlist: 4, gaps: 2, services: 9, serviceSections: 3, products: 5, orders: 6, ordersPending: 2, offers: 3, stories: 1, staff: 4, branches: 2, posts: 2, sessions: 30, followups: 5, attendedMonth: 20, noshowMonth: 3, noshowToday: 1, monthBookings: 50 },
   openAppointments: [{
     id: 'a1',
     date: '2026-11-08',
@@ -141,5 +142,16 @@ describe('planConsoleCommand', () => {
 
   it('leaves a plain booking question to the older reply', () => {
     expect(planConsoleCommand(brief, 'يوم الاحد فيه؟')).toBeNull();
+  });
+
+  it('answers plain speech with count and opens the page', () => {
+    const r = planConsoleCommand(brief, 'وين بشوف الزباين اللي غابوا وكم واحد');
+    expect(r.answer).toContain('7');
+    expect(r.navigate).toBe('/winback');
+    expect(planConsoleCommand(brief, 'افتح لي الزباين').navigate).toBe('/customers');
+    expect(planConsoleCommand(brief, 'كم خدمة عندي').answer).toContain('9 خدمة');
+    expect(planConsoleCommand(brief, 'وديني عالستوري').navigate).toBe('/stories');
+    expect(planConsoleCommand(brief, 'كم طلبية ناطرة').answer).toContain('2 ناطرة');
+    expect(planConsoleCommand(brief, 'افتح الاعدادات').navigate).toBe('/settings');
   });
 });
