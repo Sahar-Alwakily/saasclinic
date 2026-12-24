@@ -1,6 +1,7 @@
 // قائمة تجهيز العيادة بأول شاشة: الحالة مشتقة من البيانات الحقيقية،
 // وما بينحفظ إلا «بعدين» للواتساب، ومشاركة الرابط، وإخفاء القائمة.
 import { defaultBranchOf } from './specialists';
+import { cleanLocation } from './location';
 
 export function isWhatsAppOnline(onboarding) {
   if (!onboarding) return false;
@@ -36,6 +37,16 @@ export function deriveSetupSteps({
       done: branches.some((b) => String(b?.address || '').trim()),
       to: branch ? `/branches?edit=${branch.id}` : '/branches',
       actionLabel: branch ? 'اكتب العنوان' : 'ضيف الفرع',
+    },
+    {
+      id: 'location',
+      label: 'حدد موقع محلك على الخريطة',
+      hint: 'اختياري — عشان الزباين يوصلوا لك بسهولة، وتقدر تكمله بعدين',
+      done: branches.some((b) => cleanLocation(b?.location))
+        || !!cleanLocation(info?.location)
+        || !!saved.locationSkippedAt,
+      to: branch ? `/branches?edit=${branch.id}` : '/branches',
+      actionLabel: 'حدد الموقع',
     },
     {
       id: 'schedule',

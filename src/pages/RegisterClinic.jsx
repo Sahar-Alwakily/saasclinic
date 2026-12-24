@@ -6,6 +6,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { getPlan } from '../config/plans';
 import { useLocale } from '../context/LocaleContext';
 import { PROVIDER_GROUPS, activeProviderTypes } from '../config/providerTypes';
+import LocationPicker from '../components/LocationPicker';
+import { cleanLocation } from '../utils/location';
 
 const Icon = ({ name, className = '' }) => (
   <span className={`ms ${className}`} aria-hidden="true">{name}</span>
@@ -22,6 +24,7 @@ const RegisterClinic = () => {
   const [form, setForm] = useState({
     clinicName: '', ownerName: '', email: '', password: '', phone: '', providerType: 'aesthetic-clinic',
   });
+  const [location, setLocation] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -46,6 +49,7 @@ const RegisterClinic = () => {
         password: form.password,
         phone: form.phone.trim(),
         providerType: form.providerType,
+        location: cleanLocation(location),
       });
       // The callable creates the identity records; the client only signs in.
       await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
@@ -179,6 +183,10 @@ const RegisterClinic = () => {
                   </button>
                 </span>
               </Field>
+              <div>
+                <p className="text-xs font-semibold text-[#1E2229] mb-1.5">{arabic ? 'وين محلك على الخريطة؟ (اختياري)' : 'Location (optional)'}</p>
+                <LocationPicker value={location} onChange={setLocation} />
+              </div>
               <button type="submit" disabled={loading} className="w-full py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold disabled:opacity-60 inline-flex items-center justify-center gap-2">
                 <span>{loading ? t('register.creating') : (arabic ? `افتح حسابي وبلّش التجربة (${trialDays} يوم)` : t('register.submit'))}</span>
                 <Icon name="arrow_back" className="!text-[19px]" />

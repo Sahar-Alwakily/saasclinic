@@ -88,11 +88,12 @@ export function resolveMaxUsers(planId, planConfig) {
 }
 
 /** الفرع الرئيسي اللي بينعمل مع العيادة الجديدة، عشان الحجز يشتغل من أول يوم. */
-export function createDefaultBranch({ phone = '', now = Date.now() } = {}) {
+export function createDefaultBranch({ phone = '', now = Date.now(), location = null } = {}) {
   return {
     name: 'الفرع الرئيسي',
     phone,
-    address: '',
+    address: location?.address || '',
+    ...(location ? { location } : {}),
     whatsapp: phone,
     hours: '',
     isDefault: true,

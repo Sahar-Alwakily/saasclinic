@@ -14,7 +14,7 @@ const fresh = {
 describe('deriveSetupSteps', () => {
   it('عيادة جديدة: الدوام خالص من الافتراضي والفرع هو الخطوة الجاية', () => {
     const state = deriveSetupSteps(fresh);
-    expect(state.total).toBe(5);
+    expect(state.total).toBe(6);
     expect(state.doneCount).toBe(1);
     expect(state.nextStepId).toBe('branch');
     expect(state.steps.find((s) => s.id === 'branch').to).toBe('/branches?edit=b1');
@@ -30,7 +30,7 @@ describe('deriveSetupSteps', () => {
     });
     expect(state.steps.find((s) => s.id === 'branch').done).toBe(true);
     expect(state.steps.find((s) => s.id === 'service').done).toBe(true);
-    expect(state.nextStepId).toBe('whatsapp');
+    expect(state.nextStepId).toBe('location');
   });
 
   it('بدون فرع أصلاً الزر بيودي لصفحة الفروع', () => {
@@ -47,7 +47,7 @@ describe('deriveSetupSteps', () => {
     expect(skipped.steps.find((s) => s.id === 'whatsapp').done).toBe(true);
 
     const done = deriveSetupSteps({
-      branches: [{ id: 'b1', address: 'رهط' }],
+      branches: [{ id: 'b1', address: 'رهط', location: { lat: 31.39, lng: 34.75, address: 'رهط' } }],
       schedules: fresh.schedules,
       owner,
       services: [{ id: 's1' }],
@@ -86,5 +86,25 @@ describe('arNumber', () => {
   it('أرقام عربية للتقدم', () => {
     expect(arNumber(2)).toBe('٢');
     expect(arNumber(5)).toBe('٥');
+  });
+});
+
+describe('خطوة الموقع على الخريطة', () => {
+  it('بتخلص بس ينحفظ موقع الفرع، والزر بيودي لتعديل الفرع', () => {
+    const state = deriveSetupSteps({
+      ...fresh,
+      branches: [{ id: 'b1', address: 'رهط', location: { lat: 31.39, lng: 34.75 } }],
+    });
+    const step = state.steps.find((s) => s.id === 'location');
+    expect(step.done).toBe(true);
+    expect(step.label).toBe('حدد موقع محلك على الخريطة');
+    expect(step.to).toBe('/branches?edit=b1');
+  });
+
+  it('اختيارية: «بعدين» بيخلصها، وإحداثيات غلط ما بتخلصها', () => {
+    const skipped = deriveSetupSteps({ ...fresh, info: { setupChecklist: { locationSkippedAt: 1 } } });
+    expect(skipped.steps.find((s) => s.id === 'location').done).toBe(true);
+    const bad = deriveSetupSteps({ ...fresh, branches: [{ id: 'b1', location: { lat: 999, lng: 0 } }] });
+    expect(bad.steps.find((s) => s.id === 'location').done).toBe(false);
   });
 });

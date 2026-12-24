@@ -213,10 +213,10 @@ const SetupChecklist = () => {
                       >
                         {step.actionLabel}
                       </Link>
-                      {step.id === 'whatsapp' && (
+                      {(step.id === 'whatsapp' || step.id === 'location') && (
                         <button
                           type="button"
-                          onClick={() => saveChecklist('whatsappSkippedAt').catch(() => {})}
+                          onClick={() => saveChecklist(step.id === 'whatsapp' ? 'whatsappSkippedAt' : 'locationSkippedAt').catch(() => {})}
                           className="whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-bold text-[#5F6F7E] transition hover:text-[#047857]"
                         >
                           بعدين

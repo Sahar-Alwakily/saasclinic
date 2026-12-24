@@ -8,6 +8,8 @@ import { FaTrash, FaTimes, FaPen } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import TeamNav from '../components/team/TeamNav';
 import TeamStatStrip from '../components/team/TeamStatStrip';
+import LocationPicker from '../components/LocationPicker';
+import { cleanLocation, mapsLink } from '../utils/location';
 
 const field = 'w-full rounded-2xl border border-[#DCEBE2] bg-[#F2FAF6] px-4 py-2.5 text-[13px] outline-none transition focus:border-[#059669]';
 const card = 'rounded-3xl border border-[#DCEBE2] bg-white shadow-[0_12px_32px_-24px_rgba(5,150,105,0.35)]';
@@ -22,7 +24,7 @@ const Branches = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const openedEditRef = useRef('');
 
-  const [form, setForm] = useState({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
+  const [form, setForm] = useState({ name: '', phone: '', address: '', whatsapp: '', hours: '', location: null });
 
   useEffect(() => {
     if (!clinicPath) return;
@@ -38,7 +40,7 @@ const Branches = () => {
 
   const openAdd = () => {
     setEditingId(null);
-    setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
+    setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '', location: null });
     setShowModal(true);
   };
 
@@ -50,6 +52,7 @@ const Branches = () => {
       address: branch.address || '',
       whatsapp: branch.whatsapp || '',
       hours: branch.hours || '',
+      location: branch.location || (branch.address ? { address: branch.address } : null),
     });
     setShowModal(true);
   };
@@ -72,10 +75,12 @@ const Branches = () => {
       return toast.error(`باقتك بتسمح بـ ${Number.isFinite(plan?.maxBranches) ? plan.maxBranches : '—'} فروع بس`);
     }
 
+    const location = cleanLocation(form.location);
     const payload = {
       name: form.name.trim(),
       phone: form.phone.trim(),
-      address: form.address || '',
+      address: location?.address || form.address || '',
+      location,
       whatsapp: form.whatsapp || '',
       hours: form.hours || '',
     };
@@ -90,7 +95,7 @@ const Branches = () => {
       }
       setShowModal(false);
       setEditingId(null);
-      setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '' });
+      setForm({ name: '', phone: '', address: '', whatsapp: '', hours: '', location: null });
     } catch {
       toast.error(editingId ? 'ما تسجل الفرع، جرّب مرة ثانية' : 'ما انضاف الفرع، جرّب مرة ثانية');
     }
@@ -206,6 +211,9 @@ const Branches = () => {
                     </div>
                   ))}
                 </dl>
+                {mapsLink(branch.location) && (
+                  <a href={mapsLink(branch.location)} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-fit rounded-full border border-[#DCEBE2] bg-[#F2FAF6] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">📍 شوف الموقع على الخريطة</a>
+                )}
               </article>
             );
           })}
@@ -234,9 +242,9 @@ const Branches = () => {
               <label className="block text-[12.5px] font-extrabold text-[#0F172A]">تلفون الفرع
                 <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required className={`${field} mt-1`} dir="ltr" placeholder="05..." />
               </label>
-              <label className="block text-[12.5px] font-extrabold text-[#0F172A]">العنوان (اختياري)
-                <textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} rows={2} className={`${field} mt-1 resize-none`} placeholder="الشارع، الحي..." />
-              </label>
+              <div className="block text-[12.5px] font-extrabold text-[#0F172A]">موقع الفرع على الخريطة (اختياري)
+                <div className="mt-1 font-normal"><LocationPicker value={form.location} onChange={(location) => setForm({ ...form, location, address: location?.address || '' })} /></div>
+              </div>
               <label className="block text-[12.5px] font-extrabold text-[#0F172A]">واتساب (اختياري)
                 <input type="tel" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className={`${field} mt-1`} dir="ltr" placeholder="05..." />
               </label>

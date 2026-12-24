@@ -61,6 +61,11 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
   const ownerName = cleanText(data.ownerName, 120);
   const phone = cleanText(data.phone, 40);
   const providerType = PROVIDER_TYPES.includes(data.providerType) ? data.providerType : 'aesthetic-clinic';
+  const rawLoc = data.location && typeof data.location === 'object' ? data.location : null;
+  const lat = Number(rawLoc?.lat); const lng = Number(rawLoc?.lng);
+  const location = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+    ? { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, address: cleanText(rawLoc.address, 300) }
+    : null;
 
   if (!isValidEmail(email)) throw new HttpsError('invalid-argument', 'البريد الإلكتروني غير صالح');
   assertPassword(password);
@@ -98,6 +103,7 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
     subscriptionStatus: 'trial',
     paymentStatus: 'none',
     sections: createDefaultSections(),
+    ...(location ? { location } : {}),
   };
 
   try {
@@ -139,7 +145,7 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
         ...ownerSpecialistFields(branchId),
         createdAt: now,
       },
-      [`clinics/${clinicId}/branches/${branchId}`]: createDefaultBranch({ phone, now }),
+      [`clinics/${clinicId}/branches/${branchId}`]: createDefaultBranch({ phone, now, location }),
       [`clinics/${clinicId}/scheduleSettings/${branchId}_${uid}`]: createDefaultSchedule(),
       [`platform/activity/${activityRef.key}`]: {
         type: 'clinic_registered',
