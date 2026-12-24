@@ -33,8 +33,6 @@ const GroupOffer = lazy(() => import('./pages/GroupOffer'));
 const Website = lazy(() => import('./pages/Website'));
 const Assistant = lazy(() => import('./pages/Assistant'));
 const Marketing = lazy(() => import('./pages/Marketing'));
-const Marketplace = lazy(() => import('./pages/Marketplace'));
-const PublicProvider = lazy(() => import('./pages/PublicProvider'));
 const Stories = lazy(() => import('./pages/Stories'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Billing = lazy(() => import('./pages/Billing'));
@@ -86,9 +84,8 @@ function App() {
         <Suspense fallback={bootScreen}>
 <Routes>
             {/* الصفحة الرئيسية */}
-            <Route path="/" element={<Marketplace />} />
-            <Route path="/place/:clinicId" element={<PublicProvider />} />
-            <Route path="/for-providers" element={<LandingPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/for-providers" element={<Navigate to="/" replace />} />
             
             {/* مسارات عامة */}
             <Route path="/register" element={<RegisterClinic />} />

@@ -27,7 +27,7 @@ export default function Stories() {
     <div dir="rtl" className="mx-auto max-w-2xl space-y-4 text-[#0F172A]">
       <ToastContainer position="top-left" rtl />
       <h1 className="text-xl font-extrabold">ستوري المحل</h1>
-      <p className="text-sm text-[#64748B]">بتظهر بالموقع العام وبتختفي بعد ٢٤ ساعة</p>
+      <p className="text-sm text-[#64748B]">بتضل ٢٤ ساعة وبعدين بتختفي</p>
       <section className="space-y-3 rounded-3xl border border-[#E7F5EE] bg-white p-5 shadow-sm">
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="شو بدك تقول للزباين؟"
           className="w-full rounded-2xl border border-[#C9EEE0] px-4 py-3" rows={3} />

@@ -46,7 +46,6 @@ export { clinicChatAgent } from './clinicChatAgent.js';
 export { geminiChat } from './geminiChat.js';
 export { registerClinic, createStaffUser, deleteStaffUser } from './clinicProvisioning.js';
 export { createSupportSession, startSupportSession, endSupportSession, recordSupportAudit } from './supportSessions.js';
-export { getPublicMarketplace, getPublicProvider } from './marketplace.js';
 export { approveWinbackOffer } from './winbackOffers.js';
 export { acceptGroupOffer } from './groupOffers.js';
 export { setClinicPlan } from './clinicPlan.js';

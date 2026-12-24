@@ -87,7 +87,7 @@ const Marketing = () => {
 
       <section className={`${card} p-4`}>
         <h2 className="text-[15px] font-bold">صورة العرض</h2>
-        <p className="mb-3 mt-1 text-[12px] text-[#64748B]">بتظهر مع العرض بالموقع العام. ارفعها من تلفونك.</p>
+        <p className="mb-3 mt-1 text-[12px] text-[#64748B]">ارفعها من تلفونك، وبتظهر مع العرض.</p>
         <ImageUpload value={draft.image} onChange={(image) => setDraft({ ...draft, image })} label="صورة العرض" />
       </section>
 
