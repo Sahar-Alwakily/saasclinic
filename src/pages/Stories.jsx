@@ -6,7 +6,9 @@ import { useClinic } from '../context/ClinicContext';
 import ImageUpload from '../components/ImageUpload';
 
 const DAY = 24 * 60 * 60 * 1000;
-export default function Stories() {
+const card = 'rounded-3xl border border-[#E7F5EE] bg-white shadow-[0_2px_12px_rgba(5,150,105,0.06)]';
+
+export default function Stories({ embedded = false }) {
   const { clinicPath } = useClinic();
   const [stories, setStories] = useState([]);
   const [text, setText] = useState('');
@@ -24,25 +26,41 @@ export default function Stories() {
     setText(''); setImage(''); toast.success('اننشرت الستوري، بتضل ٢٤ ساعة');
   };
   return (
-    <div dir="rtl" className="mx-auto max-w-2xl space-y-4 text-[#0F172A]">
-      <ToastContainer position="top-left" rtl />
-      <h1 className="text-xl font-extrabold">ستوري المحل</h1>
-      <p className="text-sm text-[#64748B]">بتضل ٢٤ ساعة وبعدين بتختفي</p>
-      <section className="space-y-3 rounded-3xl border border-[#E7F5EE] bg-white p-5 shadow-sm">
-        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="شو بدك تقول للزباين؟"
-          className="w-full rounded-2xl border border-[#C9EEE0] px-4 py-3" rows={3} />
-        <ImageUpload value={image} onChange={setImage} label="صورة الستوري" />
-        <button type="button" onClick={add} className="w-full rounded-2xl bg-[#059669] py-3 font-extrabold text-white">انشر الستوري</button>
-      </section>
-      {stories.map((s) => (
-        <div key={s.id} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-sm">
-          {s.image && <img src={s.image} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
-          <p className="flex-1 font-bold">{s.text || 'ستوري صورة'}</p>
-          <button type="button" onClick={() => remove(ref(database, clinicPath(`stories/${s.id}`)))}
-            className="rounded-full bg-[#FEF2F2] px-3 py-1.5 text-sm font-bold text-[#B91C1C]">احذف</button>
+    <div dir="rtl" className={`${embedded ? '' : 'mx-auto max-w-3xl'} space-y-3 text-[#0F172A]`}>
+      {!embedded && <ToastContainer position="top-left" rtl />}
+      <section className={`${card} p-3.5`}>
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-extrabold">ستوري المحل</h2>
+          <span className="rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]">
+            {stories.length ? `${stories.length} شغالة` : '٢٤ ساعة وبتختفي'}
+          </span>
         </div>
-      ))}
-      {!stories.length && <p className="rounded-3xl bg-white p-6 text-center">ما في ستوري شغالة هسا</p>}
+        <div className="flex items-start gap-2">
+          <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="شو بدك تقول للزباين؟" rows={2}
+            className="min-w-0 flex-1 resize-none rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3 py-2.5 text-[13px] outline-none focus:border-[#059669]" />
+          <ImageUpload compact value={image} onChange={setImage} label="صورة الستوري" />
+        </div>
+        <div className="mt-2 flex justify-end">
+          <button type="button" onClick={add}
+            className="rounded-full bg-[#059669] px-5 py-2 text-[12.5px] font-extrabold text-white transition hover:bg-[#047857]">
+            انشر الستوري
+          </button>
+        </div>
+        {stories.length > 0 && (
+          <ul className="mt-3 grid gap-2 border-t border-[#E7F5EE] pt-3 sm:grid-cols-2">
+            {stories.map((s) => (
+              <li key={s.id} className="flex items-center gap-2.5 rounded-2xl bg-[#F0FDF9] p-2">
+                {s.image
+                  ? <img src={s.image} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                  : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[15px]">💬</span>}
+                <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold">{s.text || 'ستوري صورة'}</p>
+                <button type="button" onClick={() => remove(ref(database, clinicPath(`stories/${s.id}`)))}
+                  className="shrink-0 rounded-full border border-[#FECACA] bg-white px-2.5 py-1 text-[11px] font-bold text-[#B91C1C]">احذف</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

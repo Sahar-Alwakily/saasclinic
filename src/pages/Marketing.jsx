@@ -5,7 +5,6 @@ import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
 import OverviewCards from '../components/marketing/OverviewCards';
 import GroupOffersSection from '../components/marketing/GroupOffersSection';
-import ImageUpload from '../components/ImageUpload';
 import Stories from './Stories';
 
 const chipMint = 'rounded-full border border-[#C9EEE0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#047857]';
@@ -76,46 +75,43 @@ const Marketing = () => {
   };
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 text-[#0F172A]" dir="rtl">
+    <div className="mx-auto max-w-[1360px] space-y-3 text-[#0F172A]" dir="rtl">
       <ToastContainer position="top-left" rtl />
-      <header className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857]">عروض {groupOffers.length + offers.length}</span>
-        <span className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#64748B]">حملات {campaigns.length}</span>
+      <header className="flex items-center justify-between gap-2 rounded-3xl border border-[#E7F5EE] bg-[#ECFDF5] px-4 py-3">
+        <h1 className="text-[16px] font-extrabold">عروض للزباين</h1>
+        <span className="flex gap-2">
+          <span className="rounded-full bg-white px-3 py-1 text-[11.5px] font-bold text-[#047857]">عروض {groupOffers.length + offers.length}</span>
+          <span className="rounded-full bg-white px-3 py-1 text-[11.5px] font-bold text-[#64748B]">حملات {campaigns.length}</span>
+        </span>
       </header>
 
       <OverviewCards campaigns={campaigns.length} blog={blog.length} orders={orders.length} />
 
-      <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">صورة العرض</h2>
-        <p className="mb-3 mt-1 text-[12px] text-[#64748B]">ارفعها من تلفونك، وبتظهر مع العرض.</p>
-        <ImageUpload value={draft.image} onChange={(image) => setDraft({ ...draft, image })} label="صورة العرض" />
-      </section>
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        <GroupOffersSection
+          draft={draft}
+          setDraft={setDraft}
+          onSubmit={createGroupOffer}
+          saving={saving}
+          groupOffers={groupOffers}
+          offers={offers}
+          onCopy={copyLink}
+          onDelete={(id) => remove(ref(database, clinicPath(`groupOffers/${id}`)))}
+        />
+        <Stories embedded />
+      </div>
 
-      <Stories />
-
-      <GroupOffersSection
-        draft={draft}
-        setDraft={setDraft}
-        onSubmit={createGroupOffer}
-        saving={saving}
-        groupOffers={groupOffers}
-        offers={offers}
-        onCopy={copyLink}
-        onDelete={(id) => remove(ref(database, clinicPath(`groupOffers/${id}`)))}
-      />
-
-      <section className={`${card} p-4`}>
-        <h2 className="text-[15px] font-bold">نتائج الحملات</h2>
-        <p className="mt-1 text-[12px] text-[#64748B]">ملخص رسائل كل حملة لزباين غابوا.</p>
-        {campaigns.length === 0 && <p className="mt-6 text-center text-[12.5px] text-[#94A3B8]">ما في حملات بعد.</p>}
-        <ul className="mt-4 space-y-2">
+      <section className={`${card} p-3.5`}>
+        <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-extrabold">نتائج الحملات</h2><span className="text-[11.5px] text-[#64748B]">رسائل زباين غابوا</span></div>
+        {campaigns.length === 0 && <p className="mt-2.5 rounded-2xl bg-[#F0FDF9] px-3 py-2.5 text-[12.5px] text-[#64748B]">ما في حملات بعد.</p>}
+        <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {campaigns.map((c) => {
             const rows = messages.filter((x) => x.campaignId === c.id);
             const failed = rows.filter((x) => x.status === 'failed').length;
             return (
-              <li key={c.id} className="rounded-2xl bg-[#F0FDF9] px-3.5 py-3">
+              <li key={c.id} className="rounded-2xl bg-[#F0FDF9] px-3 py-2.5">
                 <p className="font-bold">{c.name || 'حملة'}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <span className={chipSky}>رسائل {rows.length}</span>
                   <span className={chipRose}>فشل {failed}</span>
                 </div>

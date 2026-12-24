@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { FaImage, FaTimes, FaUpload } from 'react-icons/fa';
 import { uploadImageToCloudinary } from '../utils/cloudinary';
 
-export default function ImageUpload({ label, value, onChange, round = false }) {
+export default function ImageUpload({ label, value, onChange, round = false, compact = false }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -22,6 +22,21 @@ export default function ImageUpload({ label, value, onChange, round = false }) {
       setBusy(false);
     }
   };
+
+  if (compact) {
+    return (
+      <div className="shrink-0">
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pick} />
+        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} title={label || 'ارفع صورة'}
+          className="relative block h-14 w-14 overflow-hidden rounded-2xl border border-dashed border-[#A7F3D0] bg-[#F0FDF9] text-[#059669] transition hover:border-[#059669] disabled:opacity-60">
+          {value ? <img src={value} alt="" className="h-full w-full object-cover" />
+            : <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[9px] font-bold"><FaImage size={16} />{busy ? '...' : 'صورة'}</span>}
+        </button>
+        {value && <button type="button" onClick={() => onChange('')} className="mt-0.5 flex items-center gap-0.5 text-[10px] font-bold text-[#B91C1C]"><FaTimes size={9} /> إزالة</button>}
+        {error && <p className="mt-0.5 max-w-[7rem] text-[10px] font-bold text-[#B91C1C]">{error}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-1.5">

@@ -37,13 +37,13 @@ const OverviewCards = ({ campaigns, blog, orders }) => {
         <Link
           key={key}
           to={to}
-          className="flex items-center justify-between gap-2 rounded-3xl border border-[#E7F5EE] bg-white p-3 shadow-[0_2px_12px_rgba(5,150,105,0.06)] transition hover:border-[#A7F3D0] sm:p-4"
+          className="flex items-center justify-between gap-2 rounded-3xl border border-[#E7F5EE] bg-white px-3.5 py-2.5 shadow-[0_2px_12px_rgba(5,150,105,0.06)] transition hover:border-[#A7F3D0] "
         >
           <div>
             <p className="whitespace-nowrap text-[10.5px] font-bold text-[#64748B] sm:text-[11px]">{label}</p>
-            <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums sm:text-[24px]">{values[key]}</p>
+            <p className="mt-0.5 text-[18px] font-extrabold leading-none tabular-nums">{values[key]}</p>
           </div>
-          <span className={`hidden h-10 w-10 items-center justify-center rounded-full sm:flex ${iconWrap}`}>
+          <span className={`hidden h-9 w-9 items-center justify-center rounded-full sm:flex ${iconWrap}`}>
             <Icon size={18} />
           </span>
         </Link>
