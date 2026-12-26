@@ -60,17 +60,26 @@ export const acceptGroupOffer = onCall(async (request) => {
   }
   const goal = Number(offer.goal) || 10;
   const accepts = offer.accepts || {};
-  if (Object.keys(accepts).length >= goal) {
+  const existingCount = Object.keys(accepts).length;
+  if (existingCount >= goal) {
     throw new HttpsError('failed-precondition', 'اكتمل العدد');
+  }
+  if (accepts[cleanPhone]) {
+    throw new HttpsError('already-exists', 'هذا الرقم سجّل موافقته من قبل');
   }
 
   await consumeRateLimit(clinicId, offerId, cleanPhone);
   const result = await offerRef.child(`accepts/${cleanPhone}`).transaction((current) => {
-    if (current) return current;
+    if (current) return; // abort: already registered
     return { name: cleanName, phone: cleanPhone, at: ServerValue.timestamp };
   });
   if (!result.committed) {
     throw new HttpsError('already-exists', 'هذا الرقم سجّل موافقته من قبل');
   }
-  return { ok: true, key: cleanPhone, count: Object.keys(accepts).length + 1 };
+  // accepts (names/phones) is owner-only in the rules; the public sees only
+  // this counter. Backfills from the real list when the counter is missing.
+  const countResult = await offerRef.child('acceptsCount').transaction((current) => (
+    current == null ? existingCount + 1 : Number(current) + 1
+  ));
+  return { ok: true, key: cleanPhone, count: countResult.snapshot.val() };
 });

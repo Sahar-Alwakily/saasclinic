@@ -2,23 +2,42 @@
 // نفس دوال onCall/onRequest بتشتغل هون كما هي: الواجهة بتناديها بنفس بروتوكول
 // httpsCallable لما VITE_API_BASE_URL يشاور على هالسيرفر.
 // التشغيل: npm start  (Render: Root Directory = functions)
+import crypto from 'node:crypto';
 import express from 'express';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 import * as fns from './index.js';
-import { serviceAccountFromEnv } from './serviceAccount.js';
 
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
-// CORS: الواجهة على دومين ثاني (Render static). CORS_ORIGINS قائمة مفصولة بفواصل،
-// وبدونها منسمح لأي أصل لأن كل دالة بتحقق من تسجيل الدخول/الصلاحية بنفسها.
-const allowedOrigins = String(process.env.CORS_ORIGINS || '')
-  .split(',').map((o) => o.trim()).filter(Boolean);
+// Security headers for a JSON API (no HTML is served here).
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.set('Cross-Origin-Resource-Policy', 'same-site');
+  return next();
+});
+
+// CORS: only Sahar's own origins by default (public site + owner system +
+// local dev). CORS_ORIGINS (comma-separated) may override, but a bare '*'
+// is ignored so a stray env value can never reopen the API to any origin.
+const DEFAULT_ORIGINS = [
+  'https://clinicai-68vu.onrender.com',
+  'https://exmpleforclinicwebsitee.onrender.com',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+const envOrigins = String(process.env.CORS_ORIGINS || '')
+  .split(',').map((o) => o.trim()).filter((o) => o && o !== '*');
+const allowedOrigins = envOrigins.length ? envOrigins : DEFAULT_ORIGINS;
 app.use((req, res, next) => {
   const origin = req.get('origin');
-  if (origin && (!allowedOrigins.length || allowedOrigins.includes(origin))) {
+  if (origin && allowedOrigins.includes(origin)) {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
     res.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -41,26 +60,56 @@ async function probe(label, run, ms = 10000) {
       Promise.resolve().then(run),
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms).unref()),
     ]);
-    return 'ok';
+    return true;
   } catch (err) {
-    return `error:${err?.code || err?.message || 'unknown'}`;
+    console.error(`health/deep ${label} failed:`, err?.code || err?.message || err);
+    return false;
   }
 }
+// Minimal: booleans only, no config sources or error detail. /health stays
+// the plain liveness check Render uses.
 app.get('/health/deep', async (req, res) => {
   const [auth, db] = await Promise.all([
     probe('auth', () => getAuth().listUsers(1)),
     probe('db', () => getDatabase().ref('meta/clinics').limitToFirst(1).get()),
   ]);
-  const resolved = serviceAccountFromEnv();
-  res.json({
-    ok: auth === 'ok' && db === 'ok',
-    // true لو الحساب موجود JSON كامل أو مجمّع من المتغيرات المنفصلة.
-    serviceAccountEnv: Boolean(resolved),
-    serviceAccountSource: resolved?.source || null,
-    databaseUrlEnv: Boolean(process.env.FIREBASE_DATABASE_URL),
-    auth,
-    db,
-  });
+  res.json({ ok: auth && db, auth, db });
+});
+
+// Signed Cloudinary uploads: the API secret stays on the server. Dormant
+// until CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET
+// are set on Render; until then the browser falls back to the unsigned
+// preset, so uploads keep working. Only a signed-in clinic user (or
+// super-admin) may get a signature.
+app.post('/cloudinarySignature', async (req, res) => {
+  const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || '').trim();
+  const apiKey = String(process.env.CLOUDINARY_API_KEY || '').trim();
+  const apiSecret = String(process.env.CLOUDINARY_API_SECRET || '').trim();
+  if (!cloudName || !apiKey || !apiSecret) {
+    return res.status(501).json({ ok: false, error: 'رفع الصور الموقّع غير مفعّل بعد' });
+  }
+  const token = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!token) return res.status(401).json({ ok: false, error: 'يلزم تسجيل الدخول' });
+  try {
+    const decoded = await getAuth().verifyIdToken(token);
+    const [metaSnap, adminSnap] = await Promise.all([
+      getDatabase().ref(`meta/users/${decoded.uid}`).get(),
+      getDatabase().ref(`meta/superAdmins/${decoded.uid}`).get(),
+    ]);
+    const clinicId = metaSnap.val()?.clinicId || '';
+    if (!clinicId && !adminSnap?.exists()) {
+      return res.status(403).json({ ok: false, error: 'لا صلاحية' });
+    }
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = `waraf/${String(clinicId || 'admin').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80)}`;
+    const allowedFormats = 'jpg,jpeg,png,webp,gif';
+    const toSign = `allowed_formats=${allowedFormats}&folder=${folder}&timestamp=${timestamp}`;
+    const signature = crypto.createHash('sha1').update(toSign + apiSecret).digest('hex');
+    return res.json({ ok: true, cloudName, apiKey, timestamp, folder, allowedFormats, signature });
+  } catch (err) {
+    console.error('cloudinarySignature failed:', err?.code || err?.message || err);
+    return res.status(401).json({ ok: false, error: 'يلزم تسجيل الدخول' });
+  }
 });
 app.get('/', (req, res) => res.json({ ok: true, service: 'warafa-api' }));
 

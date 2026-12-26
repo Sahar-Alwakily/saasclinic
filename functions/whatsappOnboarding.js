@@ -21,6 +21,19 @@ import { consumeWalletIfEnabled, gateOutbound, recordWaUsage } from './waUsage.j
 import { WA_REMINDER_EVENTS, canSendApprovedTemplate, mergeTemplateRecord, patientAllowsWhatsApp } from './shared/waReminderTemplates.js';
 
 const db = () => getDatabase();
+
+// Raw provider/technical errors go to the server log only; users and
+// clinic-readable records see plain Arabic.
+const WA_ERROR = 'ما زبطت عملية واتساب، جرّب بعدين أو كلّم الدعم';
+function logWaError(scope, err) {
+  console.error(scope, err?.status || '', err?.message || err);
+}
+function safePublicError(value) {
+  const text = String(value || '');
+  if (!text) return '';
+  const plainArabic = /^[\u0600-\u06FF]/.test(text) && !/[A-Z_]{3,}|Twilio|ContentSid|SID|http/i.test(text);
+  return plainArabic ? text : WA_ERROR;
+}
 const STATE_MS = 20 * 60 * 1000;
 
 function parentCreds() {
@@ -146,6 +159,8 @@ async function writePublicConnection(clinicId, patch) {
   const name = await clinicName(clinicId);
   const current = (await db().ref(`clinics/${clinicId}/messaging`).get()).val() || {};
   const onboarding = { ...(current.onboarding || {}), ...patch, updatedAt: Date.now() };
+  onboarding.lastError = safePublicError(onboarding.lastError);
+  onboarding.messagingServiceError = safePublicError(onboarding.messagingServiceError);
   const online = senderIsOnline(onboarding.senderStatus) && onboarding.status !== 'suspended' && onboarding.status !== 'disconnected';
   await db().ref(`clinics/${clinicId}/messaging`).update({
     provider: 'twilio',
@@ -204,12 +219,8 @@ export const prepareWhatsAppConnect = onCall(async (request) => {
   await requireClinicAdmin(request, clinicId);
   const missing = missingPlatformConfig();
   if (missing.length) {
-    return {
-      ok: false,
-      connected: false,
-      error: `إعداد المنصة ناقص قبل الربط: ${missing.join(', ')}. لا يُنشأ اتصال وهمي.`,
-      missing,
-    };
+    console.error('prepareWhatsAppConnect missing platform config:', missing.join(', '));
+    return { ok: false, connected: false, error: 'ربط واتساب غير مفعّل بعد، كلّم الدعم' };
   }
   const phoneE164 = toE164(request.data?.phoneE164);
   if (!phoneE164) {
@@ -221,7 +232,7 @@ export const prepareWhatsAppConnect = onCall(async (request) => {
     return {
       ok: false,
       connected: false,
-      error: 'رقم Twilio يحتاج Phone SID وWHATSAPP_OTP_WEBHOOK_URL قبل تسجيل المرسل.',
+        error: 'هالرقم يحتاج إعداد إضافي من الدعم قبل التسجيل',
     };
   }
   const secret = await loadSecret(clinicId);
@@ -229,7 +240,7 @@ export const prepareWhatsAppConnect = onCall(async (request) => {
     return {
       ok: false,
       connected: false,
-      error: 'هذه العيادة مربوطة بحساب Twilio يدوي. افصل ذلك الربط قبل الربط المُدار من المنصة.',
+      error: 'هالمحل مربوط واتساب يدوياً، افصل الربط اليدوي أول',
     };
   }
   const parent = parentCreds();
@@ -239,7 +250,8 @@ export const prepareWhatsAppConnect = onCall(async (request) => {
     accountSid = created.sid;
     const authToken = created.auth_token;
     if (!accountSid || !authToken) {
-      return { ok: false, connected: false, error: 'Twilio لم يُرجع بيانات الحساب الفرعي' };
+      console.error('prepareWhatsAppConnect: provider returned no subaccount');
+      return { ok: false, connected: false, error: WA_ERROR };
     }
     await db().ref(`clinics/${clinicId}/secrets/twilio`).update({
       clinicId,
@@ -302,7 +314,8 @@ export const completeWhatsAppOnboarding = onCall(async (request) => {
   await requireClinicAdmin(request, clinicId);
   const missing = missingPlatformConfig();
   if (missing.length) {
-    return { ok: false, connected: false, error: `إعداد المنصة ناقص: ${missing.join(', ')}`, missing };
+    console.error('completeWhatsAppOnboarding missing platform config:', missing.join(', '));
+    return { ok: false, connected: false, error: 'ربط واتساب غير مفعّل بعد، كلّم الدعم' };
   }
   const secret = await loadSecret(clinicId);
   const state = secret.onboardingState || {};
@@ -332,7 +345,7 @@ export const completeWhatsAppOnboarding = onCall(async (request) => {
         ok: false,
         connected: false,
         senderStatus: 'OTP_REQUIRED',
-        error: 'رمز التحقق لم يصل بعد إلى رقم Twilio، أو انتهت صلاحيته. لا يُستدعى تسجيل المرسل قبل اكتمال الملكية.',
+        error: 'رمز التحقق ما وصل بعد أو انتهت صلاحيته، جرّب مرة ثانية',
       };
     }
     verificationCode = decryptSecret(otp.codeEnc);
@@ -366,9 +379,10 @@ export const completeWhatsAppOnboarding = onCall(async (request) => {
       wabaId,
       phoneNumberId,
       displayNumber: phoneE164,
-      lastError: err.message,
+      lastError: WA_ERROR,
     });
-    return { ok: false, connected: false, error: err.message, senderStatus: '' };
+    logWaError('completeWhatsAppOnboarding', err);
+    return { ok: false, connected: false, error: WA_ERROR, senderStatus: '' };
   }
   const senderStatus = String(sender.status || '');
   const senderSid = sender.sid || '';
@@ -387,11 +401,13 @@ export const completeWhatsAppOnboarding = onCall(async (request) => {
         try {
           await attachChannelSender(secret.accountSid, authToken, messagingServiceSid, senderSid);
         } catch (err) {
-          messagingServiceError = err.message;
+          logWaError('completeWhatsAppOnboarding messagingService', err);
+          messagingServiceError = WA_ERROR;
         }
       }
     } catch (err) {
-      messagingServiceError = err.message;
+      logWaError('completeWhatsAppOnboarding messagingService', err);
+          messagingServiceError = WA_ERROR;
     }
   }
   const online = senderIsOnline(senderStatus);
@@ -442,7 +458,7 @@ export const completeWhatsAppOnboarding = onCall(async (request) => {
 async function refreshSender(clinicId) {
   const secret = await loadSecret(clinicId);
   if (!secret.senderSid || !secret.authTokenEnc) {
-    return { ok: false, connected: false, error: 'لا يوجد مرسل مسجّل لدى Twilio' };
+    return { ok: false, connected: false, error: 'ما في رقم واتساب مسجّل بعد' };
   }
   const sender = await fetchWhatsAppSender(secret.accountSid, decryptSecret(secret.authTokenEnc), secret.senderSid);
   const senderStatus = String(sender.status || '');
@@ -467,7 +483,8 @@ export const syncWhatsAppSender = onCall(async (request) => {
   try {
     return await refreshSender(clinicId);
   } catch (err) {
-    return { ok: false, connected: false, error: err.message };
+    logWaError('syncWhatsAppSender', err);
+    return { ok: false, connected: false, error: WA_ERROR };
   }
 });
 
@@ -480,7 +497,8 @@ export const disconnectWhatsApp = onCall(async (request) => {
     try {
       await deleteWhatsAppSender(secret.accountSid, decryptSecret(secret.authTokenEnc), secret.senderSid);
     } catch (err) {
-      deleteError = err.message;
+      logWaError('disconnectWhatsApp', err);
+      deleteError = WA_ERROR;
     }
   }
   if (!secret.managedSubaccount && secret.accountSid) {
@@ -517,7 +535,8 @@ export const adminManageWhatsApp = onCall(async (request) => {
       await audit(clinicId, { action: 'whatsapp_admin_refresh', title: 'تحديث حالة واتساب', by: uid });
       return result;
     } catch (err) {
-      return { ok: false, error: err.message };
+      logWaError('adminManageWhatsApp', err);
+      return { ok: false, error: WA_ERROR };
     }
   }
   if (action === 'suspend' || action === 'resume') {
@@ -601,9 +620,10 @@ export const sendClinicUtilityNotice = onCall(async (request) => {
     await consumeWalletIfEnabled(clinicId, gate.wallet);
     return { ok: true, providerSid: msg.sid, fallback: false };
   } catch (err) {
-    await seenRef.set({ status: 'failed', at: Date.now(), error: err.message, retryable: err.status >= 500 || err.status === 429 });
+    logWaError('sendClinicUtilityNotice', err);
+    await seenRef.set({ status: 'failed', at: Date.now(), error: WA_ERROR, retryable: err.status >= 500 || err.status === 429 });
     await recordWaUsage(clinicId, 'failed');
-    return { ok: false, skipped: 'provider_unavailable', error: err.message, fallback: 'wa.me' };
+    return { ok: false, skipped: 'provider_unavailable', error: WA_ERROR, fallback: 'wa.me' };
   }
 });
 
@@ -772,7 +792,7 @@ export const submitWhatsAppOtp = onCall(async (request) => {
     throw new HttpsError('permission-denied', 'No open WhatsApp signup session.');
   }
   if (state.numberSource !== 'twilio') {
-    return { ok: false, error: 'This code is only for a Twilio SMS number. A clinic-owned number is verified inside Meta.' };
+    return { ok: false, error: 'هالرمز مو لهالرقم، تأكد وجرّب مرة ثانية' };
   }
   const capturedAt = Date.now();
   await db().ref(`clinics/${clinicId}/secrets/twilio/otp`).set({

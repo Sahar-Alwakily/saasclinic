@@ -51,7 +51,7 @@ export function campaignBookingReport(appointments = [], campaigns = [], message
 }
 
 export function marketingSnapshot({ campaigns = [], messages = [], offers = [], groupOffers = [], blog = [], orders = [] }) {
-  const openGroups = groupOffers.filter((o) => Object.keys(o.accepts || {}).length >= (Number(o.goal) || 10));
+  const openGroups = groupOffers.filter((o) => (Number(o.acceptsCount ?? Object.keys(o.accepts || {}).length) || 0) >= (Number(o.goal) || 10));
   return {
     campaigns: campaigns.length,
     active: campaigns.filter((c) => c.status === 'active').length,

@@ -14,7 +14,8 @@ export const saveMetaConnection = onCall(async (request) => {
   const clinicId = clean(request.data?.clinicId, 80);
   await requireClinicAdmin(request, clinicId);
   if (!wrapConfigured()) {
-    return { ok: false, error: 'الخادم غير مُعدّ: عيّن TWILIO_TOKEN_WRAP_KEY ثم انشر Cloud Functions.' };
+    console.error('saveMetaConnection: wrap key not configured');
+    return { ok: false, error: 'خدمة واتساب غير مفعّلة بعد، كلّم الدعم' };
   }
 
   const phoneNumberId = clean(request.data?.phoneNumberId, 80);

@@ -65,7 +65,7 @@ const GroupOffersSection = ({
     {groupOffers.length > 0 && (
       <ul className="mt-3 space-y-2 border-t border-[#E7F5EE] pt-3">
         {groupOffers.map((o) => {
-          const count = Object.keys(o.accepts || {}).length;
+          const count = Number(o.acceptsCount ?? Object.keys(o.accepts || {}).length) || 0;
           const goal = Number(o.goal) || 10;
           const open = count >= goal;
           const label = o.discountType === 'percent' ? `${o.value}%` : o.value;

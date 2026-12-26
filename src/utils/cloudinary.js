@@ -13,22 +13,54 @@ export function validateImageFile(file) {
   return null;
 }
 
+import { auth } from '../APIFirebase/firebase';
+
+/** Ask the backend for a signed-upload signature; null = not configured. */
+async function signedUploadParams() {
+  const apiBase = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+  const user = auth.currentUser;
+  if (!apiBase || !user) return null;
+  try {
+    const token = await user.getIdToken();
+    const res = await fetch(`${apiBase}/cloudinarySignature`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: '{}',
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return data?.ok && data.signature ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export const uploadImageToCloudinary = async (file) => {
   if (!file) return null;
 
   const invalid = validateImageFile(file);
   if (invalid) throw new Error(invalid);
 
-  const cloudName = String(import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '').trim();
+  const signed = await signedUploadParams();
+  const cloudName = signed?.cloudName
+    || String(import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '').trim();
   const uploadPreset = String(import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '').trim();
 
-  if (!cloudName || !uploadPreset) {
+  if (!cloudName || (!signed && !uploadPreset)) {
     throw new Error('رفع الصور مو مفعّل بعد. جرّب بعدين أو كلّم الدعم.');
   }
 
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', uploadPreset);
+  if (signed) {
+    formData.append('api_key', signed.apiKey);
+    formData.append('timestamp', String(signed.timestamp));
+    formData.append('folder', signed.folder);
+    formData.append('allowed_formats', signed.allowedFormats);
+    formData.append('signature', signed.signature);
+  } else {
+    formData.append('upload_preset', uploadPreset);
+  }
 
   let response;
   try {
@@ -45,6 +77,8 @@ export const uploadImageToCloudinary = async (file) => {
   }
 
   const data = await response.json().catch(() => null);
-  if (!data?.secure_url) throw new Error('ما انرفعت الصورة. جرّب مرة ثانية.');
+  if (!data?.secure_url || !String(data.secure_url).startsWith('https://res.cloudinary.com/')) {
+    throw new Error('ما انرفعت الصورة. جرّب مرة ثانية.');
+  }
   return data.secure_url;
 };

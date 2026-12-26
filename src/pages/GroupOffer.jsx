@@ -21,11 +21,24 @@ const GroupOffer = () => {
   useEffect(() => {
     if (!clinicId || !offerId) return undefined;
     const u1 = onValue(ref(database, `clinics/${clinicId}/info`), (s) => setClinic(s.val()));
-    const u2 = onValue(ref(database, `clinics/${clinicId}/groupOffers/${offerId}`), (s) => {
-      setOffer(s.exists() ? s.val() : null);
-      setLoading(false);
-    });
-    return () => { u1(); u2(); };
+    // Public page: read only the public fields. The registrants list
+    // (accepts: names/phones) is owner-only; the public sees acceptsCount.
+    const fields = ['title', 'discountType', 'value', 'goal', 'image', 'active', 'status', 'acceptsCount'];
+    const values = {};
+    let seen = 0;
+    const unsubs = fields.map((field) => onValue(
+      ref(database, `clinics/${clinicId}/groupOffers/${offerId}/${field}`),
+      (s) => {
+        values[field] = s.val();
+        seen += 1;
+        if (seen >= fields.length) {
+          setOffer(values.title == null && values.goal == null ? null : { ...values });
+          setLoading(false);
+        }
+      },
+      () => { seen += 1; if (seen >= fields.length) setLoading(false); },
+    ));
+    return () => { u1(); unsubs.forEach((u) => u()); };
   }, [clinicId, offerId]);
 
   const accept = async (e) => {
@@ -56,7 +69,7 @@ const GroupOffer = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center bg-white text-[#8a9199]">جاري التحميل...</div>;
   if (!offer) return <div className="min-h-screen flex items-center justify-center bg-white text-[#8a9199]">العرض غير موجود.</div>;
 
-  const count = Object.keys(offer.accepts || {}).length;
+  const count = Number(offer.acceptsCount) || 0;
   const goal = Number(offer.goal) || 10;
   const open = count >= goal;
   const discount = offer.discountType === 'percent' ? `${offer.value}%` : offer.value;

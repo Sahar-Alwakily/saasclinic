@@ -52,6 +52,7 @@ const Marketing = () => {
         discountType: draft.discountType,
         value: Number(draft.value) || 0,
         goal,
+        acceptsCount: 0,
         image: draft.image || '',
         createdAt: Date.now(),
       };

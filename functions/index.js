@@ -82,6 +82,12 @@ setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
 const db = () => getDatabase();
 
+// Raw provider/technical errors go to the server log only; users see plain Arabic.
+const WA_ERROR = 'ما زبطت عملية واتساب، جرّب بعدين أو كلّم الدعم';
+function logWaError(scope, err) {
+  console.error(scope, err?.status || '', err?.message || err);
+}
+
 function functionsReady() {
   return wrapConfigured();
 }
@@ -146,7 +152,7 @@ export const saveTwilioConnection = onCall(async (request) => {
     return {
       ok: false,
       connected: false,
-      error: 'الخادم غير مُعدّ: عيّن TWILIO_TOKEN_WRAP_KEY ثم انشر Cloud Functions.',
+      error: 'خدمة واتساب غير مفعّلة بعد، كلّم الدعم.',
     };
   }
   const accountSid = String(request.data?.accountSid || '').trim();
@@ -154,20 +160,18 @@ export const saveTwilioConnection = onCall(async (request) => {
   const whatsappFrom = wrapWhatsAppAddress(request.data?.whatsappFrom || request.data?.displayNumber || '');
   const displayNumber = String(request.data?.displayNumber || request.data?.whatsappFrom || '').trim();
   if (!accountSid || !authToken || !whatsappFrom) {
-    throw new HttpsError('invalid-argument', 'Account SID وAuth Token ورقم واتساب مطلوبة');
+    throw new HttpsError('invalid-argument', 'بيانات ربط واتساب ناقصة');
   }
   let account;
   try {
     account = await fetchTwilioAccount(accountSid, authToken);
   } catch (err) {
-    return {
-      ok: false,
-      connected: false,
-      error: err.message || 'رفض Twilio بيانات الحساب',
-    };
+    logWaError('saveTwilioConnection', err);
+    return { ok: false, connected: false, error: 'ما انقبلت بيانات الربط، تأكد منها وجرّب مرة ثانية' };
   }
   if (account.status && String(account.status).toLowerCase() !== 'active') {
-    return { ok: false, connected: false, error: `حساب Twilio بحالة ${account.status}` };
+    console.error('saveTwilioConnection inactive account status:', account.status);
+    return { ok: false, connected: false, error: 'حساب واتساب مو مفعّل، كلّم الدعم' };
   }
   await db().ref(`clinics/${clinicId}/secrets/twilio`).set({
     accountSid,
@@ -216,11 +220,11 @@ export const submitWaReminderTemplate = onCall(async (request) => {
   const def = WA_REMINDER_EVENTS.find((e) => e.id === eventId);
   if (!def) throw new HttpsError('invalid-argument', 'قالب غير معروف');
   if (!functionsReady()) {
-    return { ok: false, status: 'unavailable', error: 'Cloud Functions غير مُعدّة' };
+    return { ok: false, status: 'unavailable', error: 'خدمة واتساب غير مفعّلة بعد، كلّم الدعم' };
   }
   const creds = await loadTwilioCreds(clinicId);
   if (!creds.authToken || !creds.accountSid) {
-    return { ok: false, status: 'unavailable', error: 'واتساب غير مربوط. اربط Twilio أولاً.' };
+    return { ok: false, status: 'unavailable', error: 'واتساب غير مربوط بعد' };
   }
   const recSnap = await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).get();
   const rec = mergeTemplateRecord(eventId, recSnap.val());
@@ -240,7 +244,8 @@ export const submitWaReminderTemplate = onCall(async (request) => {
       });
       contentSid = created.sid;
       if (!contentSid) {
-        return { ok: false, status: 'draft', error: 'Twilio لم يُرجع ContentSid' };
+        console.error('submitWaReminderTemplate: provider returned no content sid');
+        return { ok: false, status: 'draft', error: WA_ERROR };
       }
     }
     const approval = await submitWhatsAppApproval(creds.accountSid, creds.authToken, contentSid, {
@@ -264,25 +269,26 @@ export const submitWaReminderTemplate = onCall(async (request) => {
       approvalStatus,
       accountSid: creds.accountSid,
       sender: creds.whatsappFrom,
-      rejectionReason: approval.rejection_reason || '',
+      rejectionReason: approval.rejection_reason ? 'انرفض النص، عدّله وجرّب مرة ثانية' : '',
       submittedAt: Date.now(),
       lastSyncedAt: Date.now(),
     };
     await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).set(saved);
     return { ok: true, template: saved };
   } catch (err) {
+    logWaError('submitWaReminderTemplate', err);
     const saved = {
       ...rec,
       body,
       approvalStatus: rec.contentSid ? rec.approvalStatus : 'draft',
-      lastError: err.message,
+      lastError: WA_ERROR,
       lastSyncedAt: Date.now(),
     };
     await db().ref(`clinics/${clinicId}/waReminderTemplates/${eventId}`).update({
-      lastError: err.message,
+      lastError: WA_ERROR,
       lastSyncedAt: Date.now(),
     });
-    return { ok: false, status: saved.approvalStatus, error: err.message };
+    return { ok: false, status: saved.approvalStatus, error: WA_ERROR };
   }
 });
 
@@ -309,7 +315,7 @@ export const syncWaReminderTemplate = onCall(async (request) => {
     const next = {
       ...rec,
       approvalStatus,
-      rejectionReason: data.whatsapp?.rejection_reason || data.rejection_reason || '',
+      rejectionReason: (data.whatsapp?.rejection_reason || data.rejection_reason) ? 'انرفض النص، عدّله وجرّب مرة ثانية' : '',
       lastSyncedAt: Date.now(),
       lastError: null,
     };
@@ -321,7 +327,8 @@ export const syncWaReminderTemplate = onCall(async (request) => {
     });
     return { ok: true, template: next };
   } catch (err) {
-    return { ok: false, error: err.message, template: rec };
+    logWaError('syncWaReminderTemplate', err);
+    return { ok: false, error: WA_ERROR, template: rec };
   }
 });
 
@@ -413,11 +420,12 @@ async function sendEventForAppointment({ clinicId, apt, eventId, clinicName, cus
     await consumeWalletIfEnabled(clinicId, outbound.wallet);
     return { ok: true, providerSid: msg.sid, fallback: false };
   } catch (err) {
+    logWaError('sendEventForAppointment', err);
     const retryable = err.status >= 500 || err.status === 429;
     await sendingRef.set({
       status: 'failed',
       at: Date.now(),
-      error: err.message,
+      error: WA_ERROR,
       retryable,
       hoursKey: hoursKey || null,
       attempts: attempts + 1,
@@ -426,13 +434,13 @@ async function sendEventForAppointment({ clinicId, apt, eventId, clinicName, cus
       appointmentId: apt.id,
       eventId,
       clinicId,
-      error: err.message,
+      error: WA_ERROR,
       at: Date.now(),
       status: 'failed',
       retryable,
     });
     await recordWaUsage(clinicId, 'failed');
-    return { ok: false, error: err.message, retryable, fallback: 'wa.me' };
+    return { ok: false, error: WA_ERROR, retryable, fallback: 'wa.me' };
   }
 }
 

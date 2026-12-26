@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../APIFirebase/firebase';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, IDLE_LOGOUT_KEY } from '../context/AuthContext';
 import { useLocale } from '../context/LocaleContext';
 
 const Icon = ({ name, className = '' }) => (
@@ -27,6 +27,13 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [idleNotice] = useState(() => {
+    try {
+      const flag = sessionStorage.getItem(IDLE_LOGOUT_KEY);
+      if (flag) sessionStorage.removeItem(IDLE_LOGOUT_KEY);
+      return Boolean(flag);
+    } catch { return false; }
+  });
   const arabic = lang === 'ar';
 
   useEffect(() => {
@@ -125,6 +132,11 @@ const Login = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EAE6DF] shadow-[0_25px_60px_-20px_rgba(22,29,38,0.09)] space-y-5">
+              {idleNotice && !error && (
+                <div className="bg-[#FEF9EC] text-[#92600A] text-sm p-3 rounded-xl" role="status">
+                  {arabic ? 'انتهت جلستك بعد فترة بدون استخدام، سجّل دخولك من جديد.' : 'Your session ended after inactivity. Please sign in again.'}
+                </div>
+              )}
               {error && <div className="bg-[#FDF2F0] text-[#B83A2E] text-sm p-3 rounded-xl" role="alert">{error}</div>}
               <label className="block space-y-1.5">
                 <span className="block text-xs font-semibold text-[#161D26]">{arabic ? 'البريد الإلكتروني المهني' : t('login.email')}</span>

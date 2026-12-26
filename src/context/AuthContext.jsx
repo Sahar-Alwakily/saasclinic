@@ -6,6 +6,10 @@ import { auth, database, functions } from '../APIFirebase/firebase';
 
 const AuthContext = createContext(null);
 export const SUPPORT_TOKEN_KEY = 'nora_support_token';
+// Idle sign-out for the owner/admin app: 8 hours without activity.
+export const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
+export const IDLE_LOGOUT_KEY = 'waraf_idle_logout';
+const LAST_ACTIVITY_KEY = 'waraf_last_activity';
 
 export function readSupportToken() {
   try {
@@ -55,6 +59,43 @@ const AuthProvider = ({ children }) => {
       if (unsubMeta) unsubMeta();
     };
   }, []);
+
+  // Track activity (throttled, shared across tabs) and sign out when idle
+  // past the timeout. A fresh login counts as activity via lastSignInTime,
+  // so reloading the page does not reset the idle clock.
+  useEffect(() => {
+    if (!user) return undefined;
+    let lastWrite = 0;
+    const markActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite < 30000) return;
+      lastWrite = now;
+      try { localStorage.setItem(LAST_ACTIVITY_KEY, String(now)); } catch { /* ignore */ }
+    };
+    const checkIdle = () => {
+      let lastActivity = 0;
+      try { lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY)) || 0; } catch { /* ignore */ }
+      const lastSignIn = Date.parse(user.metadata?.lastSignInTime || '') || 0;
+      const base = Math.max(lastActivity, lastSignIn);
+      if (base && Date.now() - base > IDLE_TIMEOUT_MS) {
+        try {
+          sessionStorage.setItem(IDLE_LOGOUT_KEY, '1');
+          localStorage.removeItem(LAST_ACTIVITY_KEY);
+        } catch { /* ignore */ }
+        signOut(auth).catch(() => {});
+      }
+    };
+    checkIdle();
+    const events = ['pointerdown', 'keydown', 'touchstart'];
+    events.forEach((e) => window.addEventListener(e, markActivity, { passive: true }));
+    document.addEventListener('visibilitychange', checkIdle);
+    const timer = setInterval(checkIdle, 60000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, markActivity));
+      document.removeEventListener('visibilitychange', checkIdle);
+      clearInterval(timer);
+    };
+  }, [user]);
 
   const [supportToken, setSupportToken] = useState(() => readSupportToken());
   useEffect(() => {
