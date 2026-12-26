@@ -173,8 +173,15 @@
             "createdAt"
           ],
           "$aid": {
-            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid)",
-            ".validate": "newData.hasChildren(['customerName','phoneNumber','date','time','status']) && (!$aid.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}_[0-9]{9,15}$/) || newData.child('dedupeKey').val() === $aid) && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('phoneNumber').isString() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('time').isString() && newData.child('status').isString()"
+            ".read": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid || data.child('patientUid').val() === auth.uid)",
+            ".write": "auth != null && (root.child('meta/superAdmins').child(auth.uid).exists() || root.child('meta/users').child(auth.uid).child('clinicId').val() === $cid || (!data.exists() && newData.exists() && newData.child('patientUid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['customerName','phoneNumber','date','time','status']) && (!$aid.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}_[0-9]{9,15}$/) || newData.child('dedupeKey').val() === $aid) && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('phoneNumber').isString() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('time').isString() && newData.child('status').isString()",
+            "status": {
+              ".write": "auth != null && data.parent().child('patientUid').val() === auth.uid && newData.val() === 'cancelled' && data.val() !== 'cancelled'"
+            },
+            "cancelledAt": {
+              ".write": "auth != null && data.parent().child('patientUid').val() === auth.uid && newData.isNumber() && data.parent().child('status').val() !== 'cancelled'"
+            }
           }
         },
         "slotLocks": {
