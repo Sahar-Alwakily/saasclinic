@@ -60,6 +60,7 @@ const Marketing = () => {
       await set(node, offer);
       // فهرس عام حتى يظهر العرض ببانر الرئيسية بالموقع العام
       await update(ref(database, `public/clinicsIndex/${clinicId}/groupOfferIds`), { [node.key]: true }).catch(() => null);
+      await update(ref(database, clinicPath('info/groupOfferIds')), { [node.key]: true }).catch(() => null);
       // يظهر فورًا بالقائمة والعدد؛ المستمع بيبدّل القائمة بنسخة قاعدة البيانات
       setGroupOffers((rows) => (rows.some((row) => row.id === node.key)
         ? rows
@@ -108,6 +109,7 @@ const Marketing = () => {
           onDelete={async (id) => {
             await remove(ref(database, clinicPath(`groupOffers/${id}`)));
             await remove(ref(database, `public/clinicsIndex/${clinicId}/groupOfferIds/${id}`)).catch(() => null);
+            await remove(ref(database, clinicPath(`info/groupOfferIds/${id}`))).catch(() => null);
             setGroupOffers((rows) => rows.filter((row) => row.id !== id));
           }}
         />
