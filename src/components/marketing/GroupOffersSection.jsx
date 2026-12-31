@@ -48,6 +48,14 @@ const GroupOffersSection = ({
             className={`w-20 ${field}`} aria-label="قيمة الخصم"
           />
           <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#64748B]">
+            المدة (أيام)
+            <input
+              type="number" min="1" value={draft.days ?? 3}
+              onChange={(e) => setDraft({ ...draft, days: e.target.value })}
+              className={`w-[4.5rem] ${field}`} aria-label="مدة العرض بالأيام"
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#64748B]">
             العدد
             <input
               type="number" min="2" value={draft.goal}
@@ -74,7 +82,7 @@ const GroupOffersSection = ({
               {o.image && <img src={o.image} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{o.title}</span>
-                <span className="text-[11px] text-[#64748B]">{label} · {count}/{goal}</span>
+                <span className="text-[11px] text-[#64748B]">{label} · {count}/{goal}{o.expiresAt ? ` · بينتهي ${new Date(o.expiresAt).toLocaleDateString('ar')}` : ''}</span>
                 <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#D1FAE5]">
                   <span className="block h-full rounded-full bg-[#059669]" style={{ width: `${Math.min(100, (count / goal) * 100)}%` }} />
                 </span>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ref, onValue, push, set, remove } from 'firebase/database';
+import { ref, onValue, push, set, remove, update } from 'firebase/database';
 import { toast, ToastContainer } from 'react-toastify';
 import { database } from '../APIFirebase/firebase';
 import { useClinic } from '../context/ClinicContext';
@@ -20,7 +20,7 @@ const Marketing = () => {
   const [blog, setBlog] = useState([]);
   const [orders, setOrders] = useState([]);
   const [groupOffers, setGroupOffers] = useState([]);
-  const [draft, setDraft] = useState({ title: '', discountType: 'percent', value: 15, goal: 10, image: '' });
+  const [draft, setDraft] = useState({ title: '', discountType: 'percent', value: 15, goal: 10, days: 3, image: '' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -55,13 +55,16 @@ const Marketing = () => {
         acceptsCount: 0,
         image: draft.image || '',
         createdAt: Date.now(),
+        expiresAt: Date.now() + Math.max(1, Number(draft.days) || 3) * 24 * 60 * 60 * 1000,
       };
       await set(node, offer);
+      // فهرس عام حتى يظهر العرض ببانر الرئيسية بالموقع العام
+      await update(ref(database, `public/clinicsIndex/${clinicId}/groupOfferIds`), { [node.key]: true }).catch(() => null);
       // يظهر فورًا بالقائمة والعدد؛ المستمع بيبدّل القائمة بنسخة قاعدة البيانات
       setGroupOffers((rows) => (rows.some((row) => row.id === node.key)
         ? rows
         : [...rows, { id: node.key, ...offer }]));
-      setDraft({ title: '', discountType: 'percent', value: 15, goal: 10, image: '' });
+      setDraft({ title: '', discountType: 'percent', value: 15, goal: 10, days: 3, image: '' });
       toast.success('انعمل العرض، ناطر موافقات');
     } catch {
       toast.error('ما انحفظ العرض، جرّب كمان');
@@ -104,6 +107,7 @@ const Marketing = () => {
           onCopy={copyLink}
           onDelete={async (id) => {
             await remove(ref(database, clinicPath(`groupOffers/${id}`)));
+            await remove(ref(database, `public/clinicsIndex/${clinicId}/groupOfferIds/${id}`)).catch(() => null);
             setGroupOffers((rows) => rows.filter((row) => row.id !== id));
           }}
         />

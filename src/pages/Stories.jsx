@@ -13,6 +13,7 @@ export default function Stories({ embedded = false }) {
   const [stories, setStories] = useState([]);
   const [text, setText] = useState('');
   const [image, setImage] = useState('');
+  const [discount, setDiscount] = useState('');
   useEffect(() => {
     if (!clinicPath) return undefined;
     return onValue(ref(database, clinicPath('stories')), (s) => setStories(
@@ -22,8 +23,13 @@ export default function Stories({ embedded = false }) {
   }, [clinicPath]);
   const add = async () => {
     if (!text.trim() && !image) return toast.error('اكتب نص أو ضيف صورة');
-    await set(push(ref(database, clinicPath('stories'))), { text: text.trim(), image, createdAt: Date.now() });
-    setText(''); setImage(''); toast.success('اننشرت الستوري، بتضل ٢٤ ساعة');
+    const now = Date.now();
+    const discountPercent = Math.min(100, Math.max(0, Number(discount) || 0));
+    await set(push(ref(database, clinicPath('stories'))), {
+      text: text.trim(), image, createdAt: now, expiresAt: now + DAY,
+      ...(discountPercent > 0 ? { discountPercent } : {}),
+    });
+    setText(''); setImage(''); setDiscount(''); toast.success('اننشرت الستوري، بتضل ٢٤ ساعة');
   };
   return (
     <div dir="rtl" className={`${embedded ? '' : 'mx-auto max-w-3xl'} space-y-3 text-[#0F172A]`}>
@@ -40,6 +46,12 @@ export default function Stories({ embedded = false }) {
             className="min-w-0 flex-1 resize-none rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3 py-2.5 text-[13px] outline-none focus:border-[#059669]" />
           <ImageUpload compact value={image} onChange={setImage} label="صورة الستوري" />
         </div>
+        <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-[#475569]">
+          خصم % (اختياري)
+          <input type="number" min="0" max="100" value={discount} onChange={(e) => setDiscount(e.target.value)}
+            placeholder="مثال 30" aria-label="نسبة خصم الستوري"
+            className="w-24 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9] px-3 py-2 text-[13px] outline-none focus:border-[#059669]" />
+        </label>
         <div className="mt-2 flex justify-end">
           <button type="button" onClick={add}
             className="rounded-full bg-[#059669] px-5 py-2 text-[12.5px] font-extrabold text-white transition hover:bg-[#047857]">
@@ -53,7 +65,7 @@ export default function Stories({ embedded = false }) {
                 {s.image
                   ? <img src={s.image} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
                   : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[15px]">💬</span>}
-                <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold">{s.text || 'ستوري صورة'}</p>
+                <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold">{s.text || 'ستوري صورة'}{s.discountPercent ? ` · خصم ${s.discountPercent}%` : ''}</p>
                 <button type="button" onClick={() => remove(ref(database, clinicPath(`stories/${s.id}`)))}
                   className="shrink-0 rounded-full border border-[#FECACA] bg-white px-2.5 py-1 text-[11px] font-bold text-[#B91C1C]">احذف</button>
               </li>
