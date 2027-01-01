@@ -123,9 +123,12 @@ const Settings = () => {
       await update(ref(database, clinicPath('info')), {
         name: profileData.name.trim(),
         phone: profileData.phone.trim(),
-        ownerEmail: profileData.ownerEmail.trim(),
         providerType: profileData.providerType,
         providerGroup: 'health-beauty',
+      });
+      // إيميل المالك خاص: ما بينكتب بـinfo اللي بيقرأه الموقع العام.
+      await update(ref(database, clinicPath('ownerPrivate')), {
+        email: profileData.ownerEmail.trim(),
       });
       setEditingProfile(false);
       toast.success(`تسجلت بيانات ${place}`);

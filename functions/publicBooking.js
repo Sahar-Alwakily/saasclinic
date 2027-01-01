@@ -209,6 +209,7 @@ export const createPublicAppointment = onCall(async (request) => {
   const { error, value } = validatePublicAppointmentInput(request.data);
   if (error) throw new HttpsError('invalid-argument', error);
   const { clinicId } = value;
+  await consumeRateLimit('publicBooking', [clinicId, String(value.phoneNumber || '').replace(/\D/g, '')], 5, 10 * 60 * 1000);
   const { info, settings, schedules, branches, services } = await loadClinicData(clinicId, { requirePublished: true });
   if (!branchAllowed(info, branches, value.branchId)) {
     throw new HttpsError('invalid-argument', 'الفرع غير صالح');
@@ -334,6 +335,7 @@ export const createPublicAppointment = onCall(async (request) => {
 export const resolveManageToken = onCall(async (request) => {
   const clinicId = assertClinicId(request.data?.clinicId);
   const token = assertToken(request.data?.token);
+  await consumeRateLimit('manageToken', [clinicId, token], 30, 10 * 60 * 1000);
   return managedView(clinicId, token);
 });
 
@@ -341,6 +343,7 @@ export const resolveManageToken = onCall(async (request) => {
 export const manageAppointmentAction = onCall(async (request) => {
   const clinicId = assertClinicId(request.data?.clinicId);
   const token = assertToken(request.data?.token);
+  await consumeRateLimit('manageAction', [clinicId, token], 30, 10 * 60 * 1000);
   const action = cleanText(request.data?.action, 24);
   const { aptId, apt } = await resolveManagedAppointment(clinicId, token);
   if (!BOOKABLE_STATUSES.includes(apt.status)) {
@@ -434,6 +437,7 @@ export const manageAppointmentAction = onCall(async (request) => {
 export const getWaitlistOffer = onCall(async (request) => {
   const clinicId = assertClinicId(request.data?.clinicId);
   const token = assertToken(request.data?.token);
+  await consumeRateLimit('waitlistOffer', [clinicId, token], 30, 10 * 60 * 1000);
   const [offerSnap, infoSnap, settingsSnap] = await Promise.all([
     db().ref(`clinics/${clinicId}/waitlistOffers/${token}`).get(),
     db().ref(`clinics/${clinicId}/info`).get(),
@@ -453,6 +457,7 @@ export const getWaitlistOffer = onCall(async (request) => {
 export const acceptWaitlistOffer = onCall(async (request) => {
   const clinicId = assertClinicId(request.data?.clinicId);
   const token = assertToken(request.data?.token);
+  await consumeRateLimit('waitlistAccept', [clinicId, token], 10, 10 * 60 * 1000);
   const offerRef = db().ref(`clinics/${clinicId}/waitlistOffers/${token}`);
   const offerSnap = await offerRef.get();
   if (!offerSnap.exists()) throw new HttpsError('not-found', 'العرض غير موجود');

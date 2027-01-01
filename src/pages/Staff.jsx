@@ -69,8 +69,8 @@ const Staff = () => {
     if (!form.name || !form.email || !form.password || !form.branch) {
       return toast.error('عبّي كل الخانات');
     }
-    if (form.password.length < 6) {
-      return toast.error('كلمة السر 6 أحرف عالأقل');
+    if (form.password.length < 8) {
+      return toast.error('كلمة السر 8 أحرف عالأقل');
     }
 
     if (!isSupport && !withinUserLimit(clinicInfo, userCount, planConfig)) {
@@ -245,7 +245,7 @@ const Staff = () => {
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     required
-                    placeholder="6 أحرف عالأقل"
+                    placeholder="8 أحرف عالأقل"
                     autoComplete="new-password"
                     className={`${field} mt-1 pe-10`}
                     dir="ltr"

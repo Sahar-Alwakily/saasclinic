@@ -36,6 +36,8 @@ export function openReportPdf({ title, clinicName, html }) {
   const doc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${CSS}</style></head><body><h1>${esc(title)}</h1><p class="muted">${esc(clinicName || 'العيادة')} · ${esc(new Date().toLocaleString('ar'))}</p>${html}</body></html>`;
   const frame = document.createElement('iframe');
   frame.setAttribute('title', title);
+  // بدون سكربتات: التقرير HTML ثابت والطباعة بس بدها allow-modals.
+  frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
   document.body.appendChild(frame);
   const win = frame.contentWindow;
@@ -110,8 +112,10 @@ export function filesReportHtml(files) {
       ? c.stamps.map((s) => {
         const when = s.recordedAt ? new Date(s.recordedAt).toLocaleString('ar') : '—';
         const services = s.services.map((svc) => esc(svc.zones ? `${svc.title} (${svc.zones})` : svc.title)).join('، ');
-        const sig = String(s.signature || '').startsWith('data:image')
-          ? `<img class="sig" alt="توقيع" src="${s.signature}" />`
+        const sigRaw = String(s.signature || '');
+        const sigOk = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(sigRaw);
+        const sig = sigOk
+          ? `<img class="sig" alt="توقيع" src="${esc(sigRaw)}" />`
           : '<span class="muted">بدون توقيع</span>';
         return `<div><p><strong>${esc(when)}</strong> · ${esc(s.recordedBy || '—')}</p><p>${services}</p>${s.note ? `<p>${esc(s.note)}</p>` : ''}${sig}</div>`;
       }).join('<hr />')

@@ -37,7 +37,19 @@ export const setClinicPlan = onCall(async (request) => {
     patch.trialStartedAt = now;
     patch.trialEndsAt = now + TRIAL_DAYS * 24 * 60 * 60 * 1000;
   }
-  await infoRef.update(patch);
+  await db().ref(`clinics/${clinicId}/private`).update(patch);
+  // تنظيف الحقول الحساسة القديمة من info العام + مزامنة meta.
+  await db().ref('/').update({
+    [`clinics/${clinicId}/info/plan`]: null,
+    [`clinics/${clinicId}/info/trialStartedAt`]: null,
+    [`clinics/${clinicId}/info/trialEndsAt`]: null,
+    [`clinics/${clinicId}/info/subscriptionStatus`]: null,
+    [`clinics/${clinicId}/info/paymentStatus`]: null,
+    [`meta/clinics/${clinicId}/plan`]: patch.plan,
+    [`meta/clinics/${clinicId}/subscriptionStatus`]: patch.subscriptionStatus,
+    ...(patch.trialStartedAt ? { [`meta/clinics/${clinicId}/trialStartedAt`]: patch.trialStartedAt } : {}),
+    ...(patch.trialEndsAt ? { [`meta/clinics/${clinicId}/trialEndsAt`]: patch.trialEndsAt } : {}),
+  });
   const auditKey = db().ref(`clinics/${clinicId}/adminAudit`).push().key;
   await db().ref('/').update({
     [`clinics/${clinicId}/adminAudit/${auditKey}`]: {

@@ -100,8 +100,12 @@ export const startSupportSession = onCall(async (request) => {
     lastStartedAt: now,
   };
   const clinicAuditKey = db().ref(`clinics/${session.clinicId}/adminAudit`).push().key;
+  // مسارات ورقية بس: كتابة patch كعقدة كاملة كانت بتمسح الجلسة
+  // (clinicId/adminUid/expiresAt) عند بدئها.
   await db().ref('/').update({
-    [`platform/supportSessions/${token}`]: patch,
+    [`platform/supportSessions/${token}/status`]: patch.status,
+    [`platform/supportSessions/${token}/startedAt`]: patch.startedAt,
+    [`platform/supportSessions/${token}/lastStartedAt`]: patch.lastStartedAt,
     [`platform/auditLog/session_${token}_start_${now}`]: {
       type: 'impersonate_start',
       title: `بدأت جلسة دعم على ${session.clinicName || session.clinicId}`,
@@ -157,7 +161,8 @@ export const endSupportSession = onCall(async (request) => {
 
   const now = Date.now();
   await db().ref('/').update({
-    [`platform/supportSessions/${token}`]: { status: 'ended', endedAt: now },
+    [`platform/supportSessions/${token}/status`]: 'ended',
+    [`platform/supportSessions/${token}/endedAt`]: now,
     [`platform/auditLog/session_${token}_end_${now}`]: {
       type: 'impersonate_end',
       title: 'إنهاء جلسة دعم',

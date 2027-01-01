@@ -19,8 +19,8 @@ const PROVIDER_TYPES = [
 ];
 
 function assertPassword(password) {
-  if (String(password || '').length < 6) {
-    throw new HttpsError('invalid-argument', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+  if (String(password || '').length < 8) {
+    throw new HttpsError('invalid-argument', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل');
   }
 }
 
@@ -53,7 +53,12 @@ async function rollbackNewUser(uid, clinicId) {
  */
 // التسجيل بينادى من المتصفح قبل ما يكون في حساب، فالـCORS والوصول العام صريحين
 // حتى الـpreflight ما يوقف إذا تغيّرت إعدادات المشروع الافتراضية.
-export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (request) => {
+export const registerClinic = onCall({
+  cors: true,
+  invoker: 'public',
+  // App Check اختياري: بيشتغل بس لما سحر تفعّله بالكونسول وتحط المتغير.
+  enforceAppCheck: process.env.APP_CHECK_ENFORCE === '1',
+}, async (request) => {
   const data = request.data || {};
   const email = cleanText(data.email, 160).toLowerCase();
   const password = String(data.password || '');
@@ -90,18 +95,12 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
     providerType,
     providerGroup: 'health-beauty',
     ownerName,
-    ownerEmail: email,
     phone,
-    plan: 'trial',
     createdAt: now,
-    trialStartedAt: now,
-    trialEndsAt,
     isActive: true,
     storeTheme: 'beauty',
     // الموقع بيبدأ مو منشور للعيادات الجديدة بس؛ القديمة بدون هالحقل بتضل منشورة
     websitePublished: false,
-    subscriptionStatus: 'trial',
-    paymentStatus: 'none',
     sections: createDefaultSections(),
     ...(location ? { location } : {}),
   };
@@ -138,6 +137,15 @@ export const registerClinic = onCall({ cors: true, invoker: 'public' }, async (r
         lastActivityAt: now,
       },
       [`clinics/${clinicId}/info`]: clinicInfo,
+      // الباقة/التجربة برا info العام: info بينقرأ من الموقع العام كعقدة وحدة.
+      [`clinics/${clinicId}/private`]: {
+        plan: 'trial',
+        trialStartedAt: now,
+        trialEndsAt,
+        subscriptionStatus: 'trial',
+        paymentStatus: 'none',
+      },
+      [`clinics/${clinicId}/ownerPrivate`]: { email },
       [`clinics/${clinicId}/users/${uid}`]: {
         email,
         name: ownerName,
@@ -183,13 +191,14 @@ export const createStaffUser = onCall(async (request) => {
   if (!isValidEmail(email)) throw new HttpsError('invalid-argument', 'البريد الإلكتروني غير صالح');
   assertPassword(password);
 
-  const [usersSnap, configSnap, infoSnap] = await Promise.all([
+  const [usersSnap, configSnap, infoSnap, privateSnap] = await Promise.all([
     db().ref(`clinics/${clinicId}/users`).get(),
     db().ref(`platform/planConfig`).get(),
     db().ref(`clinics/${clinicId}/info`).get(),
+    db().ref(`clinics/${clinicId}/private`).get(),
   ]);
   const currentUsers = usersSnap.val() || {};
-  const info = infoSnap.val() || {};
+  const info = { ...(infoSnap.val() || {}), ...(privateSnap.val() || {}) };
   const planId = cleanText(info.plan, 40) || 'trial';
   if (meta.role !== 'support' && planId === 'trial' && info.trialEndsAt && Date.now() > Number(info.trialEndsAt)) {
     throw new HttpsError('failed-precondition', 'انتهت فترة التجربة. يلزم ترقية الباقة');

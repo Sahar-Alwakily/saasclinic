@@ -26,7 +26,7 @@ export default function ImageUpload({ label, value, onChange, round = false, com
   if (compact) {
     return (
       <div className="shrink-0">
-        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pick} />
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" onChange={pick} />
         <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} title={label || 'ارفع صورة'}
           className="relative block h-14 w-14 overflow-hidden rounded-2xl border border-dashed border-[#A7F3D0] bg-[#F0FDF9] text-[#059669] transition hover:border-[#059669] disabled:opacity-60">
           {value ? <img src={value} alt="" className="h-full w-full object-cover" />
@@ -50,7 +50,7 @@ export default function ImageUpload({ label, value, onChange, round = false, com
             : <div className="w-full h-full flex items-center justify-center text-[#c0c5cc]"><FaImage /></div>}
         </div>
         <div className="flex-1 min-w-0 space-y-1.5">
-          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pick} />
+          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" onChange={pick} />
           <button
             type="button"
             disabled={busy}

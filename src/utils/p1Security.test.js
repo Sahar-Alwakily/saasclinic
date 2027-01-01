@@ -19,7 +19,7 @@ describe('P1 rules hardening', () => {
     ['products', 'blog', 'branches', 'users', 'marketingSettings', 'supportRequests'].forEach((key) => {
       expect(cid[key]['.write']).toContain("child('role').val() === 'admin'");
     });
-    expect(cid.services['.write']).not.toContain("child('role')");
+    expect(cid.services['.write']).toContain("child('role').val() === 'admin'");
     expect(cid.appointments.$aid['.write']).not.toContain("child('role')");
   });
 
@@ -31,10 +31,10 @@ describe('P1 rules hardening', () => {
 
   it('allows clinic members to read the group-offers list, not only one offer', () => {
     // بدون قراءة على مستوى القائمة، إنشاء العرض بينجح بس القائمة والعدد بيضلوا صفر
-    expect(cid.groupOffers['.read']).toContain("child('clinicId').val() === $cid");
+    expect(cid.groupOffers['.read']).toContain("child('role').val() === 'admin'");
     // registrants (names/phones) are owner/staff/super-admin only; public sees the count
     expect(cid.groupOffers.$oid['.read']).toBeUndefined();
-    expect(cid.groupOffers.$oid.accepts['.read']).toContain("child('clinicId').val() === $cid");
+    expect(cid.groupOffers.$oid.accepts['.read']).toContain("child('role').val() === 'admin'");
     expect(cid.groupOffers.$oid.acceptsCount['.read']).toBe(true);
     expect(cid.groupOffers.$oid.acceptsCount['.write']).toBe(false);
   });

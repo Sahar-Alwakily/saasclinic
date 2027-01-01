@@ -15,6 +15,20 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+// App Check اختياري ومجاني (reCAPTCHA v3): بيشتغل بس لما ينحط مفتاح الموقع
+// بمتغيرات الواجهة بعد تسجيله بكونسول Firebase. بدونه التسجيل بيضل شغال.
+const appCheckSiteKey = String(import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY || '').trim();
+if (appCheckSiteKey) {
+  import('firebase/app-check')
+    .then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(appCheckSiteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    })
+    .catch(() => {});
+}
+
 export const auth = getAuth(app);
 export const database = getDatabase(app);
 // لما VITE_API_BASE_URL موجود، الدوال بتشتغل على سيرفر Render تبعنا (بدون Blaze)

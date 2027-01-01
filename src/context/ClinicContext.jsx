@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { ref, onValue } from 'firebase/database';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ref, onValue, update } from 'firebase/database';
 import { database } from '../APIFirebase/firebase';
 import { useAuth } from './AuthContext';
 import { mergePlan, hasCap as planHasCap, isTrialExpired } from '../config/plans';
@@ -9,7 +9,18 @@ const ClinicContext = createContext(null);
 
 export const ClinicProvider = ({ children }) => {
   const { userMeta, loading: authLoading } = useAuth();
-  const [clinicInfo, setClinicInfo] = useState(null);
+  const [publicInfo, setPublicInfo] = useState(null);
+  const [privateInfo, setPrivateInfo] = useState(null);
+  const [ownerInfo, setOwnerInfo] = useState(null);
+  const migratedRef = useRef('');
+  const clinicInfo = useMemo(() => {
+    if (!publicInfo && !privateInfo) return null;
+    return {
+      ...(publicInfo || {}),
+      ...(privateInfo || {}),
+      ...(ownerInfo?.email ? { ownerEmail: ownerInfo.email } : {}),
+    };
+  }, [publicInfo, privateInfo, ownerInfo]);
   const [loadingClinic, setLoadingClinic] = useState(true);
   const [planConfig, setPlanConfig] = useState(null);
   const [templates, setTemplates] = useState(null);
@@ -23,25 +34,56 @@ export const ClinicProvider = ({ children }) => {
       return undefined;
     }
     if (!clinicId) {
-      setClinicInfo(null);
+      setPublicInfo(null);
+      setPrivateInfo(null);
+      setOwnerInfo(null);
       setLoadingClinic(false);
       return undefined;
     }
 
     setLoadingClinic(true);
-    const unsub = onValue(
-      ref(database, `clinics/${clinicId}/info`),
-      (snap) => {
-        setClinicInfo(snap.val());
-        setLoadingClinic(false);
-      },
-      () => {
-        setClinicInfo(null);
-        setLoadingClinic(false);
-      },
-    );
-    return () => unsub();
+    const unsubs = [
+      onValue(
+        ref(database, `clinics/${clinicId}/info`),
+        (snap) => {
+          setPublicInfo(snap.val());
+          setLoadingClinic(false);
+        },
+        () => {
+          setPublicInfo(null);
+          setLoadingClinic(false);
+        },
+      ),
+      // الباقة/التجربة بعقدة خاصة بالطاقم، وإيميل المالك بعقدة أدمن بس؛
+      // info العام ما عاد يحملهن (الموقع العام بيقرأ info كاملة).
+      onValue(ref(database, `clinics/${clinicId}/private`), (snap) => setPrivateInfo(snap.val()), () => setPrivateInfo(null)),
+      onValue(ref(database, `clinics/${clinicId}/ownerPrivate`), (snap) => setOwnerInfo(snap.val()), () => setOwnerInfo(null)),
+    ];
+    return () => unsubs.forEach((u) => u());
   }, [clinicId, authLoading]);
+
+  // نقل مرة وحدة للحقول الحساسة القديمة من info العام للعقد الخاصة،
+  // بس لما الأدمن فاتح (القواعد بتسمح بالنسخ المطابق وبالحذف، مو باختراع باقة).
+  useEffect(() => {
+    if (!clinicId || !publicInfo || (userRole !== 'admin' && userRole !== 'support')) return;
+    const legacy = {};
+    ['plan', 'trialStartedAt', 'trialEndsAt', 'subscriptionStatus', 'paymentStatus']
+      .forEach((k) => { if (publicInfo[k] !== undefined) legacy[k] = publicInfo[k]; });
+    const legacyEmail = publicInfo.ownerEmail;
+    if (!Object.keys(legacy).length && !legacyEmail) return;
+    if (migratedRef.current === clinicId) return;
+    migratedRef.current = clinicId;
+    const patch = {};
+    Object.entries(legacy).forEach(([k, v]) => {
+      if (!privateInfo || privateInfo[k] === undefined) patch[`clinics/${clinicId}/private/${k}`] = v;
+      patch[`clinics/${clinicId}/info/${k}`] = null;
+    });
+    if (legacyEmail) {
+      if (!ownerInfo?.email) patch[`clinics/${clinicId}/ownerPrivate/email`] = legacyEmail;
+      patch[`clinics/${clinicId}/info/ownerEmail`] = null;
+    }
+    update(ref(database), patch).catch(() => { migratedRef.current = ''; });
+  }, [clinicId, publicInfo, privateInfo, ownerInfo, userRole]);
 
   useEffect(() => {
     const u1 = onValue(ref(database, 'platform/planConfig'), (snap) => setPlanConfig(snap.val()));

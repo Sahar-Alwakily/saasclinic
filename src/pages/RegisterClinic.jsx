@@ -35,7 +35,7 @@ const RegisterClinic = () => {
     e.preventDefault();
     setError('');
 
-    if (form.password.length < 6) return setError(t('register.shortPass'));
+    if (form.password.length < 8) return setError(t('register.shortPass'));
     if (!form.clinicName.trim() || !form.ownerName.trim()) return setError(t('register.required'));
 
     setLoading(true);

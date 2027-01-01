@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getDatabase, ServerValue } from 'firebase-admin/database';
+import { getDatabase } from 'firebase-admin/database';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 const db = () => getDatabase();
@@ -45,6 +45,14 @@ async function consumeRateLimit(clinicId, offerId, phone) {
   });
 }
 
+function offerClosedReason(offer, now) {
+  if (!offer) return 'not-found';
+  if (offer.active === false || offer.status === 'closed') return 'closed';
+  const expiresAt = Number(offer.expiresAt) || (offer.expiresAt ? Date.parse(offer.expiresAt) : 0);
+  if (expiresAt && expiresAt <= now) return 'expired';
+  return '';
+}
+
 /** Public acceptance endpoint with validation, dedupe and rate limiting. */
 export const acceptGroupOffer = onCall(async (request) => {
   const clinicId = assertId(request.data?.clinicId, 'العيادة');
@@ -54,32 +62,36 @@ export const acceptGroupOffer = onCall(async (request) => {
   const offerRef = db().ref(`clinics/${clinicId}/groupOffers/${offerId}`);
   const snap = await offerRef.get();
   if (!snap.exists()) throw new HttpsError('not-found', 'العرض غير موجود');
-  const offer = snap.val() || {};
-  if (offer.active === false || offer.status === 'closed') {
-    throw new HttpsError('failed-precondition', 'العرض غير متاح');
-  }
-  const goal = Number(offer.goal) || 10;
-  const accepts = offer.accepts || {};
-  const existingCount = Object.keys(accepts).length;
-  if (existingCount >= goal) {
-    throw new HttpsError('failed-precondition', 'اكتمل العدد');
-  }
-  if (accepts[cleanPhone]) {
-    throw new HttpsError('already-exists', 'هذا الرقم سجّل موافقته من قبل');
-  }
 
   await consumeRateLimit(clinicId, offerId, cleanPhone);
-  const result = await offerRef.child(`accepts/${cleanPhone}`).transaction((current) => {
-    if (current) return; // abort: already registered
-    return { name: cleanName, phone: cleanPhone, at: ServerValue.timestamp };
+
+  // فحص الانتهاء والسقف والتكرار والإضافة والعدّاد كلها داخل معاملة وحدة
+  // على عقدة العرض، حتى تسجيلين بنفس اللحظة ما يتجاوزوا السقف.
+  const now = Date.now();
+  let reason = '';
+  const result = await offerRef.transaction((offer) => {
+    reason = '';
+    if (!offer) { reason = 'not-found'; return undefined; }
+    const closed = offerClosedReason(offer, now);
+    if (closed) { reason = closed; return undefined; }
+    const accepts = offer.accepts || {};
+    if (accepts[cleanPhone]) { reason = 'already'; return undefined; }
+    const goal = Number(offer.goal) || 10;
+    const count = Object.keys(accepts).length;
+    if (count >= goal) { reason = 'full'; return undefined; }
+    return {
+      ...offer,
+      accepts: { ...accepts, [cleanPhone]: { name: cleanName, phone: cleanPhone, at: now } },
+      acceptsCount: count + 1,
+    };
   });
+
   if (!result.committed) {
-    throw new HttpsError('already-exists', 'هذا الرقم سجّل موافقته من قبل');
+    if (reason === 'already') throw new HttpsError('already-exists', 'هذا الرقم سجّل موافقته من قبل');
+    if (reason === 'full') throw new HttpsError('failed-precondition', 'اكتمل العدد');
+    if (reason === 'expired') throw new HttpsError('failed-precondition', 'انتهى العرض');
+    if (reason === 'not-found') throw new HttpsError('not-found', 'العرض غير موجود');
+    throw new HttpsError('failed-precondition', 'العرض غير متاح');
   }
-  // accepts (names/phones) is owner-only in the rules; the public sees only
-  // this counter. Backfills from the real list when the counter is missing.
-  const countResult = await offerRef.child('acceptsCount').transaction((current) => (
-    current == null ? existingCount + 1 : Number(current) + 1
-  ));
-  return { ok: true, key: cleanPhone, count: countResult.snapshot.val() };
+  return { ok: true, key: cleanPhone, count: result.snapshot.val()?.acceptsCount };
 });
