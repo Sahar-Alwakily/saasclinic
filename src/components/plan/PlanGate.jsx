@@ -14,7 +14,7 @@ export function UpgradePanel({ cap }) {
         متاحة من باقة <b>{need.name}</b>
         {need.price ? ` (${need.price.toLocaleString('ar')} ${need.currency}/شهر)` : ''}.
       </p>
-      <Link to="/billing" className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-[#172B3A] text-white font-bold">اختيار الباقة</Link>
+      <Link to="/support" className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-[#172B3A] text-white font-bold">اطلب ترقية الباقة</Link>
     </div>
   );
 }

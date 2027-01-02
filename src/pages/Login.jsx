@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../APIFirebase/firebase';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -27,6 +27,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
   const arabic = lang === 'ar';
 
   useEffect(() => {
@@ -42,6 +44,39 @@ const Login = () => {
     setLoading(false);
     if (!userMeta) setError(t('login.noClinic'));
   }, [authLoading, user, userMeta, navigate, t, next]);
+
+  const handleForgot = async () => {
+    const target = email.trim();
+    setError('');
+    setResetMsg('');
+    if (!target) {
+      setError(arabic ? 'اكتب إيميلك بالأول، وبعدها اضغط «نسيت كلمة السر».' : 'Enter your email first, then tap "Forgot password".');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, target);
+      setResetMsg(arabic
+        ? 'بعتنا رابط تغيير كلمة السر على إيميلك. افتح الرابط واكتب كلمة سر جديدة، وشيّك مجلد السبام إذا ما وصل.'
+        : 'We sent a password reset link to your email. Open it to set a new password, and check spam if it does not arrive.');
+    } catch (err) {
+      const code = err?.code || '';
+      if (code === 'auth/user-not-found') {
+        // ما منكشف إذا الإيميل مسجل أو لا
+        setResetMsg(arabic
+          ? 'إذا هالإيميل مسجل عندنا، بيوصلك رابط تغيير كلمة السر. شيّك البريد والسبام.'
+          : 'If this email is registered, a password reset link is on its way. Check your inbox and spam.');
+      } else if (code === 'auth/invalid-email') {
+        setError(arabic ? 'هالإيميل مو مكتوب صح. تأكد منه وجرّب مرة ثانية.' : 'That email looks invalid. Check it and try again.');
+      } else if (code === 'auth/too-many-requests') {
+        setError(arabic ? 'طلبت الرابط كم مرة. استنى شوي وجرّب مرة ثانية.' : 'Too many requests. Wait a bit and try again.');
+      } else {
+        setError(arabic ? 'ما قدرنا نبعت الرابط هسا. تأكد من النت وجرّب مرة ثانية.' : 'Could not send the link right now. Check your connection and try again.');
+      }
+    } finally {
+      setResetBusy(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,7 +122,7 @@ const Login = () => {
               {arabic ? 'مساحة عمل موحّدة تجمع المواعيد المجدولة، زباين بدون موعد لملء الأوقات الفاضية، وزباين غابوا مع ملفاتهن.' : t('login.lead')}
             </p>
             <div className="grid grid-cols-3 gap-3.5">
-              <Feature icon="calendar_month" title={arabic ? 'إدارة المواعيد' : 'Schedule'} body={arabic ? 'جدولة الغرف وتأكيد العربون' : 'Rooms and deposits'} />
+              <Feature icon="calendar_month" title={arabic ? 'إدارة المواعيد' : 'Schedule'} body={arabic ? 'جدولة المواعيد والغرف' : 'Rooms and schedule'} />
               <Feature icon="auto_awesome" title={arabic ? 'استرجاع ذكي' : 'Win-back'} body={arabic ? 'إعادة المريضات المنقطعات' : 'Bring clients back'} gold />
               <Feature icon="clinical_notes" title={arabic ? 'ملفات الزباين' : 'Chart'} body={arabic ? 'توثيق الجرعات والإقرارات' : 'Doses and consent'} />
             </div>
@@ -126,6 +161,7 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EAE6DF] shadow-[0_25px_60px_-20px_rgba(22,29,38,0.09)] space-y-5">
               {error && <div className="bg-[#FDF2F0] text-[#B83A2E] text-sm p-3 rounded-xl" role="alert">{error}</div>}
+              {resetMsg && <div className="bg-[#ECFDF5] text-[#047857] text-sm p-3 rounded-xl" role="status">{resetMsg}</div>}
               <label className="block space-y-1.5">
                 <span className="block text-xs font-semibold text-[#161D26]">{arabic ? 'البريد الإلكتروني المهني' : t('login.email')}</span>
                 <span className="relative block">
@@ -143,6 +179,11 @@ const Login = () => {
                   </button>
                 </span>
               </label>
+              <div className="-mt-2 text-start">
+                <button type="button" onClick={handleForgot} disabled={resetBusy} className="text-xs font-bold text-[#1F5C4D] underline disabled:opacity-60">
+                  {resetBusy ? (arabic ? 'عم نبعت الرابط…' : 'Sending link…') : (arabic ? 'نسيت كلمة السر؟' : 'Forgot password?')}
+                </button>
+              </div>
               <button type="submit" disabled={loading || authLoading} className="w-full py-3 rounded-xl bg-[#1F5C4D] hover:bg-[#164439] text-white text-sm font-bold disabled:opacity-60 inline-flex items-center justify-center gap-2">
                 <span>{loading || (user && authLoading) ? t('login.opening') : (arabic ? 'دخول مساحة العمل' : t('login.submit'))}</span>
                 <Icon name="arrow_back" className="!text-base" />

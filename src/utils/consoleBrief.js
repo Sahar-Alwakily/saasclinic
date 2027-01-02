@@ -18,7 +18,7 @@ export const CONSOLE_PAGES = [
   { path: '/services', label: 'الخدمات', about: 'جلسات العيادة: الاسم والمدة والمختص' },
   { path: '/products', label: 'المنتجات', about: 'كتالوج المتجر وطلبيات الزباين', feature: 'products' },
   { path: '/website', label: 'موقع العيادة', about: 'معلومات الصفحة والمقالات وإظهارها أو إخفاؤها' },
-  { path: '/assistant', label: 'مساعدة ذكية', about: 'محادثات الزباين عالواتساب', cap: 'assistant' },
+  { path: '/assistant', label: 'مساعدة ذكية', about: 'اسأل بصوتك أو بالكتابة عن محلك', cap: 'assistant' },
   { path: '/winback', label: 'زباين غابوا', about: 'حملات الرجوع وأكثر رسائل بالشهر', cap: 'winback' },
   { path: '/marketing', label: 'عروض للزباين', about: 'حملات وعروض', cap: 'marketing' },
   { path: '/website?tab=blog', label: 'المقالات', about: 'مقالات الموقع وإظهارها أو إخفاؤها' },
@@ -26,7 +26,6 @@ export const CONSOLE_PAGES = [
       { path: '/reports', label: 'التقارير', about: 'حضور وحجوزات من السجل' },
   { path: '/staff', label: 'الموظفين', about: 'حسابات الفريق' },
   { path: '/branches', label: 'الفروع والجداول', about: 'الفروع وساعات الدوام' },
-  { path: '/billing', label: 'المدفوعات', about: 'الاشتراك وتفعيل الباقة' },
   { path: '/stories', label: 'ستوري المحل', about: 'نشر ستوري بتضل 24 ساعة' },
   { path: '/orders', label: 'الطلبيات', about: 'طلبيات المنتجات وحالتها' },
   { path: '/team', label: 'الفريق والفروع', about: 'الفريق والفروع مع بعض' },
@@ -413,7 +412,7 @@ export function spokenLocal(brief, question = '', history = []) {
           : '1) اليوم ما في وقت فاضي محسوب؛ الزباين الجدد بينحجزوا من رابط الصفحة العامة.',
       hasPage(brief, '/winback')
         ? '2) زباين غابوا: بلا زيارة 90 يوم — هدول رجوع مش زباين جداد.'
-        : '2) زباين غابوا مقفلة على الباقة — بتفتح من الفوترة.',
+        : '2) زباين غابوا مقفلة على الباقة — اطلب ترقيتها من طلبات المنصة.',
       site.url
         ? `3) رابط الحجز العام: ${site.url}${missing.length ? ` — ناقص بالصفحة: ${missing.join('، ')}.` : ' — كمّل الواتساب والوصف إذا ناقصين حتى يسهل الحجز.'}`
         : '3) افتح موقع العيادة وقدّم طلب تصميم حتى يصير رابط الحجز جاهز.',
@@ -490,7 +489,7 @@ export function spokenLocal(brief, question = '', history = []) {
   }
   if (kind === 'winback') {
     bits.push(hasPage(brief, '/winback') ? 'زباين غابوا للي انقطعوا 90 يوم.' : 'زباين غابوا مقفلة على الباقة.');
-    links.push({ path: hasPage(brief, '/winback') ? '/winback' : '/billing', label: hasPage(brief, '/winback') ? 'الاسترجاع' : 'الباقات' });
+    links.push({ path: hasPage(brief, '/winback') ? '/winback' : '/support', label: hasPage(brief, '/winback') ? 'الاسترجاع' : 'طلبات المنصة' });
   }
   if (kind === 'site') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);
@@ -563,7 +562,7 @@ export function localConsoleAnswer(question, brief) {
     if (t.noshowToday.length) lines.push(`غياب اليوم ${t.noshowToday.length}`);
     links.push({ path: '/appointments', label: 'حضور' });
   } else if (kind === 'winback') {
-    if (!hasPage(brief, '/winback')) { lines.push('زباين غابوا مقفلة على الباقة'); links.push({ path: '/billing', label: 'باقات' }); }
+    if (!hasPage(brief, '/winback')) { lines.push('زباين غابوا مقفلة على الباقة'); links.push({ path: '/support', label: 'طلبات المنصة' }); }
     else { lines.push('انقطاع 90 يوماً → استرجاع'); links.push({ path: '/winback', label: 'استرجاع' }); }
   } else if (kind === 'site') {
     const missing = (site.checks || []).filter((c) => !c.ok).map((c) => c.label);

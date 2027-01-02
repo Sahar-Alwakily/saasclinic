@@ -42,7 +42,7 @@ const PLACES = [
   { keys: ['التقارير', 'تقرير'], path: '/reports', label: 'التقارير', trail: 'التقارير', note: 'من مجموعة الإعدادات بالقائمة.' },
   { keys: ['الموظفين', 'الموظفات', 'الفريق'], path: '/staff', label: 'الموظفين', trail: 'الفريق والفروع ← الموظفين', note: '' },
   { keys: ['الفروع'], path: '/branches', label: 'الفروع', trail: 'الفريق والفروع ← الفروع والجداول', note: '' },
-  { keys: ['الاشتراك', 'المدفوعات', 'الباقه'], path: '/billing', label: 'المدفوعات', trail: 'المدفوعات', note: '' },
+  { keys: ['الاشتراك', 'المدفوعات', 'الباقه'], path: '/support', label: 'طلبات المنصة', trail: 'طلبات المنصة', note: 'المدفوعات مقفلة حاليًا؛ ترقية الباقة بطلب من هون.' },
   { keys: ['جيميناي', 'التكاملات', 'حسابات التواصل'], path: '/settings?tab=integrations', label: 'حسابات التواصل', trail: 'الإعدادات ← حسابات التواصل', note: '' },
   { keys: ['زباين غابوا', 'زبونات غابوا', 'غابوا', 'استرجاع العميلات', 'استرجاع الزبونات', 'استرجاع الزباين'], path: '/winback', label: 'زباين غابوا', trail: 'زباين غابوا', note: '' },
   { keys: ['موقع العياده', 'صفحه الحجز'], path: '/website', label: 'الموقع', trail: 'موقع العيادة ← معلومات الموقع', note: '' },
@@ -254,7 +254,7 @@ export function answerOwner(brief, question) {
     const answer = [place.trail, place.note].filter(Boolean).join('\n');
     return {
       answer: open ? answer : `${answer}\nالقسم مقفل على هاي الباقة.`,
-      links: [{ path: open ? place.path : '/billing', label: open ? place.label : 'الباقات' }],
+      links: [{ path: open ? place.path : '/support', label: open ? place.label : 'طلبات المنصة' }],
     };
   }
 

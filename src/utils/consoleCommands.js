@@ -484,16 +484,17 @@ function setupReply(brief, question) {
   if (unpublished) links.push({ path: '/website', label: 'انشر موقعك' });
   if (!missing.length && !unpublished) {
     return {
-      answer: `محلك جاهز ✅ خلصت ${setup.doneCount} من ${setup.total} خطوات تجهيز، وما ناقصك شي. فتحتلك الرئيسية.`,
+      answer: `محلك جاهز ✅ خلصت ${setup.doneCount} من ${setup.total} خطوات تجهيز، وما ناقصك شي.`,
       links,
       navigate: '/dashboard',
+      setupReply: true,
     };
   }
   const lines = [`خلصت ${setup.doneCount} من ${setup.total}. ناقصك:`];
   missing.forEach((x) => lines.push(`• ${x.label}${x.hint ? ` — ${x.hint}` : ''}`));
   if (unpublished) lines.push('• نشر موقعك — موقعك مخفي عن الزباين هسا');
-  lines.push('فتحتلك قائمة التجهيز بالرئيسية، كمّل من هناك خطوة خطوة.');
-  return { answer: lines.join('\n'), links, navigate: '/dashboard' };
+  lines.push('قائمة التجهيز بالرئيسية، كمّل من هناك خطوة خطوة.');
+  return { answer: lines.join('\n'), links, navigate: '/dashboard', setupReply: true };
 }
 
 export function planConsoleCommand(brief, question = '', history = []) {

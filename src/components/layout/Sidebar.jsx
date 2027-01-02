@@ -2,10 +2,9 @@ import React from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FaChartPie, FaCalendarAlt, FaUsers, FaSpa, FaRobot, FaPaperPlane, FaGlobe,
-  FaBullhorn, FaChartBar, FaUserTie, FaCreditCard, FaCog, FaSignOutAlt, FaTimes, FaClipboardList,
+  FaBullhorn, FaChartBar, FaUserTie, FaCog, FaSignOutAlt, FaTimes, FaClipboardList,
   FaBoxOpen, FaLock,
 } from 'react-icons/fa';
-import { BILLING_LOCKED } from '../../config/lockedPages';
 import { useClinic } from '../../context/ClinicContext';
 import { useAuth } from '../../context/AuthContext';
 import { useShellNav } from './shellNav';
@@ -90,7 +89,6 @@ const NAV = [
       { to: '/branches', label: 'الفروع' },
     ],
   },
-  { to: '/billing', label: 'المدفوعات', icon: FaCreditCard, admin: true, locked: BILLING_LOCKED },
   { to: '/support', label: 'طلبات المنصة', icon: FaClipboardList, admin: true },
   {
     to: '/settings',

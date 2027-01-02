@@ -16,19 +16,19 @@ const PLAN_COPY = {
       'إدارة المواعيد والخدمات والتقويم الطبي',
       'ملفات الزباين الأساسية وتوثيق الزيارات',
       'صفحة حجز عامة متجاوبة للعيادة',
-      'تقارير الحضور والغياب والإيراد المباشر',
+      'تقارير الحضور والغياب',
     ],
     footnote: 'حسابان (طبيبة + مساعدة) • فرع واحد',
   },
   pro: {
     badge: 'شامل المزايا الذكية',
-    lead: 'للعيادات التي تسعى لتعبئة الأوقات الفاضية وأتمتة الواتساب وتوثيق الإقرارات.',
+    lead: 'للعيادات التي تسعى لتعبئة الأوقات الفاضية وتوثيق الإقرارات.',
     features: [
       'جميع ميزات باقة تشغيل بالكامل',
       'زباين بدون موعد وملء الأوقات الفاضية فوراً',
-      'نظام العربون الإلكتروني وقواعد الإلغاء',
+      'قوانين إلغاء مكتوبة للزباين قبل الحجز',
       'جلسات بتوقيع رقمي للمريضة وإقرارات إلكترونية',
-      'إشعارات ما قبل/بعد الجلسة عبر واتساب العيادة',
+      'مساعدة ذكية تجاوب عن محلك بأعداد حقيقية',
     ],
     footnote: 'حتى 10 حسابات للموظفين والأطباء • فرعين',
     ribbon: 'الأكثر طلباً للعيادات النشطة',
@@ -40,7 +40,7 @@ const PLAN_COPY = {
       'جميع ميزات باقة عيادة بالكامل',
       'فروع وجداول متعددة بلا أي حد أقصى',
       'صلاحيات دقيقة للفريق الطبي وطاقم الاستقبال',
-      'مقارنة إيرادات الفروع وإنتاجية أجهزة الليزر',
+      'مقارنة فروع من تشغيل المواعيد',
     ],
     footnote: 'مدير حساب مخصص ودعم فني على مدار الساعة',
     footnoteIcon: 'support_agent',
@@ -55,8 +55,8 @@ const OUTCOMES = [
   },
   {
     icon: MessageCircle,
-    title: 'التواصل الذكي والآلي',
-    body: 'ردود آلية على استفسارات الزباين عبر WhatsApp، مع تأكيد المواعيد، التذكير بالمواعيد ومتابعة الجلسات.',
+    title: 'مساعدة ذكية',
+    body: 'اسأل بصوتك أو بالكتابة عن مواعيدك وزباينك وخدماتك، والجواب من بيانات محلك الحقيقية.',
   },
   {
     icon: Users,
@@ -71,27 +71,27 @@ const OUTCOMES = [
   {
     icon: LineChart,
     title: 'التقارير وتحليل الأداء',
-    body: 'متابعة المواعيد والإيرادات وتقارير أداء العيادة ومتابعة نشاط الزباين وتحليل أداء الخدمات والعلاجات.',
+    body: 'متابعة المواعيد والحضور والغياب ونشاط الزباين وأداء الخدمات.',
   },
 ];
 
 const MODULES = [
   { icon: 'calendar_month', title: 'إدارة المواعيد والغرف المزدوجة', body: 'جدولة غرف الليزر، غرف الحقن، وجلسات الرتوش بدون تداخل.', active: true },
   { icon: 'medical_information', title: 'الملف الطبي والسجل (EMR)', body: 'توثيق أنواع المواد، جرعات الفيلر، وإقرارات المريضة الرقمية.' },
-  { icon: 'mark_chat_unread', title: 'بوابة حجز مستقلة وأتمتة الواتساب', body: 'صفحة خاصة بمحلك وتأكيدات فورية برقم الواتساب الرسمي.' },
-  { icon: 'monitoring', title: 'تحليلات الأداء وإيرادات الأجهزة', body: 'ساعات إشغال الأجهزة الطبية، أكثر الخدمات طلباً، وأرباح الفروع.' },
+  { icon: 'mark_chat_unread', title: 'صفحة حجز مستقلة لمحلك', body: 'صفحة خاصة بمحلك، الزباين يحجزوا منها مواعيدهم.' },
+  { icon: 'monitoring', title: 'تحليلات الأداء وإشغال المواعيد', body: 'ساعات الازدحام، أكثر الخدمات طلباً، وحضور وغياب الزباين.' },
 ];
 
 const MODULE_POINTS = [
   { title: 'جدولة متعددة الغرف والأطباء', body: 'توزيع المواعيد تلقائياً حسب نوع الإجراء وتوفر الأجهزة وغرف العلاج.' },
-  { title: 'زباين بدون موعد (Smart Waitlist)', body: 'إرسال الوقت الفاضي بعد الإلغاء فوراً لأول زبون مسجلة بضغطة زر واحدة.' },
-  { title: 'تأكيد العربون وقوانين الإلغاء', body: 'تثبيت الجدية برابط دفع إلكتروني مباشر وتوثيق شروط عدم الحضور.' },
-  { title: 'تكامل WhatsApp Business API', body: 'إرسال الموقع الجغرافي وتعليمات قبل الجلسة تلقائياً للمريضة.' },
+  { title: 'زباين بدون موعد (Smart Waitlist)', body: 'عرض الوقت الفاضي بعد الإلغاء على زباين بدون موعد، وأول من يقبل بينحجز له.' },
+  { title: 'قوانين الإلغاء مكتوبة', body: 'شروط الإلغاء وعدم الحضور مكتوبة للزبون قبل ما يحجز.' },
+  { title: 'مساعدة ذكية بالصوت والكتابة', body: 'اسأل عن مواعيد اليوم، أو شو ناقصك لتكمل تجهيز محلك.' },
 ];
 
 const FAQS = [
   { q: 'هل يحتاج وَرَفَ إلى تنصيب سيرفرات داخل العيادة؟', a: 'لا أبداً، وَرَفَ نظام سحابي 100% يعمل مباشرة من خلال المتصفح على أجهزة الآيباد، شاشات الاستقبال، الهواتف الذكية أو أجهزة الكمبيوتر دون أي إعداد مسبق.' },
-  { q: 'كيف تعمل ميزة تعبئة الأوقات الفاضية تلقائياً؟', a: 'بمجرد إلغاء أي موعد، يرسل النظام إشعاراً فورياً للزباين بدون موعد لنفس اليوم. أول من تضغط على رابط القبول يُحجز الموعد باسمها وتُغلق الدعوة تلقائياً.' },
+  { q: 'كيف تعمل ميزة تعبئة الأوقات الفاضية تلقائياً؟', a: 'بمجرد إلغاء أي موعد، بينعرض الوقت الفاضي على زباين بدون موعد لنفس اليوم. أول من يقبل بينحجز الموعد باسمه وتُغلق الدعوة.' },
   { q: 'هل تظل بياناتي ومواعيدي آمنة بعد انتهاء الـ 14 يوماً؟', a: 'نعم، بياناتك وملفات مريضاتك مشفرة ومحفوظة تماماً. يمكنك تفعيل الاشتراك بالباقة التي تناسبك في أي وقت لمتابعة العمل دون انقطاع.' },
 ];
 
@@ -214,7 +214,7 @@ const LandingPage = () => {
                     <DemoNav icon="calendar_today" label="جدول المواعيد" badge="14 اليوم" active />
                     <DemoNav icon="hourglass_empty" label="زباين بدون موعد" badge="3 أوقات فاضية" />
                     <DemoNav icon="description" label="ملفات الزباين" />
-                    <DemoNav icon="chat_bubble" label="إشعارات WhatsApp" />
+                    <DemoNav icon="chat_bubble" label="مساعدة ذكية" />
                     <DemoNav icon="insights" label="تقارير الإشغال" />
                     <div className="mt-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/60">
                       <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-[11px] mb-1">
@@ -227,7 +227,7 @@ const LandingPage = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <Stat label="معدل الحضور الفعلي" value="94.8%" extra="+18%" />
                       <Stat label="ساعات فاضية رجعت" value="32 ساعة" extra="Waitlist" muted />
-                      <Stat label="عربونات مؤكدة" value="100%" />
+                      <Stat label="مواعيد مؤكدة" value="11" />
                       <Stat label="جلسات موثقة بتوقيع" value="156 جلسة" accent />
                     </div>
                     <div className="bg-white rounded-xl border border-slate-200 p-4">
@@ -236,11 +236,11 @@ const LandingPage = () => {
                           <span className="font-bold text-slate-900">جدول مواعيد اليوم — عيادة الجلدية والحقن</span>
                           <span className="mono text-slate-400 text-[11px]">اليوم، 14:30</span>
                         </div>
-                        <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">مزامنة الواتساب: نشطة</span>
+                        <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">المواعيد محدّثة</span>
                       </div>
                       <div className="space-y-2">
                         <QueueRow time="10:30 ص" name="ريم عبد الله" detail="فيلر شفايف + رتوش • الجلسة الثانية" status="تم الحضور والتوثيق ✓" tone="emerald" />
-                        <QueueRow time="11:45 ص" name="لمى يوسف" detail="ليزر كربوني + بروتوكول نضارة" status="عربون مدفوع" tone="sky" note="في الانتظار" />
+                        <QueueRow time="11:45 ص" name="لمى يوسف" detail="ليزر كربوني + بروتوكول نضارة" status="مؤكد" tone="sky" note="في الانتظار" />
                         <div className="p-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/60 flex items-center justify-between gap-3 text-xs">
                           <div className="flex items-center gap-3">
                             <span className="mono text-slate-400 bg-slate-200/60 px-2 py-1 rounded">01:15 م</span>
@@ -294,7 +294,7 @@ const LandingPage = () => {
               <span className="mono text-xs font-semibold tracking-wider text-[#006948] uppercase">Modular Architecture</span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-1 tracking-tight">وحدات تخصصية مصممة خصيصاً لمنهجية عيادات التجميل</h2>
             </div>
-            <p className="text-slate-500 text-sm max-w-md leading-relaxed">استبدل 5 اشتراكات متباعدة (برنامج مواعيد، واتساب بوت، فواتير، ملفات صور) بنظام سحابي نقي ومترابط بالكامل.</p>
+            <p className="text-slate-500 text-sm max-w-md leading-relaxed">استبدل 5 اشتراكات متباعدة (برنامج مواعيد، ملفات زباين، صفحة حجز، عروض) بنظام سحابي نقي ومترابط بالكامل.</p>
           </div>
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-2.5">
@@ -335,7 +335,7 @@ const LandingPage = () => {
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3.5">
                 <span className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 text-xs mono font-bold">W</span>
-                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فاضية بعد إلغاء تعني خسارة تشغيلية مؤكدة. وَرَفَ مصمم لاسترجاع هذه الساعات وتحويلها لإيرادات حقيقية.»</p>
+                <p className="text-xs text-slate-600 leading-relaxed">«في قطاع التجميل، كل ساعة فاضية بعد إلغاء تعني خسارة تشغيلية مؤكدة. وَرَفَ مصمم لاسترجاع هذه الساعات وتحويلها لمواعيد ممتلئة.»</p>
               </div>
             </div>
           </div>
@@ -362,7 +362,7 @@ const LandingPage = () => {
                   <Icon name="verified" className="!text-sm text-emerald-400" /> ما يميز وَرَفَ عن البرامج الأخرى:
                 </div>
                 <p>ليس برنامج مستشفيات عام بطيء بمئات النوافذ غير المفيدة.</p>
-                <p>ليس مجرد شيت إكسل أو بوت واتساب غير مرتبط بملف المريضة.</p>
+                <p>ليس مجرد شيت إكسل أو برنامج مواعيد غير مرتبط بملف الزبون.</p>
                 <p>نظام سحابي خفيف يعمل على أي iPad أو هاتف أو لابتوب فوراً.</p>
               </div>
             </div>
@@ -481,7 +481,7 @@ const LandingPage = () => {
                 <span>منصة سحابية لتشغيل العيادة</span>
               </div>
             </div>
-            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'زباين بدون موعد'], ['#features', 'الملف السيري (EMR)'], ['#features', 'أتمتة WhatsApp']]} />
+            <FooterCol title="المنظومة" links={[['#features', 'جدول المواعيد'], ['#features', 'زباين بدون موعد'], ['#features', 'الملف السيري (EMR)'], ['#features', 'مساعدة ذكية']]} />
             <div className="space-y-2.5">
               <h2 className="font-semibold text-slate-900 text-xs">التخصصات</h2>
               <ul className="space-y-1.5">
